@@ -1,7 +1,7 @@
 # THADD OS desktop ISO - verification report
 
-- run: [46295560575](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46295560575)
-- commit: `aa2d82fb281042d86ad38cca752f8682575d5386`
+- run: [46295589458](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46295589458)
+- commit: `d8165bbbc29f5925bded82a5090fc0a9bcde2a90`
 - verify step: **failure**
 - full log: artifact `THADD-OS-desktop-verify-log` (30 days) and `dist/verify.log`
 
