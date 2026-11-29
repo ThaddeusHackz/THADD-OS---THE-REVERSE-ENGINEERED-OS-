@@ -19,7 +19,7 @@ class ReleasePublishing(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'dist').mkdir()
-            for name in ('test.iso.part-00', 'parts.sha256', 'test.iso.sha256', 'RELEASE-NOTES.md', 'README.txt'):
+            for name in ('test.iso', 'test.iso.sha256', 'RELEASE-NOTES.md', 'README.txt'):
                 (root / 'dist' / name).write_text('fixture\n')
             (root / 'gh').write_text('#!/bin/bash\nprintf "%s\\n" "$*" >> "$CALLS"\n')
             (root / 'gh').chmod(0o755)
@@ -54,11 +54,12 @@ class ReleasePublishing(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertIn(f'"{source}/**"', paths)
 
-    def test_tag_uploads_parts_and_both_checksums(self):
+    def test_tag_uploads_single_iso_and_checksum(self):
         proc, calls = self.publish('refs/tags/v9.9')
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn('release upload v9.9 dist/test.iso.part-00 dist/parts.sha256', calls)
+        self.assertIn('release upload v9.9 dist/test.iso', calls)
         self.assertIn('release upload v9.9 dist/test.iso.sha256 dist/RELEASE-NOTES.md', calls)
+        self.assertNotIn('.part-', calls)
         self.assertNotIn('v1.0', calls)
 
 

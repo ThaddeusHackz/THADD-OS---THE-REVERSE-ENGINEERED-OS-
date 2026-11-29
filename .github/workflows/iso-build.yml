@@ -264,17 +264,13 @@ jobs:
           [ -f "$NOTES" ] || printf 'THADD OS desktop live ISO (hybrid BIOS + UEFI).\n' > "$NOTES"
           gh release view "$TAG" >/dev/null 2>&1 || \
             gh release create "$TAG" --title "THADD OS ${TAG#v}" --notes-file "$NOTES"
-          # GitHub caps one release asset at 2 GiB: a desktop ISO with the full
-          # browser/dev/security stack can cross that, and iso/build.sh already
-          # split it into 1900 MiB parts when it did.
+          # THADD OS 2.0 ships as ONE ISO (<=1900 MiB budget, enforced by
+          # iso/build.sh) — a single asset, never split parts.
           shopt -s nullglob
           parts=(dist/*.part-*)
           if (( ${#parts[@]} > 0 )); then
-            echo "uploading ${#parts[@]} parts (the ISO is over the 2 GiB asset limit)"
-            gh release upload "$TAG" "${parts[@]}" dist/parts.sha256 --clobber
-          else
-            gh release upload "$TAG" dist/*.iso --clobber
+            echo "::error::split parts found in dist/ — THADD OS 2.0 never ships parts"; exit 1
           fi
-          # Include the joined ISO checksum as well as per-part checksums.
+          gh release upload "$TAG" dist/*.iso --clobber
           gh release upload "$TAG" dist/*.iso.sha256 dist/RELEASE-NOTES.md --clobber
           gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)  \(.size) bytes"'

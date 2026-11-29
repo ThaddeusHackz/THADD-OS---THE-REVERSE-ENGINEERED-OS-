@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  Publish the freshly built THADD OS ISO to a GitHub Release.
-#  Assets >1900 MiB are split by iso/build.sh (GitHub's per-file cap is 2 GiB).
+#  THADD OS 2.0 ships as ONE ISO (<=1900 MiB budget in iso/build.sh) —
+#  never split into parts (GitHub's per-file cap is 2 GiB).
 #  Safe to re-run: an existing release for the version gets its assets replaced.
 # =============================================================================
 set -Eeuo pipefail
@@ -73,7 +74,7 @@ Full documentation, screenshots and the architecture map live in the
 EOF
 
 # ---------- collect assets ---------------------------------------------------
-mapfile -t ASSETS < <(ls -1 "$DIST"/*.iso "$DIST"/*.sha256 "$DIST"/parts.sha256 "$DIST"/*.part-* 2>/dev/null || true)
+mapfile -t ASSETS < <(ls -1 "$DIST"/*.iso "$DIST"/*.sha256 2>/dev/null || true)
 printf '   assets: %d\n' "${#ASSETS[@]}"
 for a in "${ASSETS[@]}"; do printf '     · %s (%s MiB)\n' "$(basename "$a")" "$(( $(stat -c%s "$a")/1024/1024 ))"; done
 

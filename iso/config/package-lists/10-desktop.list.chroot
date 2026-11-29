@@ -33,7 +33,7 @@ gtk2-engines-murrine
 librsvg2-common
 fonts-inter
 fonts-jetbrains-mono
-fonts-noto
+# v2 slim: fonts-noto-core + emoji only (full Noto meta removed)
 fonts-noto-color-emoji
 fonts-noto-core
 fonts-font-awesome
@@ -81,8 +81,8 @@ ristretto
 galculator
 evince
 mpv
-vlc
+# v2 slim: mpv is the one media player (VLC removed)
 firefox-esr
-chromium
+# v2 slim: Firefox ESR is the one browser (Chromium removed)
 imagemagick
 scrot

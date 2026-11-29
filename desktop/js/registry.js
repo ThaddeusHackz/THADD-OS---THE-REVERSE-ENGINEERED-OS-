@@ -33,8 +33,10 @@ export const APPS = [
     desc: "GRUB entries: THADD OS, Windows 11, macOS, Ubuntu, Debian, Parrot" },
 
   /* --------------------------------- AI --------------------------------- */
-  { id: "jarvis", name: "JARVIS AI", icon: "✦", cls: "i-ai", cat: "AI", dock: true, key: "⌘J",
-    desc: "Groq-powered agent — reads/writes files, runs commands, controls the OS" },
+  { id: "qoder", name: "QODER", icon: "◆", cls: "i-ai", cat: "AI", dock: true, key: "⌘J",
+    desc: "Main AI controller of THADD OS 2.0 — plans, runs tools, drives the whole PC (warm Siri-style panel)" },
+  { id: "jarvis", name: "JARVIS (legacy)", icon: "✦", cls: "i-ai", cat: "AI",
+    desc: "Legacy alias of QODER — same agent, classic name" },
   { id: "ai-lab", name: "AI Lab", icon: "🧠", cls: "i-ai", cat: "AI",
     desc: "Model playground: Llama 3.3, Mixtral, Gemma2, Whisper, LLaVA" },
   { id: "copilot", name: "AI Copilot", icon: "✧", cls: "i-ai", cat: "AI",
@@ -152,7 +154,7 @@ export const APPS = [
 export const BY_ID = Object.fromEntries(APPS.map((a) => [a.id, a]));
 
 export const DOCK_DEFAULT = [
-  "finder", "launchpad", "browser", "mail", "terminal", "editor", "jarvis",
+  "finder", "launchpad", "browser", "mail", "terminal", "editor", "qoder",
   "parrot", "store", "settings", "__sep", "music", "photos", "guide",
 ];
 
@@ -167,6 +169,7 @@ export const SEARCH_PLACES = [
 ];
 
 export const WALLPAPERS = [
+  { id: "goldengate", name: "Golden Gate", css: "radial-gradient(120% 100% at 18% 12%, #f59e0b66 0%, transparent 52%), radial-gradient(130% 120% at 84% 26%, #b4530966 0%, transparent 55%), linear-gradient(165deg, #17100a, #2b1a10 58%, #0d1526)" },
   { id: "sequoia", name: "Sequoia Aurora", css: "" },
   { id: "ventura", name: "Ventura Swirl", css: "radial-gradient(120% 100% at 20% 20%, #ff7a18 0%, transparent 55%), radial-gradient(120% 120% at 80% 30%, #af002d 0%, transparent 55%), linear-gradient(160deg, #101024, #2b1055)" },
   { id: "monterey", name: "Monterey Depth", css: "radial-gradient(120% 110% at 30% 15%, #12c2e9 0%, transparent 55%), radial-gradient(130% 120% at 80% 80%, #c471ed 0%, transparent 55%), linear-gradient(160deg, #05070f, #1b1f3b)" },

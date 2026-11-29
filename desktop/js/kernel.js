@@ -14,6 +14,7 @@ import { createWindow, windows, closeWindow, focus, minimise, restore, zoom, ful
 import { launch, runInTerminal } from "./apps/index.js";
 import { probe as probeNative } from "./native.js";
 import { grab } from "./apps/screenshot.js";
+import { initFusion } from "./fusion.js";
 
 /* ═══════════════════════════ 1 · BOOT SEQUENCE ════════════════════════════ */
 const BOOT_LINES = [
@@ -27,7 +28,7 @@ const BOOT_LINES = [
   "[    0.911004] ZFS: importing pool 'thadd' — 2 TB mirror, 6 snapshots",
   "[    1.204881] systemd[1]: Reached target multi-user.target",
   "[    1.338012] thadd-shield[412]: strict profile engaged — 47 rules, 3 syscall filters",
-  "[    1.512774] thadd-jarvis[1201]: Groq backend online — llama-3.3-70b-versatile",
+  "[    1.512774] qoder[1201]: QODER main AI controller online — provider routed (Groq/local)",
   "[    1.704112] AppArmor: 18 profiles enforcing (firefox, code, jarvis, vault…)",
   "[    1.884201] nftables: default-deny inbound · geoip block active",
   "[    2.012884] PipeWire 1.2 ready — 64-sample latency · LDAC available",
@@ -65,6 +66,7 @@ function startSession() {
   buildMenuBar();
   buildDock();
   buildDesktopIcons();
+  initFusion();
   installShortcuts();
   /* Is this the live ISO / a native preview? If so, the bridge unlocks real
      applications — probe never blocks the desktop and fails silently. */
@@ -77,7 +79,7 @@ function startSession() {
     $("#onboard").classList.add("open");
     $("#obStart").addEventListener("click", () => {
       const k = $("#obKey").value.trim();
-      if (k) { store.set("ai.groqKey", k); toast("Groq key stored", "JARVIS is now running live models.", { icon: "✦" }); }
+      if (k) { store.set("ai.groqKey", k); toast("Groq key stored", "QODER is now running live models.", { icon: "◆" }); }
       store.set("onboarded", true);
       $("#onboard").classList.remove("open");
       welcome();
@@ -101,7 +103,7 @@ function startSession() {
 
 function welcome() {
   const user = store.get("user", "thadd");
-  toast(`Welcome, ${user}`, "THADD OS 2.0 — Nebula Prime is ready. Press ⌘K for Spotlight, ⌘J for JARVIS.", { icon: "🚀", ms: 7000 });
+  toast(`Welcome, ${user}`, "THADD OS 2.0 Golden Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER.", { icon: "🚀", ms: 7000 });
   setTimeout(() => launch("guide", { page: "welcome" }), 900);
 }
 
@@ -110,7 +112,7 @@ function restorePreferences() {
   setAppearance(mode);
   if (store.get("noGlass", false)) document.body.classList.add("no-glass");
   if (store.get("accent")) document.documentElement.style.setProperty("--accent", store.get("accent"));
-  setWallpaper(store.get("randomWall") || "sequoia");
+  setWallpaper(store.get("randomWall") || store.get("wallpaper", "goldengate"));
   if (store.get("shuffleWall", false)) {
     const ids = ["sequoia", "ventura", "monterey", "bloom", "matrix", "void"];
     setWallpaper(ids[Math.floor(Math.random() * ids.length)]);
@@ -144,8 +146,10 @@ function installShortcuts() {
 
     if (e.key === "Escape") { closeSpotlight(); $("#mission").classList.remove("open"); $$(".flyout").forEach((f) => f.classList.add("hidden")); return; }
     if (MOD(e) && e.key.toLowerCase() === "k") { e.preventDefault(); openSpotlight(); return; }
-    if (MOD(e) && e.key.toLowerCase() === "j") { e.preventDefault(); launch("jarvis"); return; }
+    if (MOD(e) && e.key.toLowerCase() === "j") { e.preventDefault(); launch("qoder"); return; }
     if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); toggleMission(); return; }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "g") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleGameMode()); return; }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "s") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleStageManager()); return; }
     if (MOD(e) && e.shiftKey && e.key === "3") { e.preventDefault(); grab("desktop"); return; }
     if (MOD(e) && e.key === ",") { e.preventDefault(); launch("settings"); return; }
     if (MOD(e) && e.key.toLowerCase() === "d" && e.altKey) { e.preventDefault(); $("#dock").classList.toggle("hidden"); return; }

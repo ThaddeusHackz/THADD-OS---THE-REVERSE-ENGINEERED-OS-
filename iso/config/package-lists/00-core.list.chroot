@@ -54,7 +54,7 @@ git
 python3
 python3-pip
 python3-venv
-python3-full
+# v2 slim: python3 + pip + venv (python3-full meta removed)
 python3-yaml
 fonts-dejavu
 fonts-liberation

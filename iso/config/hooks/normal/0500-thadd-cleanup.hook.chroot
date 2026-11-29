@@ -19,6 +19,11 @@ find /usr/share/doc -maxdepth 2 -name 'NEWS*' -type f -delete 2>/dev/null || tru
 rm -rf /usr/share/doc/*/examples 2>/dev/null || true
 # locale + man pruning (English desktop ships; other locales installed by user)
 rm -rf /usr/share/locale/*/LC_MESSAGES/*.mo 2>/dev/null || true
+# v2 slim: non-English man pages, gtk-doc and translated help are reinstallable
+find /usr/share/man -mindepth 1 -maxdepth 1 ! -name 'man*' ! -name 'en*' -exec rm -rf {} + 2>/dev/null || true
+rm -rf /usr/share/gtk-doc 2>/dev/null || true
+find /usr/share/help -mindepth 1 -maxdepth 1 ! -name 'en*' ! -name 'C' -exec rm -rf {} + 2>/dev/null || true
+find /usr/share/doc -type d -name 'examples' -prune -exec rm -rf {} + 2>/dev/null || true
 mkdir -p /var/log/thadd
 
 # ---- everything runnable must be runnable --------------------------------

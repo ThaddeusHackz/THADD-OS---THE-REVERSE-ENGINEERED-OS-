@@ -1,0 +1,26 @@
+#!/bin/sh
+# =============================================================================
+#  QODER — the main AI controller of THADD OS 2.0, on the command line.
+#
+#  QODER routes to the best configured provider (QODER cloud → Groq → any
+#  OpenAI-compatible endpoint → offline local agent) and governs every PC
+#  action through the autonomy dial (readonly | confirm | autopilot).
+#  JARVIS remains as a legacy alias: `thadd-ai` runs the exact same stack.
+#
+#      qoder                             interactive session
+#      qoder "free up 5 GB in /var"      one-shot task
+#      qoder qoder                       controller / provider report
+#      qoder doctor | models | selftest
+#
+#  Keys (never commit these):  export QODER_API_KEY=…  /  GROQ_API_KEY=…
+# =============================================================================
+set -u
+THADD_LIB="${THADD_LIB:-/opt/thadd/app}"
+case ":${PYTHONPATH:-}:" in *":$THADD_LIB:"*) ;; *) PYTHONPATH="$THADD_LIB${PYTHONPATH:+:$PYTHONPATH}" ;; esac
+if [ ! -d "$THADD_LIB/thadd" ]; then
+  repo="$(cd "$(dirname "$0")/../../../.." 2>/dev/null && pwd || true)"
+  [ -n "$repo" ] && [ -d "$repo/thadd" ] && THADD_LIB="$repo" && PYTHONPATH="$THADD_LIB"
+fi
+export PYTHONPATH
+if [ -f /etc/thadd/ai.conf ]; then . /etc/thadd/ai.conf; fi
+exec python3 -m thadd.server.ai.cli "$@"

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""THADD OS — the AI assistant on the command line.
+"""THADD OS — QODER, the main AI controller, on the command line.
 
-The desktop shell talks to the agent over WebSockets; this is the same agent with
-the same tools, driven from a terminal (and from ``/usr/local/bin/thadd-ai`` in
+QODER is the identity that controls the PC in THADD OS 2.0; JARVIS is its
+legacy alias. The desktop shell talks to the same controller over WebSockets;
+this is that controller driven from a terminal (``qoder`` / ``thadd-ai`` in
 the live ISO, where the only dependency is python3 itself).
 
-    thadd-ai                          # interactive session
-    thadd-ai "find every PDF in ~/Downloads and tell me which are duplicates"
-    thadd-ai ask "why is /var full?"  # one-shot
+    qoder                             # interactive session
+    qoder "find every PDF in ~/Downloads and tell me which are duplicates"
+    thadd-ai ask "why is /var full?"  # one-shot (alias still works)
+    thadd-ai qoder                    # controller / provider / policy report
     thadd-ai doctor                   # environment / key / tool report
     thadd-ai models                   # models this build knows about
     thadd-ai selftest                 # offline proof that the agent works
@@ -368,6 +370,19 @@ def cmd_gui(args) -> int:
     print("          Use the terminal instead:  thadd-ai chat")
     return 1
 
+def cmd_qoder(args, cfg: Config) -> int:
+    """QODER status: the main AI controller's provider, model and policy."""
+    from .qoder import get_controller
+    s = get_controller(cfg).status()
+    print(f"  QODER · main AI controller of THADD OS (alias: {s['alias']})")
+    print(f"  provider      : {s['provider']} · model {s['model']} · {'online' if s['online'] else 'offline local'}")
+    print(f"  autonomy      : {s['autonomy']}  (readonly | confirm | autopilot)")
+    for p in s["providers"]:
+        print(f"    - {p['name']:<18} {'configured' if p['configured'] else 'no key    '}  {p['note']}")
+    print("  talk to it    : qoder \"...\"  ·  thadd-ai chat  ·  ⌘J in the desktop shell")
+    return 0
+
+
 def cmd_models(args, cfg: Config) -> int:
     from .groq import GROQ_MODELS
 
@@ -455,7 +470,7 @@ def cmd_selftest(args, cfg: Config) -> int:
     check("offline assistant answers", bool(text and len(text) > 20), text.splitlines()[0][:80] if text else "")
     from . import agent as agentmod
 
-    check("system prompt builds", "THADD AI" in agentmod.system_prompt(cfg))
+    check("system prompt builds", "QODER" in agentmod.system_prompt(cfg))
 
     failed = [name for name, ok, _ in checks if not ok]
     for name, ok, detail in checks:
@@ -491,7 +506,7 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
-COMMANDS = ("chat", "ask", "gui", "models", "doctor", "selftest", "tools")
+COMMANDS = ("chat", "ask", "gui", "models", "doctor", "selftest", "tools", "qoder")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -519,6 +534,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_models(args, cfg)
     if args.command == "doctor":
         return cmd_doctor(args, cfg)
+    if args.command == "qoder":
+        return cmd_qoder(args, cfg)
     if args.command == "selftest":
         return cmd_selftest(args, cfg)
     if args.command == "tools":

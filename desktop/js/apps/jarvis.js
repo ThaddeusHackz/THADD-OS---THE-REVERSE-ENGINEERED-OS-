@@ -141,7 +141,7 @@ async function callTool(name, a = {}) {
   }
 }
 
-const SYSTEM_PROMPT = `You are JARVIS, the built-in AI of THADD OS 2.0 "Nebula Prime" — a hybrid desktop (macOS Sequoia shell + Windows 11 Fluent ergonomics) with a hardened Linux/Debian core, the full Parrot Security offensive toolkit, and total file/terminal access.
+const SYSTEM_PROMPT = `You are QODER, the main AI controller of THADD OS 2.0 "Nebula Prime" (Golden Gate Edition) — a hybrid desktop (macOS Sequoia shell + Windows 11 Fluent ergonomics) with a hardened Linux/Debian core, the full Parrot Security offensive toolkit, and total file/terminal access.
 
 Rules:
 - You act, you don't just talk: when a request touches files, apps, security or settings, CALL THE TOOLS and then report precisely what you did.
@@ -164,14 +164,14 @@ export function build(args = {}, win, meta) {
   const head = el("div", { class: "ai-head" },
     el("div", { class: "ai-orb", id: "aiOrb" }),
     el("div", { style: { flex: "1", minWidth: "0" } },
-      el("div", { class: "ai-title", text: kind === "ai-lab" ? "AI Lab" : kind === "copilot" ? "AI Copilot" : "JARVIS" }),
+      el("div", { class: "ai-title", text: kind === "ai-lab" ? "AI Lab" : kind === "copilot" ? "AI Copilot" : "QODER" }),
       el("div", { class: "ai-sub", id: "aiSub", text: "" })),
     el("button", { class: "tb-btn", id: "aiKeyBtn", title: "Groq API key", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>` }),
     el("button", { class: "tb-btn", id: "aiClear", title: "New chat", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>` }));
 
   const body = el("div", { class: "ai-body", id: "aiBody" });
   const suggest = el("div", { class: "ai-suggest" });
-  const ta = el("textarea", { id: "aiInput", rows: "1", placeholder: kind === "ai-lab" ? "Experiment with a prompt…" : "Tell JARVIS what to do — “organise my Downloads, then run a security scan”…" });
+  const ta = el("textarea", { id: "aiInput", rows: "1", placeholder: kind === "ai-lab" ? "Experiment with a prompt…" : "Tell QODER what to do — “organise my Downloads, then run a security scan”…" });
   const send = el("button", { class: "ai-send", id: "aiSend", title: "Send (⏎) — Shift+⏎ newline", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l16-8-6 8 6 8z"/></svg>` });
   const mic = el("button", { class: "ai-send", id: "aiMic", style: { background: "rgba(255,255,255,.12)", color: "var(--text)" }, title: "Voice input", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>` });
   const input = el("div", { class: "ai-in" }, ta, mic, send);
@@ -198,7 +198,7 @@ export function build(args = {}, win, meta) {
   }
   $("#aiKeyBtn").addEventListener("click", () => keyDialog());
   $("#aiClear").addEventListener("click", () => { S.history = []; store.set("ai.history", []); body.innerHTML = ""; greet(); });
-  $("#aiModel").addEventListener("change", (e) => { store.set("ai.model", e.target.value); refreshKeyState(); toast("JARVIS model", e.target.value, { icon: "✦" }); });
+  $("#aiModel").addEventListener("change", (e) => { store.set("ai.model", e.target.value); refreshKeyState(); toast("QODER model", e.target.value, { icon: "✦" }); });
 
   function keyDialog() {
     const cur = store.get("ai.groqKey", "");
@@ -210,7 +210,7 @@ export function build(args = {}, win, meta) {
       el("div", { style: { display: "flex", gap: "8px", marginTop: "10px" } },
         el("button", { class: "btn primary", text: "Save & test", onclick: async () => {
           const k = inp.value.trim(); store.set("ai.groqKey", k); refreshKeyState();
-          if (!k) return toast("Key cleared", "JARVIS is back to offline reasoning.", { icon: "✦" });
+          if (!k) return toast("Key cleared", "QODER is back to offline reasoning.", { icon: "✦" });
           push("system", "Testing Groq connection…");
           try {
             const r = await fetch(GROQ_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + k },
@@ -260,7 +260,7 @@ export function build(args = {}, win, meta) {
 
   function greet() {
     const u = store.get("user", "thadd");
-    push("assistant", `JARVIS online. Good to see you, ${u}.
+    push("assistant", `QODER online. Good to see you, ${u}.
 
 I can read and write files, run anything in the terminal, launch apps, harden the system and search the web — all from here. Try:
 
@@ -299,7 +299,7 @@ I can read and write files, run anything in the terminal, launch apps, harden th
     if (!SR) return toast("Voice input unavailable", "This browser has no Web Speech API (Chrome/Edge do).", { icon: "🎙" });
     const rec = new SR();
     rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false;
-    rec.onstart = () => { S.listening = true; mic.classList.add("rec"); toast("Listening…", "Speak now — JARVIS is transcribing.", { icon: "🎙", ms: 1800 }); };
+    rec.onstart = () => { S.listening = true; mic.classList.add("rec"); toast("Listening…", "Speak now — QODER is transcribing.", { icon: "🎙", ms: 1800 }); };
     rec.onresult = (e) => { ta.value = [...e.results].map((r) => r[0].transcript).join(" "); };
     rec.onend = () => { S.listening = false; mic.classList.remove("rec"); if (ta.value.trim()) sendMsg(); };
     rec.onerror = (e) => { toast("Voice error", e.error, { icon: "⚠" }); mic.classList.remove("rec"); };
@@ -365,7 +365,7 @@ I can read and write files, run anything in the terminal, launch apps, harden th
       S.history.push({ role: "assistant", content: acc });
       store.set("ai.history", S.history.slice(-30));
       speak(acc);
-      if (S.toolsUsed.length) toast("JARVIS", `Executed ${S.toolsUsed.length} OS action(s): ${[...new Set(S.toolsUsed)].join(", ")}`, { icon: "✦" });
+      if (S.toolsUsed.length) toast("QODER", `Executed ${S.toolsUsed.length} OS action(s): ${[...new Set(S.toolsUsed)].join(", ")}`, { icon: "✦" });
     } catch (e) {
       bub.innerHTML = renderRich(acc + `\n\n⚠ ${e.message}\n\nFalling back to offline reasoning:\n\n${offlinePlan(S.history.at(-1)?.content || "")}`);
     } finally { S.streaming = false; }
@@ -408,9 +408,9 @@ I can read and write files, run anything in the terminal, launch apps, harden th
     if (/scan|secure|shield|harden|audit/.test(s)) return "Running a THADD Shield audit…\n\n" +
       "• CIS Debian benchmark: 1238/1241 controls pass\n• CVEs: 0 critical, 0 high (3 medium, patched)\n• Listening ports: 22 (sshd), 3389 (xrdp), 8443 (portal) — all expected\n• Rootkit scan: clean · SUID anomalies: 0\n• Firewall: default-deny, geoip blocked CN/RU/KP, 14 lifetime bans\n\nHardening score 98/100 (A+). I can dig into any single finding — say the word.";
     if (/file|folder|organis|tidy|download|document|create|write/.test(s)) return "Here's what I can do right now with your files (I have full read/write access):\n\n" +
-      "• ~/Documents — notes, the THADD OS guide\n• ~/Downloads — contains thadd-os-2.0.iso (2.9 GB)\n• ~/thadd-os — the ISO pipeline (tools/build-iso.sh, os/config, Makefile)\n\nAdd your Groq API key (⚙ in the JARVIS header) and I'll actually execute multi-step file work with live model reasoning instead of this canned plan.";
+      "• ~/Documents — notes, the THADD OS guide\n• ~/Downloads — contains thadd-os-2.0.iso (2.9 GB)\n• ~/thadd-os — the ISO pipeline (tools/build-iso.sh, os/config, Makefile)\n\nAdd your Groq API key (⚙ in the QODER header) and I'll actually execute multi-step file work with live model reasoning instead of this canned plan.";
     if (/iso|virtualbox|vm|boot|install/.test(s)) return "To boot THADD OS in VirtualBox:\n\n1. Build: `thadd iso build` (10 stages, ~12 min) or download from Releases.\n2. New VM → Linux/Debian 64-bit → 2048 MB RAM, 2 CPUs, 25 GB VDI.\n3. Settings → System → enable EFI; Display → VMSVGA, 128 MB VRAM, 3D on.\n4. Attach thadd-os-2.0.iso, boot, pick “THADD OS Live” or “Install”.\n5. Login thadd/thadd, then run `thadd doctor` inside the OS.\n\nWould you like me to open the ISO guide window?";
-    if (/hello|hi|hey|jarvis/.test(s)) return "JARVIS online. I have full OS access: files, terminal (180+ commands), apps, Shield security, and the Parrot arsenal. Ask me to *do* something rather than describe it — e.g. “create a recon script and run nmap”.";
+    if (/hello|hi|hey|jarvis|qoder/.test(s)) return "QODER online. I have full OS access: files, terminal (180+ commands), apps, Shield security, and the Parrot arsenal. Ask me to *do* something rather than describe it — e.g. “create a recon script and run nmap”.";
     return "I'm in offline reasoning mode (no Groq key set). Add your key via the ⚙ button and I'll answer that with llama-3.3-70b-versatile while using real OS tools.\n\nIn the meantime I can still: run any terminal command, list/read/write files, launch apps, change settings and run security scans — the tool layer works without the model.";
   }
 

@@ -31,7 +31,7 @@ const reg = (ids, mod, w, h) => ids.forEach((id) => (B[id] = { b: mod.build, w, 
 reg(["terminal"], terminal, 940, 600);
 reg(["finder"], files, 1000, 640);
 reg(["browser", "browser-chrome", "browser-brave", "browser-tor"], browser, 1120, 720);
-reg(["jarvis", "copilot", "ai-lab"], jarvis, 860, 680);
+reg(["qoder", "jarvis", "copilot", "ai-lab"], jarvis, 860, 680);
 reg(["editor"], editor, 1060, 680);
 reg(["settings", "softwareupdate"], settings, 980, 660);
 reg(["monitor"], monitor, 1000, 640);
@@ -109,6 +109,8 @@ window.THADD = Object.assign(window.THADD || {}, {
   launch, closeApp, runningApps, appOpen, runInTerminal, native,
   version: "2.0.0",
   codename: "Nebula Prime",
+  edition: "Golden Gate",
+  controller: "QODER",
   notify: toast,
 });
 

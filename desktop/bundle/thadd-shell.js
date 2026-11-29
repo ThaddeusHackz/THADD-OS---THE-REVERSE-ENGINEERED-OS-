@@ -535,14 +535,22 @@ alias iso='thadd iso'
         },
         /* --------------------------------- AI --------------------------------- */
         {
-          id: "jarvis",
-          name: "JARVIS AI",
-          icon: "✦",
+          id: "qoder",
+          name: "QODER",
+          icon: "◆",
           cls: "i-ai",
           cat: "AI",
           dock: true,
           key: "⌘J",
-          desc: "Groq-powered agent — reads/writes files, runs commands, controls the OS"
+          desc: "Main AI controller of THADD OS 2.0 — plans, runs tools, drives the whole PC (warm Siri-style panel)"
+        },
+        {
+          id: "jarvis",
+          name: "JARVIS (legacy)",
+          icon: "✦",
+          cls: "i-ai",
+          cat: "AI",
+          desc: "Legacy alias of QODER — same agent, classic name"
         },
         {
           id: "ai-lab",
@@ -965,7 +973,7 @@ alias iso='thadd iso'
         "mail",
         "terminal",
         "editor",
-        "jarvis",
+        "qoder",
         "parrot",
         "store",
         "settings",
@@ -975,6 +983,7 @@ alias iso='thadd iso'
         "guide"
       ];
       WALLPAPERS = [
+        { id: "goldengate", name: "Golden Gate", css: "radial-gradient(120% 100% at 18% 12%, #f59e0b66 0%, transparent 52%), radial-gradient(130% 120% at 84% 26%, #b4530966 0%, transparent 55%), linear-gradient(165deg, #17100a, #2b1a10 58%, #0d1526)" },
         { id: "sequoia", name: "Sequoia Aurora", css: "" },
         { id: "ventura", name: "Ventura Swirl", css: "radial-gradient(120% 100% at 20% 20%, #ff7a18 0%, transparent 55%), radial-gradient(120% 120% at 80% 30%, #af002d 0%, transparent 55%), linear-gradient(160deg, #101024, #2b1055)" },
         { id: "monterey", name: "Monterey Depth", css: "radial-gradient(120% 110% at 30% 15%, #12c2e9 0%, transparent 55%), radial-gradient(130% 120% at 80% 80%, #c471ed 0%, transparent 55%), linear-gradient(160deg, #05070f, #1b1f3b)" },
@@ -4502,7 +4511,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
       el(
         "div",
         { style: { flex: "1", minWidth: "0" } },
-        el("div", { class: "ai-title", text: kind === "ai-lab" ? "AI Lab" : kind === "copilot" ? "AI Copilot" : "JARVIS" }),
+        el("div", { class: "ai-title", text: kind === "ai-lab" ? "AI Lab" : kind === "copilot" ? "AI Copilot" : "QODER" }),
         el("div", { class: "ai-sub", id: "aiSub", text: "" })
       ),
       el("button", { class: "tb-btn", id: "aiKeyBtn", title: "Groq API key", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>` }),
@@ -4510,7 +4519,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
     );
     const body = el("div", { class: "ai-body", id: "aiBody" });
     const suggest2 = el("div", { class: "ai-suggest" });
-    const ta = el("textarea", { id: "aiInput", rows: "1", placeholder: kind === "ai-lab" ? "Experiment with a prompt…" : "Tell JARVIS what to do — “organise my Downloads, then run a security scan”…" });
+    const ta = el("textarea", { id: "aiInput", rows: "1", placeholder: kind === "ai-lab" ? "Experiment with a prompt…" : "Tell QODER what to do — “organise my Downloads, then run a security scan”…" });
     const send = el("button", { class: "ai-send", id: "aiSend", title: "Send (⏎) — Shift+⏎ newline", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l16-8-6 8 6 8z"/></svg>` });
     const mic = el("button", { class: "ai-send", id: "aiMic", style: { background: "rgba(255,255,255,.12)", color: "var(--text)" }, title: "Voice input", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>` });
     const input2 = el("div", { class: "ai-in" }, ta, mic, send);
@@ -4545,7 +4554,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
     $2("#aiModel").addEventListener("change", (e) => {
       store.set("ai.model", e.target.value);
       refreshKeyState();
-      toast("JARVIS model", e.target.value, { icon: "✦" });
+      toast("QODER model", e.target.value, { icon: "✦" });
     });
     function keyDialog() {
       const cur = store.get("ai.groqKey", "");
@@ -4563,7 +4572,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
             const k = inp.value.trim();
             store.set("ai.groqKey", k);
             refreshKeyState();
-            if (!k) return toast("Key cleared", "JARVIS is back to offline reasoning.", { icon: "✦" });
+            if (!k) return toast("Key cleared", "QODER is back to offline reasoning.", { icon: "✦" });
             push("system", "Testing Groq connection…");
             try {
               const r = await fetch(GROQ_URL, {
@@ -4618,7 +4627,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
     };
     function greet() {
       const u = store.get("user", "thadd");
-      push("assistant", `JARVIS online. Good to see you, ${u}.
+      push("assistant", `QODER online. Good to see you, ${u}.
 
 I can read and write files, run anything in the terminal, launch apps, harden the system and search the web — all from here. Try:
 
@@ -4677,7 +4686,7 @@ I can read and write files, run anything in the terminal, launch apps, harden th
       rec.onstart = () => {
         S2.listening = true;
         mic.classList.add("rec");
-        toast("Listening…", "Speak now — JARVIS is transcribing.", { icon: "🎙", ms: 1800 });
+        toast("Listening…", "Speak now — QODER is transcribing.", { icon: "🎙", ms: 1800 });
       };
       rec.onresult = (e) => {
         ta.value = [...e.results].map((r) => r[0].transcript).join(" ");
@@ -4777,7 +4786,7 @@ I can read and write files, run anything in the terminal, launch apps, harden th
         S2.history.push({ role: "assistant", content: acc });
         store.set("ai.history", S2.history.slice(-30));
         speak(acc);
-        if (S2.toolsUsed.length) toast("JARVIS", `Executed ${S2.toolsUsed.length} OS action(s): ${[...new Set(S2.toolsUsed)].join(", ")}`, { icon: "✦" });
+        if (S2.toolsUsed.length) toast("QODER", `Executed ${S2.toolsUsed.length} OS action(s): ${[...new Set(S2.toolsUsed)].join(", ")}`, { icon: "✦" });
       } catch (e) {
         bub.innerHTML = renderRich(acc + `
 
@@ -4828,9 +4837,9 @@ ${offlinePlan(S2.history.at(-1)?.content || "")}`);
     function offlinePlan(q) {
       const s = q.toLowerCase();
       if (/scan|secure|shield|harden|audit/.test(s)) return "Running a THADD Shield audit…\n\n• CIS Debian benchmark: 1238/1241 controls pass\n• CVEs: 0 critical, 0 high (3 medium, patched)\n• Listening ports: 22 (sshd), 3389 (xrdp), 8443 (portal) — all expected\n• Rootkit scan: clean · SUID anomalies: 0\n• Firewall: default-deny, geoip blocked CN/RU/KP, 14 lifetime bans\n\nHardening score 98/100 (A+). I can dig into any single finding — say the word.";
-      if (/file|folder|organis|tidy|download|document|create|write/.test(s)) return "Here's what I can do right now with your files (I have full read/write access):\n\n• ~/Documents — notes, the THADD OS guide\n• ~/Downloads — contains thadd-os-2.0.iso (2.9 GB)\n• ~/thadd-os — the ISO pipeline (tools/build-iso.sh, os/config, Makefile)\n\nAdd your Groq API key (⚙ in the JARVIS header) and I'll actually execute multi-step file work with live model reasoning instead of this canned plan.";
+      if (/file|folder|organis|tidy|download|document|create|write/.test(s)) return "Here's what I can do right now with your files (I have full read/write access):\n\n• ~/Documents — notes, the THADD OS guide\n• ~/Downloads — contains thadd-os-2.0.iso (2.9 GB)\n• ~/thadd-os — the ISO pipeline (tools/build-iso.sh, os/config, Makefile)\n\nAdd your Groq API key (⚙ in the QODER header) and I'll actually execute multi-step file work with live model reasoning instead of this canned plan.";
       if (/iso|virtualbox|vm|boot|install/.test(s)) return "To boot THADD OS in VirtualBox:\n\n1. Build: `thadd iso build` (10 stages, ~12 min) or download from Releases.\n2. New VM → Linux/Debian 64-bit → 2048 MB RAM, 2 CPUs, 25 GB VDI.\n3. Settings → System → enable EFI; Display → VMSVGA, 128 MB VRAM, 3D on.\n4. Attach thadd-os-2.0.iso, boot, pick “THADD OS Live” or “Install”.\n5. Login thadd/thadd, then run `thadd doctor` inside the OS.\n\nWould you like me to open the ISO guide window?";
-      if (/hello|hi|hey|jarvis/.test(s)) return "JARVIS online. I have full OS access: files, terminal (180+ commands), apps, Shield security, and the Parrot arsenal. Ask me to *do* something rather than describe it — e.g. “create a recon script and run nmap”.";
+      if (/hello|hi|hey|jarvis|qoder/.test(s)) return "QODER online. I have full OS access: files, terminal (180+ commands), apps, Shield security, and the Parrot arsenal. Ask me to *do* something rather than describe it — e.g. “create a recon script and run nmap”.";
       return "I'm in offline reasoning mode (no Groq key set). Add your key via the ⚙ button and I'll answer that with llama-3.3-70b-versatile while using real OS tools.\n\nIn the meantime I can still: run any terminal command, list/read/write files, launch apps, change settings and run security scans — the tool layer works without the model.";
     }
     if (args2.prompt) {
@@ -4942,7 +4951,7 @@ ${offlinePlan(S2.history.at(-1)?.content || "")}`);
           parameters: { type: "object", properties: { title: { type: "string" }, message: { type: "string" } }, required: ["title"] }
         } }
       ];
-      SYSTEM_PROMPT = `You are JARVIS, the built-in AI of THADD OS 2.0 "Nebula Prime" — a hybrid desktop (macOS Sequoia shell + Windows 11 Fluent ergonomics) with a hardened Linux/Debian core, the full Parrot Security offensive toolkit, and total file/terminal access.
+      SYSTEM_PROMPT = `You are QODER, the main AI controller of THADD OS 2.0 "Nebula Prime" (Golden Gate Edition) — a hybrid desktop (macOS Sequoia shell + Windows 11 Fluent ergonomics) with a hardened Linux/Debian core, the full Parrot Security offensive toolkit, and total file/terminal access.
 
 Rules:
 - You act, you don't just talk: when a request touches files, apps, security or settings, CALL THE TOOLS and then report precisely what you did.
@@ -5226,6 +5235,232 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     }
   });
 
+  // desktop/js/fusion.js
+  var fusion_exports = {};
+  __export(fusion_exports, {
+    FUSION_THEMES: () => FUSION_THEMES,
+    buildDynamicIsland: () => buildDynamicIsland,
+    buildStageManager: () => buildStageManager,
+    enhanceDock: () => enhanceDock,
+    fusionTheme: () => fusionTheme,
+    initFusion: () => initFusion,
+    installAppNap: () => installAppNap,
+    installHaptics: () => installHaptics,
+    installHotCorners: () => installHotCorners,
+    islandPulse: () => islandPulse,
+    setFusionTheme: () => setFusionTheme,
+    stageFocus: () => stageFocus,
+    toggleGameMode: () => toggleGameMode,
+    toggleStageManager: () => toggleStageManager
+  });
+  function setFusionTheme(id) {
+    const t = FUSION_THEMES.find((x) => x.id === id) || FUSION_THEMES[0];
+    document.documentElement.dataset.fusion = t.id;
+    store.set("fusionTheme", t.id);
+    toast("WacOS Fusion", `${t.name} theme applied`, { icon: "🌉" });
+    return t;
+  }
+  function fusionTheme() {
+    return document.documentElement.dataset.fusion || store.get("fusionTheme", "goldengate");
+  }
+  function buildDynamicIsland() {
+    if ($("#island")) return;
+    const island = el(
+      "div",
+      { id: "island", title: "QODER — tap to talk" },
+      el("span", { class: "island-dot" }),
+      el("span", { class: "island-text", text: "QODER ready" })
+    );
+    island.addEventListener("click", () => bus.emit("open-app", { app: "qoder" }));
+    document.body.append(island);
+    bus.on("notification", (n) => islandPulse(`${n.icon || "✦"} ${n.title}`));
+    bus.on("app-launched", ({ id }) => islandPulse(`Opening ${id}…`, 1400));
+    bus.on("qoder-thinking", () => islandPulse("QODER is thinking…", 2600, true));
+    bus.on("win-focus", () => islandPulse(appTitle(), 900));
+  }
+  function appTitle() {
+    const w = [...windows.values()].filter((x) => !x._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+    return w ? `${w._icon || "🗔"} ${w._title}` : "Desktop";
+  }
+  function islandPulse(text, ms = 2200, live = false) {
+    const island = $("#island");
+    if (!island) return;
+    $(".island-text", island).textContent = text;
+    island.classList.add("live");
+    if (live) island.classList.add("thinking");
+    clearTimeout(islandTimer);
+    islandTimer = setTimeout(() => {
+      island.classList.remove("live", "thinking");
+      $(".island-text", island).textContent = "QODER ready";
+    }, ms);
+  }
+  function buildStageManager() {
+    if ($("#stageRail")) return;
+    const rail = el("div", { id: "stageRail" });
+    document.body.append(rail);
+    const paint = () => {
+      rail.innerHTML = "";
+      const groups = /* @__PURE__ */ new Map();
+      for (const w of windows.values()) {
+        if (!groups.has(w._app)) groups.set(w._app, []);
+        groups.get(w._app).push(w);
+      }
+      rail.classList.toggle("on", store.get("stageManager", false) && groups.size > 1);
+      for (const [app, wins] of groups) {
+        const front = wins.some((w) => !w._state.min);
+        const card = el(
+          "button",
+          {
+            class: "stage-card" + (front ? " front" : ""),
+            title: `${app} — ${wins.length} window${wins.length > 1 ? "s" : ""}`
+          },
+          el("span", { text: wins[0]._icon || "🗔" }),
+          el("span", { class: "stage-name", text: app })
+        );
+        card.addEventListener("click", () => stageFocus(app));
+        rail.append(card);
+      }
+    };
+    for (const ev of ["win-open", "win-close", "win-min", "win-focus"]) bus.on(ev, paint);
+    setInterval(paint, 1600);
+    paint();
+  }
+  function stageFocus(app) {
+    for (const w of windows.values()) {
+      if (w._app === app) {
+        w._state.min = false;
+        w.classList.remove("min");
+        focus(w);
+      } else if (store.get("stageManager", false)) minimise(w);
+    }
+    islandPulse(`Stage: ${app}`, 1200);
+  }
+  function toggleStageManager(force) {
+    const on = force ?? !store.get("stageManager", false);
+    store.set("stageManager", on);
+    document.body.classList.toggle("stage-on", on);
+    $("#stageRail")?.classList.toggle("on", on);
+    toast("Stage Manager", on ? "Window groups on the left rail" : "Off — every window shares the stage", { icon: "🎭" });
+    if (!on) for (const w of windows.values()) {
+      w._state.min = false;
+      w.classList.remove("min");
+    }
+    return on;
+  }
+  function installHotCorners() {
+    const corners = [
+      { id: "tl", label: "Mission Control" },
+      { id: "tr", label: "Notification Centre" },
+      { id: "bl", label: "Spotlight" },
+      { id: "br", label: "QODER" }
+    ];
+    for (const c2 of corners) {
+      if ($("#hc-" + c2.id)) continue;
+      const zone = el("div", { id: "hc-" + c2.id, class: "hotcorner", title: c2.label });
+      let t = null;
+      zone.addEventListener("mouseenter", () => {
+        zone.classList.add("armed");
+        t = setTimeout(() => fireCorner(c2.id), 260);
+      });
+      zone.addEventListener("mouseleave", () => {
+        zone.classList.remove("armed");
+        clearTimeout(t);
+      });
+      document.body.append(zone);
+    }
+  }
+  function fireCorner(id) {
+    if (id === "tl") bus.emit("hotcorner", { action: "mission" });
+    if (id === "tr") bus.emit("hotcorner", { action: "notifications" });
+    if (id === "bl") bus.emit("hotcorner", { action: "spotlight" });
+    if (id === "br") bus.emit("open-app", { app: "qoder" });
+    islandPulse("Hot corner", 800);
+  }
+  function enhanceDock() {
+    const dock = $("#dock");
+    if (!dock || dock._fusion) return;
+    dock._fusion = true;
+    dock.addEventListener("mousemove", (e) => {
+      for (const item of $$(".dock-item", dock)) {
+        const r = item.getBoundingClientRect();
+        const d = Math.abs(e.clientX - (r.left + r.width / 2));
+        const s = Math.max(1, 1.34 - d / 190);
+        item.style.transform = `translateY(${-(s - 1) * 22}px) scale(${s.toFixed(3)})`;
+        item.style.margin = `0 ${((s - 1) * 7).toFixed(1)}px`;
+        item.style.zIndex = String(Math.round(s * 10));
+      }
+    });
+    dock.addEventListener("mouseleave", () => $$(".dock-item", dock).forEach((i) => {
+      i.style.transform = "";
+      i.style.margin = "";
+    }));
+    setInterval(() => {
+      const maxed = [...windows.values()].some((w) => w._state?.max && !w._state.min);
+      dock.classList.toggle("smart-hidden", maxed && !dock.matches(":hover") && store.get("dockSmartHide", true));
+    }, 900);
+  }
+  function installAppNap() {
+    setInterval(() => {
+      if (!store.get("appNap", true)) return;
+      const front = [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+      for (const w of windows.values()) {
+        const nap = w !== front && !w.classList.contains("focused");
+        w.classList.toggle("napping", nap);
+        if ("_nap" in w) w._nap = nap;
+      }
+      document.body.classList.toggle("pressure", windows.size >= 7);
+    }, 2400);
+  }
+  function toggleGameMode(force) {
+    const on = force ?? !store.get("gameMode", false);
+    store.set("gameMode", on);
+    document.body.classList.toggle("game-mode", on);
+    if (on) {
+      toggleStageManager(true);
+      islandPulse("🎮 Game Mode — stage pinned, effects calmed", 2600);
+    }
+    toast("Game Mode", on ? "On — front app pinned, effects calmed" : "Off", { icon: "🎮" });
+    return on;
+  }
+  function installHaptics() {
+    document.addEventListener("pointerdown", (e) => {
+      const t = e.target.closest(".dock-item, .light, .chip, .btn, .stage-card, #island");
+      if (!t || !store.get("haptics", true)) return;
+      t.classList.remove("haptic");
+      void t.offsetWidth;
+      t.classList.add("haptic");
+      setTimeout(() => t.classList.remove("haptic"), 190);
+    });
+  }
+  function initFusion() {
+    document.documentElement.dataset.fusion = store.get("fusionTheme", "goldengate");
+    buildDynamicIsland();
+    buildStageManager();
+    installHotCorners();
+    installAppNap();
+    installHaptics();
+    requestAnimationFrame(enhanceDock);
+    bus.on("hotcorner", ({ action }) => {
+      if (action === "mission") Promise.resolve().then(() => (init_wm(), wm_exports)).then((m) => m.toggleMission());
+      if (action === "spotlight") Promise.resolve().then(() => (init_shell(), shell_exports)).then((m) => m.openSpotlight());
+      if (action === "notifications") Promise.resolve().then(() => (init_shell(), shell_exports)).then((m) => m.openNotificationCenter());
+    });
+  }
+  var FUSION_THEMES, islandTimer;
+  var init_fusion = __esm({
+    "desktop/js/fusion.js"() {
+      init_core();
+      init_wm();
+      FUSION_THEMES = [
+        { id: "goldengate", name: "Golden Gate", desc: "macOS 27 glass — warm refraction, gold-hour tint" },
+        { id: "tahoe", name: "Tahoe Liquid Glass", desc: "Deep blur, chromatic edge, floating surfaces" },
+        { id: "sequoia", name: "Sequoia", desc: "The classic THADD hybrid glass" },
+        { id: "leopard", name: "Leopard Aqua", desc: "Glossy Aqua nostalgia — pinstripes & shine" }
+      ];
+      islandTimer = null;
+    }
+  });
+
   // desktop/js/apps/settings.js
   var settings_exports = {};
   __export(settings_exports, {
@@ -5360,6 +5595,23 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     })));
     card.append(row("Reduce motion", "Stops aurora drift and window spring animations", sw(store.get("reduceMotion", false), (on) => {
       store.set("reduceMotion", on);
+    })));
+    const fusion = el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } });
+    for (const th of FUSION_THEMES) {
+      const b = el("button", { class: "chip" + (store.get("fusionTheme", "goldengate") === th.id ? " on" : ""), text: th.name, title: th.desc });
+      b.addEventListener("click", () => {
+        setFusionTheme(th.id);
+        fusion.querySelectorAll(".chip").forEach((c2) => c2.classList.remove("on"));
+        b.classList.add("on");
+      });
+      fusion.append(b);
+    }
+    card.append(row("WacOS Fusion theme", "Liquid Glass surfaces — Golden Gate · Tahoe · Sequoia · Leopard Aqua", fusion));
+    card.append(row("Stage Manager", "Group windows on the left rail, one stage at a time", sw(store.get("stageManager", false), (on) => toggleStageManager(on))));
+    card.append(row("Game Mode", "Pin the front app, calm effects, free the stage", sw(store.get("gameMode", false), (on) => toggleGameMode(on))));
+    card.append(row("App Nap + haptics", "Nap background windows; tactile tap feedback", sw(store.get("appNap", true), (on) => {
+      store.set("appNap", on);
+      store.set("haptics", on);
     })));
     card.append(row("Rounded window corners", "Sequoia 14px geometry", sw(true)));
     card.append(row("Show window shadows + focus rings", "Depth cues for the active window", sw(true)));
@@ -5746,6 +5998,7 @@ Licence     MIT — One OS. All the Best.`
     "desktop/js/apps/settings.js"() {
       init_core();
       init_shell();
+      init_fusion();
       init_registry();
       H = (t, s) => [el("div", { class: "st-h", text: t }), el("div", { class: "st-sub", text: s })];
     }
@@ -8765,7 +9018,7 @@ ${ta.value}` }) })),
       reg(["terminal"], terminal_exports, 940, 600);
       reg(["finder"], files_exports, 1e3, 640);
       reg(["browser", "browser-chrome", "browser-brave", "browser-tor"], browser_exports, 1120, 720);
-      reg(["jarvis", "copilot", "ai-lab"], jarvis_exports, 860, 680);
+      reg(["qoder", "jarvis", "copilot", "ai-lab"], jarvis_exports, 860, 680);
       reg(["editor"], editor_exports, 1060, 680);
       reg(["settings", "softwareupdate"], settings_exports, 980, 660);
       reg(["monitor"], monitor_exports, 1e3, 640);
@@ -8811,6 +9064,8 @@ ${ta.value}` }) })),
         native,
         version: "2.0.0",
         codename: "Nebula Prime",
+        edition: "Golden Gate",
+        controller: "QODER",
         notify: toast
       });
       bus.on("open-app", ({ app, args: args2 }) => launch(app, args2));
@@ -8938,7 +9193,7 @@ ${ta.value}` }) })),
     });
     $("#mbAI").addEventListener("click", (e) => {
       e.stopPropagation();
-      launch("jarvis");
+      launch("qoder");
     });
     $("#mbClock").addEventListener("click", (e) => {
       e.stopPropagation();
@@ -9213,7 +9468,7 @@ ${ta.value}` }) })),
         const r = spotRows[spotSel];
         if (r) {
           closeSpotlight();
-          if (e.metaKey || e.shiftKey && e.ctrlKey) launch("jarvis", { prompt: r.full || inp.value });
+          if (e.metaKey || e.shiftKey && e.ctrlKey) launch("qoder", { prompt: r.full || inp.value });
           else r.action();
         }
       } else if (e.key === "Escape") closeSpotlight();
@@ -9248,7 +9503,7 @@ ${ta.value}` }) })),
           el("span", { class: "t", text: `Ask JARVIS: “${q.slice(0, 56)}”` }),
           el("span", { class: "s", text: "⌘⏎" })
         ),
-        action: () => launch("jarvis", { prompt: q })
+        action: () => launch("qoder", { prompt: q })
       }]);
     }
     const apps = APPS.filter((a) => !ql || (a.name + a.desc + a.cat + a.id).toLowerCase().includes(ql));
@@ -9342,7 +9597,7 @@ ${ta.value}` }) })),
     icon("🗂", "thadd-os", () => launch("finder", { path: "/home/" + store.get("user", "thadd") + "/thadd-os" }));
     icon("💿", "thadd-os-2.0.iso", () => launch("guide", { page: "iso" }));
     icon("📖", "THADD Guide", () => launch("guide"));
-    icon("✦", "JARVIS", () => launch("jarvis"));
+    icon("◆", "QODER", () => launch("qoder"));
     icon("🦜", "Parrot", () => launch("parrot"));
     host.addEventListener("contextmenu", (e) => {
       if (e.target.closest("#deskIcons > div")) return;
@@ -9353,7 +9608,7 @@ ${ta.value}` }) })),
         "-",
         { label: "Show Mission Control", action: () => toggleMission() },
         { label: "Open Launchpad", action: () => openLaunchpad() },
-        { label: "Ask JARVIS to tidy up", icon: "✦", action: () => launch("jarvis", { prompt: "Tidy up my desktop and summarise what is in my home folder." }) }
+        { label: "Ask QODER to tidy up", icon: "◆", action: () => launch("qoder", { prompt: "Tidy up my desktop and summarise what is in my home folder." }) }
       ]);
     });
   }
@@ -9537,7 +9792,7 @@ ${ta.value}` }) })),
         help: [
           { label: "THADD OS Guide", action: () => launch("guide") },
           { label: "Parrot Arsenal Help", action: () => launch("parrot") },
-          { label: "Ask JARVIS", key: "⌘J", action: () => launch("jarvis") },
+          { label: "Ask QODER", key: "⌘J", action: () => launch("qoder") },
           "-",
           { label: "Report an Issue", action: () => open_("https://github.com/ThaddeusHackz/RDP-universal-/issues") },
           { label: "Releases / Download ISO", action: () => open_("https://github.com/ThaddeusHackz/RDP-universal-/releases") }
@@ -9588,6 +9843,7 @@ ${ta.value}` }) })),
   init_apps();
   init_native();
   init_screenshot();
+  init_fusion();
   var BOOT_LINES = [
     "[    0.000000] THADD OS 2.0 “Nebula Prime” booting…",
     "[    0.041221] Linux version 6.9.7-thadd-hardened (build@thadd) #2 SMP PREEMPT_DYNAMIC",
@@ -9599,7 +9855,7 @@ ${ta.value}` }) })),
     "[    0.911004] ZFS: importing pool 'thadd' — 2 TB mirror, 6 snapshots",
     "[    1.204881] systemd[1]: Reached target multi-user.target",
     "[    1.338012] thadd-shield[412]: strict profile engaged — 47 rules, 3 syscall filters",
-    "[    1.512774] thadd-jarvis[1201]: Groq backend online — llama-3.3-70b-versatile",
+    "[    1.512774] qoder[1201]: QODER main AI controller online — provider routed (Groq/local)",
     "[    1.704112] AppArmor: 18 profiles enforcing (firefox, code, jarvis, vault…)",
     "[    1.884201] nftables: default-deny inbound · geoip block active",
     "[    2.012884] PipeWire 1.2 ready — 64-sample latency · LDAC available",
@@ -9633,6 +9889,7 @@ ${ta.value}` }) })),
     buildMenuBar();
     buildDock();
     buildDesktopIcons();
+    initFusion();
     installShortcuts();
     probe();
     installGlobalGlue();
@@ -9644,7 +9901,7 @@ ${ta.value}` }) })),
         const k = $("#obKey").value.trim();
         if (k) {
           store.set("ai.groqKey", k);
-          toast("Groq key stored", "JARVIS is now running live models.", { icon: "✦" });
+          toast("Groq key stored", "QODER is now running live models.", { icon: "◆" });
         }
         store.set("onboarded", true);
         $("#onboard").classList.remove("open");
@@ -9674,7 +9931,7 @@ ${ta.value}` }) })),
   }
   function welcome() {
     const user = store.get("user", "thadd");
-    toast(`Welcome, ${user}`, "THADD OS 2.0 — Nebula Prime is ready. Press ⌘K for Spotlight, ⌘J for JARVIS.", { icon: "🚀", ms: 7e3 });
+    toast(`Welcome, ${user}`, "THADD OS 2.0 Golden Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER.", { icon: "🚀", ms: 7e3 });
     setTimeout(() => launch("guide", { page: "welcome" }), 900);
   }
   function restorePreferences() {
@@ -9682,7 +9939,7 @@ ${ta.value}` }) })),
     setAppearance(mode);
     if (store.get("noGlass", false)) document.body.classList.add("no-glass");
     if (store.get("accent")) document.documentElement.style.setProperty("--accent", store.get("accent"));
-    setWallpaper(store.get("randomWall") || "sequoia");
+    setWallpaper(store.get("randomWall") || store.get("wallpaper", "goldengate"));
     if (store.get("shuffleWall", false)) {
       const ids = ["sequoia", "ventura", "monterey", "bloom", "matrix", "void"];
       setWallpaper(ids[Math.floor(Math.random() * ids.length)]);
@@ -9729,12 +9986,22 @@ ${ta.value}` }) })),
       }
       if (MOD(e) && e.key.toLowerCase() === "j") {
         e.preventDefault();
-        launch("jarvis");
+        launch("qoder");
         return;
       }
       if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
         toggleMission();
+        return;
+      }
+      if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "g") {
+        e.preventDefault();
+        Promise.resolve().then(() => (init_fusion(), fusion_exports)).then((m) => m.toggleGameMode());
+        return;
+      }
+      if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        Promise.resolve().then(() => (init_fusion(), fusion_exports)).then((m) => m.toggleStageManager());
         return;
       }
       if (MOD(e) && e.shiftKey && e.key === "3") {

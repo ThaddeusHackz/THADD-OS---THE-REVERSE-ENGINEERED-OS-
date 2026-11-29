@@ -1,6 +1,7 @@
-THADD OS 2026.10 (aurora)
-Base     : Debian 12 "bookworm" - live/hybrid BIOS+UEFI
-Desktop  : THADD Hybrid Shell - Windows 11 geometry x macOS Sequoia material
-Assist   : THADD AI (Groq + any OpenAI-compatible provider)
-Offensive: THADD Security Suite + Parrot/Kali Toolbox
+THADD OS 2.0 (nebula-prime) — Golden Gate Edition
+Base     : Debian 12 "bookworm" - live/hybrid BIOS+UEFI (single ISO, zstd)
+Desktop  : THADD Shell 2.0 Golden Gate — WacOS Fusion (Liquid Glass, Stage Manager, Dynamic Island)
+Assist   : QODER (main AI controller) + JARVIS/Groq fallback + offline agent
+Offensive: THADD Security Suite + Parrot/Kali Toolbox (on demand)
 Reverse  : REA (rea-agents) - binaries, Electron, .NET, websites
+Forensics: THADD DFIR engine v2 (WacOS/Qoder-aware triage)

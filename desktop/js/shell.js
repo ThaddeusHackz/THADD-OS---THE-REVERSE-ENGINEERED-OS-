@@ -85,7 +85,7 @@ const MENUS = {
   help: [
     { label: "THADD OS Guide", action: () => launch("guide") },
     { label: "Parrot Arsenal Help", action: () => launch("parrot") },
-    { label: "Ask JARVIS", key: "⌘J", action: () => launch("jarvis") },
+    { label: "Ask QODER", key: "⌘J", action: () => launch("qoder") },
     "-",
     { label: "Report an Issue", action: () => open_("https://github.com/ThaddeusHackz/RDP-universal-/issues") },
     { label: "Releases / Download ISO", action: () => open_("https://github.com/ThaddeusHackz/RDP-universal-/releases") },
@@ -164,7 +164,7 @@ function buildTray() {
   tray.append(bat);
 
   $("#mbShield").addEventListener("click", (e) => { e.stopPropagation(); launch("shield"); });
-  $("#mbAI").addEventListener("click", (e) => { e.stopPropagation(); launch("jarvis"); });
+  $("#mbAI").addEventListener("click", (e) => { e.stopPropagation(); launch("qoder"); });
   $("#mbClock").addEventListener("click", (e) => { e.stopPropagation(); openNotificationCenter(); });
 }
 
@@ -359,7 +359,7 @@ export function openSpotlight(prefill = "") {
   inp.onkeydown = (e) => {
     if (e.key === "ArrowDown") { spotSel = Math.min(spotSel + 1, spotRows.length - 1); paintSpot(); e.preventDefault(); }
     else if (e.key === "ArrowUp") { spotSel = Math.max(spotSel - 1, 0); paintSpot(); e.preventDefault(); }
-    else if (e.key === "Enter") { e.preventDefault(); const r = spotRows[spotSel]; if (r) { closeSpotlight(); if (e.metaKey || (e.shiftKey && e.ctrlKey)) launch("jarvis", { prompt: r.full || inp.value }); else r.action(); } }
+    else if (e.key === "Enter") { e.preventDefault(); const r = spotRows[spotSel]; if (r) { closeSpotlight(); if (e.metaKey || (e.shiftKey && e.ctrlKey)) launch("qoder", { prompt: r.full || inp.value }); else r.action(); } }
     else if (e.key === "Escape") closeSpotlight();
   };
   setTimeout(() => inp.focus(), 30);
@@ -385,7 +385,7 @@ function renderSpot(qraw) {
       row: el("div", { class: "spot-row" }, el("span", { class: "g", text: "✦" }),
         el("span", { class: "t", text: `Ask JARVIS: “${q.slice(0, 56)}”` }), el("span", { class: "s", text: "⌘⏎" }),
         ),
-      action: () => launch("jarvis", { prompt: q }),
+      action: () => launch("qoder", { prompt: q }),
     }]);
   }
 
@@ -477,7 +477,7 @@ export function buildDesktopIcons() {
   icon("🗂", "thadd-os", () => launch("finder", { path: "/home/" + store.get("user", "thadd") + "/thadd-os" }));
   icon("💿", "thadd-os-2.0.iso", () => launch("guide", { page: "iso" }));
   icon("📖", "THADD Guide", () => launch("guide"));
-  icon("✦", "JARVIS", () => launch("jarvis"));
+  icon("◆", "QODER", () => launch("qoder"));
   icon("🦜", "Parrot", () => launch("parrot"));
   host.addEventListener("contextmenu", (e) => {
     if (e.target.closest("#deskIcons > div")) return;
@@ -488,7 +488,7 @@ export function buildDesktopIcons() {
       "-",
       { label: "Show Mission Control", action: () => toggleMission() },
       { label: "Open Launchpad", action: () => openLaunchpad() },
-      { label: "Ask JARVIS to tidy up", icon: "✦", action: () => launch("jarvis", { prompt: "Tidy up my desktop and summarise what is in my home folder." }) },
+      { label: "Ask QODER to tidy up", icon: "◆", action: () => launch("qoder", { prompt: "Tidy up my desktop and summarise what is in my home folder." }) },
     ]);
   });
 }

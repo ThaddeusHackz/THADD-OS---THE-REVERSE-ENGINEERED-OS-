@@ -319,7 +319,7 @@ require config/bootstrap '^LB_MIRROR_BOOTSTRAP="http://deb.debian.org/debian/"' 
 require config/binary  '^LB_BOOTLOADERS=".*grub-efi'                         "UEFI bootloader: grub-efi"
 require config/binary  '^LB_BOOTLOADERS=".*syslinux'                         "BIOS bootloader: syslinux"
 require config/binary  '^LB_BOOTAPPEND_LIVE=".*boot=live'                    "live boot parameters (boot=live ...)"
-require config/binary  '^LB_COMPRESSION="xz"'                                "squashfs compression: xz"
+require config/binary  '^LB_COMPRESSION="zstd"'                              "squashfs compression: zstd"
 require config/binary  '^LB_ISO_VOLUME="THADD_OS"'                           "ISO volume label: THADD_OS"
 require config/common  '^LB_IMAGE_NAME="THADD-OS'                            "image name: THADD-OS-<version>"
 require config/common  '^LB_INITSYSTEM="systemd"'                            "init system: systemd"
@@ -383,13 +383,20 @@ else
   warn "xorriso/unsquashfs are missing — the ISO was built but not verified"
 fi
 
-# GitHub release assets are capped at 2 GiB — split so ANY build can ship.
-if (( SIZE_MB > 1900 )); then
-  log "splitting for release (>1900 MiB)"
-  ( cd "$DIST_DIR" && split -b 1900M -d --suffix-length=2 "$(basename "$ISO_OUT")" "$(basename "$ISO_OUT").part-" \
-    && ls -1 "$(basename "$ISO_OUT").part-"* | xargs sha256sum > parts.sha256 )
-  ok "parts ready: $(ls -1 "$DIST_DIR"/*.part-* | wc -l)"
+# THADD OS 2.0 ships as ONE ISO — never split into parts.  GitHub caps a
+# single release asset at 2 GiB, so the v2 budget is 1900 MiB: zstd squashfs,
+# one browser (Firefox ESR), one media player (mpv) and pruned fonts/docs get
+# us there.  An over-budget build fails loudly here instead of silently
+# resurrecting the old 3-part download (override only for local experiments).
+SINGLE_ISO_MAX_MB="${THADD_SINGLE_ISO_MAX_MB:-1900}"
+if (( SIZE_MB > SINGLE_ISO_MAX_MB )); then
+  if [[ "${THADD_ALLOW_OVERSIZE:-0}" == "1" ]]; then
+    warn "ISO is ${SIZE_MB} MiB — over the ${SINGLE_ISO_MAX_MB} MiB single-ISO budget (THADD_ALLOW_OVERSIZE=1, local only)"
+  else
+    die "ISO is ${SIZE_MB} MiB — over the ${SINGLE_ISO_MAX_MB} MiB single-ISO budget. THADD OS 2.0 ships as ONE file: trim packages (iso/config/package-lists) or raise THADD_SINGLE_ISO_MAX_MB / set THADD_ALLOW_OVERSIZE=1 for a local-only build."
+  fi
 fi
+ok "single-ISO budget: ${SIZE_MB} / ${SINGLE_ISO_MAX_MB} MiB — one file, no parts"
 
 cat > "$DIST_DIR/RELEASE-NOTES.md" <<EOF
 ## THADD OS ${VERSION} "${CODENAME}" — amd64 live ISO
@@ -418,29 +425,19 @@ EOF
 cat > "$DIST_DIR/README.txt" <<EOF
 THADD OS ${VERSION} "${CODENAME}" — the desktop live system
 ==========================================================================
-Debian-live, hybrid BIOS + UEFI, with the THADD Hybrid Shell (Windows 11 geometry
-x macOS Sequoia material), the browser set, the dev toolchain, the security and
-forensics tool sets, and an AI operator that can read and edit the whole machine.
+Debian-live, hybrid BIOS + UEFI, with the THADD Shell 2.0 Golden Gate
+(WacOS Fusion Liquid Glass), QODER — the main AI controller — the dev
+toolchain, the security and DFIR forensics tool sets, all in ONE slim ISO.
 
 This disc        ${SIZE_MB} MiB · boots on VirtualBox, VMware, QEMU/KVM and bare metal
 File here        $(basename "$ISO_OUT")
 Verify           sha256sum -c $(basename "$ISO_OUT").sha256
 
-$(if (( SIZE_MB > 1900 )); then cat <<SPLIT
-GitHub caps one release asset at 2 GiB, so this image is uploaded in parts.  Join
-them before booting:
+One ISO, one download — THADD OS 2.0 is never split into parts.  Verify the
+single file and boot it:
 
-  sha256sum -c parts.sha256
-  cat $(basename "$ISO_OUT").part-* > $(basename "$ISO_OUT")
   sha256sum -c $(basename "$ISO_OUT").sha256
 
-Download EVERY numbered part for this image from the SAME release. They are
-pieces of one ISO, not separate bootable images. Do not extract or rename a
-part to .iso. Keep space for both parts and reconstructed ISO. See the repository
-QUICKSTART guide for Windows CMD joining and native PowerShell checksums.
-
-SPLIT
-fi)
 Boot it (VirtualBox, EFI)
   VBoxManage createvm --name "THADD OS" --ostype Debian_64 --register
   VBoxManage modifyvm  "THADD OS" --memory 4096 --cpus 2 --vram 128 \

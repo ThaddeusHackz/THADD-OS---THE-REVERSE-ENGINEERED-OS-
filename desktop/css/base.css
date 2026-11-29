@@ -470,3 +470,73 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 15p
 .native-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 .appicon.native { box-shadow: inset 0 0 0 1.5px rgba(74,222,128,.85), 0 0 12px rgba(74,222,128,.3); }
 .dock-item .appicon.native { background: linear-gradient(180deg, rgba(74,222,128,.18), transparent); }
+
+/* ═══════════════ WacOS Fusion · Liquid Glass themes (v2) ═══════════════ */
+:root[data-fusion="goldengate"] {
+  --glass: rgba(38, 30, 22, .52); --glass-strong: rgba(30, 22, 16, .80);
+  --glass-menu: rgba(40, 30, 20, .55); --win-bg: rgba(34, 27, 22, .82);
+  --titlebar-bg: rgba(48, 36, 26, .66); --accent-soft: rgba(245, 158, 11, .20);
+}
+:root[data-fusion="tahoe"] {
+  --glass: rgba(18, 24, 48, .42); --glass-strong: rgba(14, 18, 38, .74);
+  --glass-menu: rgba(20, 26, 52, .46); --win-bg: rgba(20, 25, 46, .76);
+  --titlebar-bg: rgba(28, 34, 62, .58); --accent-soft: rgba(34, 211, 238, .20);
+}
+:root[data-fusion="leopard"] {
+  --glass: rgba(52, 58, 72, .66); --glass-strong: rgba(40, 45, 58, .88);
+  --glass-menu: rgba(58, 64, 80, .72); --win-bg: rgba(46, 51, 64, .88);
+  --titlebar-bg: linear-gradient(180deg, rgba(120,128,148,.85), rgba(70,76,92,.85));
+  --accent-soft: rgba(96, 165, 250, .22);
+}
+.win, #dock, .mb-menu, .spot-panel {
+  backdrop-filter: blur(34px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(34px) saturate(190%) brightness(1.04);
+  box-shadow: var(--shadow-win), inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 0 0 .5px rgba(255,255,255,.06), 1px 0 0 rgba(255,120,120,.05),
+    -1px 0 0 rgba(120,200,255,.05); /* faint chromatic edge, Tahoe-style */
+}
+body.no-glass .win, body.no-glass #dock { backdrop-filter: none; }
+
+/* Dynamic Island */
+#island { position: fixed; top: 5px; left: 50%; transform: translateX(-50%); z-index: 4500;
+  display: flex; align-items: center; gap: 8px; max-width: 34px; overflow: hidden;
+  padding: 5px 11px; border-radius: 999px; background: rgba(5,6,10,.88); color: #eef1f8;
+  border: 1px solid rgba(255,255,255,.14); font-size: 12px; white-space: nowrap;
+  transition: max-width .45s var(--spring), background .3s; cursor: default;
+  backdrop-filter: blur(20px) saturate(170%); }
+#island.live { max-width: 340px; }
+#island .island-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; flex: none;
+  box-shadow: 0 0 9px #34d399; }
+#island.thinking .island-dot { background: #f59e0b; box-shadow: 0 0 9px #f59e0b; animation: islandPulse 1s infinite; }
+@keyframes islandPulse { 50% { transform: scale(1.5); opacity: .6; } }
+
+/* Stage Manager rail */
+#stageRail { position: fixed; left: 10px; top: 50%; transform: translateY(-50%) translateX(-90px);
+  z-index: 2900; display: flex; flex-direction: column; gap: 9px; transition: transform .4s var(--spring); }
+#stageRail.on { transform: translateY(-50%) translateX(0); }
+.stage-card { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 62px;
+  padding: 9px 4px; border-radius: 14px; background: var(--glass-strong); color: var(--text);
+  border: 1px solid var(--stroke); font-size: 19px; backdrop-filter: blur(26px) saturate(180%); }
+.stage-card .stage-name { font-size: 9px; text-transform: capitalize; color: var(--text-dim);
+  max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-card.front { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-soft), var(--shadow-float); }
+
+/* Hot corners */
+.hotcorner { position: fixed; width: 14px; height: 14px; z-index: 4600; }
+#hc-tl { top: 0; left: 0; } #hc-tr { top: 0; right: 0; }
+#hc-bl { bottom: 0; left: 0; } #hc-br { bottom: 0; right: 0; }
+.hotcorner.armed { background: radial-gradient(circle at center, var(--accent-soft), transparent 70%); }
+
+/* App Nap + memory pressure + Game Mode + haptics */
+.win.napping { backdrop-filter: blur(14px) saturate(130%); }
+.win.napping * { animation-play-state: paused !important; }
+body.pressure #aurora, body.game-mode #aurora { opacity: .12; }
+body.pressure #grain, body.game-mode #grain { display: none; }
+body.game-mode .win { animation: none; }
+.haptic { animation: haptic .18s var(--ease); }
+@keyframes haptic { 40% { transform: scale(.965); } }
+#dock.smart-hidden { transform: translateX(-50%) translateY(78%); opacity: .25; }
+#dock.smart-hidden:hover { transform: translateX(-50%); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  #island, #stageRail, .win { transition: none !important; animation: none !important; }
+}
