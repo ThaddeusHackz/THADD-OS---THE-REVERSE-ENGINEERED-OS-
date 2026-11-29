@@ -540,3 +540,27 @@ body.game-mode .win { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   #island, #stageRail, .win { transition: none !important; animation: none !important; }
 }
+
+/* ═══════════════ WacOS Fusion 3 · Aurora Gate (v3) ═══════════════ */
+:root[data-fusion="auroragate"] {
+  --glass: rgba(16, 26, 40, .50); --glass-strong: rgba(12, 20, 34, .78);
+  --glass-menu: rgba(14, 24, 40, .55); --win-bg: rgba(16, 24, 40, .80);
+  --titlebar-bg: rgba(22, 34, 54, .62); --accent-soft: rgba(34, 211, 238, .20);
+}
+:root[data-aurora-phase="dawn"] #wallpaper { filter: hue-rotate(-14deg) brightness(1.07); }
+:root[data-aurora-phase="day"]  #wallpaper { filter: brightness(1.10) saturate(112%); }
+:root[data-aurora-phase="dusk"] #wallpaper { filter: hue-rotate(16deg) brightness(.96); }
+:root[data-aurora-phase="night"] #wallpaper { filter: brightness(.86) saturate(118%); }
+#quicklook { position: fixed; inset: 0; z-index: 5200; display: grid; place-items: center;
+  background: rgba(4,6,12,.38); backdrop-filter: blur(7px); }
+#quicklook.hidden { display: none; }
+.ql-card { width: min(560px, 90vw); border-radius: 18px; background: var(--glass-strong);
+  border: 1px solid var(--stroke-strong); box-shadow: var(--shadow-float); overflow: hidden;
+  backdrop-filter: blur(36px) saturate(185%); animation: spotIn .18s var(--spring); }
+.ql-head { display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--hairline); font-weight: 650; }
+.ql-x { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.ql-body { padding: 20px 18px; color: var(--text-dim); font-size: 13.5px; line-height: 1.6; }
+body.focus-mode #aurora, body.focus-mode #grain { opacity: .08; }
+body.focus-mode .win:not(.focused) { opacity: .55; filter: saturate(.7); }
+body.focus-mode #dock { opacity: .35; } body.focus-mode #dock:hover { opacity: 1; }

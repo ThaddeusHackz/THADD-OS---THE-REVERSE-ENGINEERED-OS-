@@ -264,7 +264,7 @@ jobs:
           [ -f "$NOTES" ] || printf 'THADD OS desktop live ISO (hybrid BIOS + UEFI).\n' > "$NOTES"
           gh release view "$TAG" >/dev/null 2>&1 || \
             gh release create "$TAG" --title "THADD OS ${TAG#v}" --notes-file "$NOTES"
-          # THADD OS 2.0 ships as ONE ISO (<=1900 MiB budget, enforced by
+          # THADD OS 3.0 ships as ONE ISO (<=1750 MiB budget, enforced by
           # iso/build.sh) — a single asset, never split parts.
           shopt -s nullglob
           parts=(dist/*.part-*)

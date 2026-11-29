@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  Publish the freshly built THADD OS ISO to a GitHub Release.
-#  THADD OS 2.0 ships as ONE ISO (<=1900 MiB budget in iso/build.sh) —
+#  THADD OS 3.0 ships as ONE ISO (<=1750 MiB budget in iso/build.sh) —
 #  never split into parts (GitHub's per-file cap is 2 GiB).
 #  Safe to re-run: an existing release for the version gets its assets replaced.
 # =============================================================================

@@ -383,6 +383,22 @@ def cmd_qoder(args, cfg: Config) -> int:
     return 0
 
 
+def cmd_memory(args, cfg: Config) -> int:
+    """QODER 3 local memory: list / clear what the controller remembers."""
+    from . import qoder as qodermod
+    action = (args.prompt or "list").split()[0] if args.prompt else "list"
+    if action == "clear":
+        print(f"  QODER memory cleared: {qodermod.forget()}")
+        return 0
+    items = qodermod.recall(12)
+    if not items:
+        print("  QODER memory is empty (local only, ~/.thadd/qoder-memory.json).")
+        return 0
+    for it in items:
+        print(f"  [{it.get('at','')}] {it.get('kind','note')}: {str(it.get('text',''))[:120]}")
+    return 0
+
+
 def cmd_models(args, cfg: Config) -> int:
     from .groq import GROQ_MODELS
 
@@ -471,6 +487,13 @@ def cmd_selftest(args, cfg: Config) -> int:
     from . import agent as agentmod
 
     check("system prompt builds", "QODER" in agentmod.system_prompt(cfg))
+    from . import qoder as qodermod
+    check("qoder3 planner produces steps", len(qodermod.plan("clean my downloads and scan")) >= 3,
+          f"{len(qodermod.plan('clean my downloads and scan'))} steps")
+    qodermod.forget(); qodermod.remember("selftest")
+    check("qoder3 memory round-trips locally", any("selftest" in str(i.get("text")) for i in qodermod.recall()),
+          str(qodermod.memory_path()))
+    qodermod.forget()
 
     failed = [name for name, ok, _ in checks if not ok]
     for name, ok, detail in checks:
@@ -506,7 +529,7 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
-COMMANDS = ("chat", "ask", "gui", "models", "doctor", "selftest", "tools", "qoder")
+COMMANDS = ("chat", "ask", "gui", "models", "doctor", "selftest", "tools", "qoder", "memory")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -536,6 +559,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_doctor(args, cfg)
     if args.command == "qoder":
         return cmd_qoder(args, cfg)
+    if args.command == "memory":
+        return cmd_memory(args, cfg)
     if args.command == "selftest":
         return cmd_selftest(args, cfg)
     if args.command == "tools":

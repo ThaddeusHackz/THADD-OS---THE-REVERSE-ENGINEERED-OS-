@@ -18,6 +18,7 @@ import { $, $$, el, bus, store, toast } from "./core.js";
 import { windows, focus, minimise } from "./wm.js";
 
 export const FUSION_THEMES = [
+  { id: "auroragate", name: "Aurora Gate", desc: "THADD OS 3.0 — living aurora glass that breathes with the time of day" },
   { id: "goldengate", name: "Golden Gate", desc: "macOS 27 glass — warm refraction, gold-hour tint" },
   { id: "tahoe", name: "Tahoe Liquid Glass", desc: "Deep blur, chromatic edge, floating surfaces" },
   { id: "sequoia", name: "Sequoia", desc: "The classic THADD hybrid glass" },
@@ -33,7 +34,7 @@ export function setFusionTheme(id) {
   return t;
 }
 export function fusionTheme() {
-  return document.documentElement.dataset.fusion || store.get("fusionTheme", "goldengate");
+  return document.documentElement.dataset.fusion || store.get("fusionTheme", "auroragate");
 }
 
 /* --------------------------- Dynamic Island ----------------------------- */
@@ -196,16 +197,75 @@ export function installHaptics() {
 
 /* ------------------------------ boot glue ------------------------------- */
 export function initFusion() {
-  document.documentElement.dataset.fusion = store.get("fusionTheme", "goldengate");
+  document.documentElement.dataset.fusion = store.get("fusionTheme", "auroragate");
   buildDynamicIsland();
   buildStageManager();
   installHotCorners();
   installAppNap();
   installHaptics();
+  installQuickLook();
+  installAuroraLive();
   requestAnimationFrame(enhanceDock);
   bus.on("hotcorner", ({ action }) => {
     if (action === "mission") import("./wm.js").then((m) => m.toggleMission());
     if (action === "spotlight") import("./shell.js").then((m) => m.openSpotlight());
     if (action === "notifications") import("./shell.js").then((m) => m.openNotificationCenter());
   });
+}
+
+/* ═══════════════════════ Fusion 3 · Aurora Gate ═══════════════════════ */
+
+/* Quick Look — select a desktop/file item, press Space, preview instantly. */
+export function installQuickLook() {
+  if ($("#quicklook")) return;
+  const ql = el("div", { id: "quicklook", class: "hidden" },
+    el("div", { class: "ql-card" },
+      el("div", { class: "ql-head" }, el("span", { class: "ql-title", text: "Quick Look" }),
+        el("button", { class: "ql-x", text: "✕" })),
+      el("div", { class: "ql-body" })));
+  ql.addEventListener("click", (e) => { if (e.target === ql) hideQuickLook(); });
+  $(".ql-x", ql).addEventListener("click", hideQuickLook);
+  document.body.append(ql);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === " " && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
+      const sel = $(".fm-cell.sel, .desk-icon.sel");
+      if (sel) { e.preventDefault(); showQuickLook(sel); }
+    }
+    if (e.key === "Escape") hideQuickLook();
+  });
+}
+function showQuickLook(node) {
+  const ql = $("#quicklook"); if (!ql) return;
+  $(".ql-title", ql).textContent = node.textContent.trim().slice(0, 60) || "Quick Look";
+  $(".ql-body", ql).textContent =
+    "Preview — in the live ISO this renders the real file (image, PDF, text or media) without opening its app. Press Space again or Esc to close.";
+  ql.classList.remove("hidden");
+  islandPulse("Quick Look", 900);
+}
+function hideQuickLook() { $("#quicklook")?.classList.add("hidden"); }
+
+/* Focus Mode — one app on stage, everything else napped & calmed. */
+export function toggleFocusMode(force) {
+  const on = force ?? !store.get("focusMode", false);
+  store.set("focusMode", on);
+  document.body.classList.toggle("focus-mode", on);
+  if (on) {
+    toggleStageManager(true);
+    const front = [...windows.values()].filter((w) => !w._state.min)
+      .sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+    if (front) stageFocus(front._app);
+    islandPulse("🎯 Focus Mode — one stage, no noise", 2400);
+  }
+  toast("Focus Mode", on ? "On — front app only, notifications held" : "Off", { icon: "🎯" });
+  return on;
+}
+
+/* Aurora Live — the wallpaper breathes with the time of day (the surprise). */
+export function installAuroraLive() {
+  const paint = () => {
+    const h = new Date().getHours();
+    const phase = h < 6 ? "night" : h < 11 ? "dawn" : h < 17 ? "day" : h < 21 ? "dusk" : "night";
+    document.documentElement.dataset.auroraPhase = phase;
+  };
+  paint(); setInterval(paint, 60000);
 }

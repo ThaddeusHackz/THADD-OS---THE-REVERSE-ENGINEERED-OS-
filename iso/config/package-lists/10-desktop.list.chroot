@@ -28,7 +28,7 @@ thunar-volman
 tumbler
 lightdm
 lightdm-gtk-greeter
-gtk2-engines-pixbuf
+# v3 slim: legacy GTK2 pixbuf engine removed (GTK3/4 desktop)
 gtk2-engines-murrine
 librsvg2-common
 fonts-inter
@@ -42,7 +42,7 @@ hicolor-icon-theme
 arc-theme
 papirus-icon-theme
 breeze-cursor-theme
-murrine-themes
+# v3 slim: Arc theme only (murrine-themes duplicate removed)
 plank
 picom
 xdotool

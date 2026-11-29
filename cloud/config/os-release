@@ -1,7 +1,7 @@
-PRETTY_NAME="THADD OS 2.0 (nebula-prime)"
+PRETTY_NAME="THADD OS 3.0 (nebula-prime)"
 NAME="THADD OS"
-VERSION_ID="2.0"
-VERSION="2.0 (nebula-prime)"
+VERSION_ID="3.0"
+VERSION="3.0 (nebula-prime)"
 VERSION_CODENAME=nebula-prime
 ID=thaddos
 ID_LIKE=debian

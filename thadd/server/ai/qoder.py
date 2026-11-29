@@ -19,12 +19,16 @@ No key is ever hard-coded here; keys come from the environment or
 
 from __future__ import annotations
 
+import json
 import os
+import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from ..config import Config
 
 CONTROLLER_NAME = "QODER"
+CONTROLLER_VERSION = "3"
 LEGACY_ALIAS = "JARVIS"          # old name kept working everywhere
 
 # Tool risk classes -> minimum autonomy required to run WITHOUT a prompt.
@@ -157,3 +161,88 @@ class QoderController:
 
 def get_controller(cfg: Config | None = None) -> QoderController:
     return QoderController(cfg or Config())
+
+
+# --------------------------------------------------------------------------- v3
+# QODER 3 adds: persistent local memory, a plan-then-act planner and provider
+# health probing.  Memory lives only on this machine (~/.thadd/qoder-memory.json,
+# mode 0600) and can be wiped with `qoder memory clear` / Settings -> AI.
+
+MEMORY_FILE = "qoder-memory.json"
+MAX_MEMORY = 40
+
+
+def memory_path() -> Path:
+    from ..config import data_dir
+    return data_dir() / MEMORY_FILE
+
+
+def load_memory() -> list[dict]:
+    try:
+        data = json.loads(memory_path().read_text())
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def remember(text: str, kind: str = "note") -> dict:
+    items = load_memory()
+    items.append({"at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "kind": kind,
+                  "text": str(text)[:2000]})
+    items = items[-MAX_MEMORY:]
+    path = memory_path()
+    try:
+        path.write_text(json.dumps(items, indent=2))
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+    return {"remembered": len(items), "path": str(path)}
+
+
+def forget() -> dict:
+    try:
+        memory_path().unlink()
+    except OSError:
+        pass
+    return {"remembered": 0}
+
+
+def recall(limit: int = 8) -> list[dict]:
+    return load_memory()[-limit:]
+
+
+def plan(prompt: str) -> list[str]:
+    """Deterministic offline plan for a multi-step request (no network)."""
+    text = " ".join(str(prompt).lower().split())
+    steps = ["Understand the request and check the current system state"]
+    if any(w in text for w in ("file", "folder", "download", "document", "disk", "space")):
+        steps.append("Inspect the relevant files/disk with read-only tools first")
+    if any(w in text for w in ("fix", "install", "update", "clean", "free")):
+        steps.append("Create a snapshot before changing anything")
+        steps.append("Apply the change with the smallest safe tool call")
+    if any(w in text for w in ("scan", "security", "virus", "forensic", "analyse", "analyze")):
+        steps.append("Run the security/forensic scan and collect evidence")
+    steps.append("Verify the result and report evidence, not claims")
+    if len(steps) < 3:
+        steps.insert(1, "Gather facts with read-only tools before acting")
+    return steps
+
+
+def provider_health(timeout: float = 2.0) -> list[dict]:
+    """Best-effort reachability of each configured provider (never raises)."""
+    import socket
+    out = []
+    for p in get_controller().providers():
+        host = ""
+        if p.base_url:
+            host = p.base_url.split("://")[-1].split("/")[0].split(":")[0]
+        reachable = None
+        if host:
+            try:
+                socket.create_connection((host, 443), timeout=timeout).close()
+                reachable = True
+            except OSError:
+                reachable = False
+        out.append({"name": p.name, "configured": p.has_key,
+                    "reachable": reachable, "model": p.model})
+    return out

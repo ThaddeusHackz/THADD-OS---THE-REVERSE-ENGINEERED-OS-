@@ -107,9 +107,9 @@ export async function runInTerminal(cmd, silent = false) {
 /* The global bridge: apps can launch other apps without circular imports. */
 window.THADD = Object.assign(window.THADD || {}, {
   launch, closeApp, runningApps, appOpen, runInTerminal, native,
-  version: "2.0.0",
+  version: "3.0.0",
   codename: "Nebula Prime",
-  edition: "Golden Gate",
+  edition: "Aurora Gate",
   controller: "QODER",
   notify: toast,
 });

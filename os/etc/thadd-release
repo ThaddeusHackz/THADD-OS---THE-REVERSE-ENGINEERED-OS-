@@ -1,7 +1,7 @@
-THADD OS 2.0 (nebula-prime) — Golden Gate Edition
-Base     : Debian 12 "bookworm" - live/hybrid BIOS+UEFI (single ISO, zstd)
-Desktop  : THADD Shell 2.0 Golden Gate — WacOS Fusion (Liquid Glass, Stage Manager, Dynamic Island)
-Assist   : QODER (main AI controller) + JARVIS/Groq fallback + offline agent
+THADD OS 3.0 (nebula-prime) — Aurora Gate Edition
+Base     : Debian 12 "bookworm" - live/hybrid BIOS+UEFI (single ISO, zstd-19)
+Desktop  : THADD Shell 3.0 Aurora Gate — WacOS Fusion 3 (Liquid Glass, Stage Manager, Dynamic Island, Quick Look, Focus Mode)
+Assist   : QODER 3 (main AI controller, memory + planner) + JARVIS legacy alias + offline agent
 Offensive: THADD Security Suite + Parrot/Kali Toolbox (on demand)
 Reverse  : REA (rea-agents) - binaries, Electron, .NET, websites
-Forensics: THADD DFIR engine v2 (WacOS/Qoder-aware triage)
+Forensics: THADD DFIR engine v3 (WacOS/Qoder-aware triage)

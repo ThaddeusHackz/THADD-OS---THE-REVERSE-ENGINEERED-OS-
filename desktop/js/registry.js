@@ -34,7 +34,7 @@ export const APPS = [
 
   /* --------------------------------- AI --------------------------------- */
   { id: "qoder", name: "QODER", icon: "◆", cls: "i-ai", cat: "AI", dock: true, key: "⌘J",
-    desc: "Main AI controller of THADD OS 2.0 — plans, runs tools, drives the whole PC (warm Siri-style panel)" },
+    desc: "QODER 3 — main AI controller: memory, planner, 35 tools, drives the whole PC (warm Siri-style panel)" },
   { id: "jarvis", name: "JARVIS (legacy)", icon: "✦", cls: "i-ai", cat: "AI",
     desc: "Legacy alias of QODER — same agent, classic name" },
   { id: "ai-lab", name: "AI Lab", icon: "🧠", cls: "i-ai", cat: "AI",
@@ -169,6 +169,7 @@ export const SEARCH_PLACES = [
 ];
 
 export const WALLPAPERS = [
+  { id: "auroragate", name: "Aurora Gate (living)", css: "radial-gradient(130% 105% at 16% 8%, #22d3ee55 0%, transparent 52%), radial-gradient(120% 120% at 84% 22%, #a855f755 0%, transparent 55%), radial-gradient(110% 130% at 55% 105%, #34d39944 0%, transparent 55%), linear-gradient(165deg, #05070f, #0d1b2e 58%, #12081f)" },
   { id: "goldengate", name: "Golden Gate", css: "radial-gradient(120% 100% at 18% 12%, #f59e0b66 0%, transparent 52%), radial-gradient(130% 120% at 84% 26%, #b4530966 0%, transparent 55%), linear-gradient(165deg, #17100a, #2b1a10 58%, #0d1526)" },
   { id: "sequoia", name: "Sequoia Aurora", css: "" },
   { id: "ventura", name: "Ventura Swirl", css: "radial-gradient(120% 100% at 20% 20%, #ff7a18 0%, transparent 55%), radial-gradient(120% 120% at 80% 30%, #af002d 0%, transparent 55%), linear-gradient(160deg, #101024, #2b1055)" },

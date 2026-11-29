@@ -18,7 +18,7 @@ import { initFusion } from "./fusion.js";
 
 /* ═══════════════════════════ 1 · BOOT SEQUENCE ════════════════════════════ */
 const BOOT_LINES = [
-  "[    0.000000] THADD OS 2.0 “Nebula Prime” booting…",
+  "[    0.000000] THADD OS 3.0 “Nebula Prime” (Aurora Gate) booting…",
   "[    0.041221] Linux version 6.9.7-thadd-hardened (build@thadd) #2 SMP PREEMPT_DYNAMIC",
   "[    0.118004] Command line: BOOT_IMAGE=/boot/vmlinuz-6.9.7-thadd root=UUID=thadd-2.0 quiet splash",
   "[    0.204418] Secure Boot: shim → GRUB → vmlinuz signatures verified ✓",
@@ -28,11 +28,11 @@ const BOOT_LINES = [
   "[    0.911004] ZFS: importing pool 'thadd' — 2 TB mirror, 6 snapshots",
   "[    1.204881] systemd[1]: Reached target multi-user.target",
   "[    1.338012] thadd-shield[412]: strict profile engaged — 47 rules, 3 syscall filters",
-  "[    1.512774] qoder[1201]: QODER main AI controller online — provider routed (Groq/local)",
+  "[    1.512774] qoder[1201]: QODER 3 main AI controller online — memory + planner + provider routed",
   "[    1.704112] AppArmor: 18 profiles enforcing (firefox, code, jarvis, vault…)",
   "[    1.884201] nftables: default-deny inbound · geoip block active",
   "[    2.012884] PipeWire 1.2 ready — 64-sample latency · LDAC available",
-  "[    2.240118] THADD Shell 2.0: compositor up · 60 Hz · Sequoia×Fluent surfaces",
+  "[    2.240118] THADD Shell 3.0: WacOS Fusion 3 · Liquid Glass · Aurora Live wallpaper",
   "[    2.418002] Everything is ready. Welcome, Thadd. 🚀",
 ];
 
@@ -103,7 +103,7 @@ function startSession() {
 
 function welcome() {
   const user = store.get("user", "thadd");
-  toast(`Welcome, ${user}`, "THADD OS 2.0 Golden Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER.", { icon: "🚀", ms: 7000 });
+  toast(`Welcome, ${user}`, "THADD OS 3.0 Aurora Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER, ⌘⇧F for Focus Mode.", { icon: "🚀", ms: 7000 });
   setTimeout(() => launch("guide", { page: "welcome" }), 900);
 }
 
@@ -150,6 +150,7 @@ function installShortcuts() {
     if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); toggleMission(); return; }
     if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "g") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleGameMode()); return; }
     if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "s") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleStageManager()); return; }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "f") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleFocusMode()); return; }
     if (MOD(e) && e.shiftKey && e.key === "3") { e.preventDefault(); grab("desktop"); return; }
     if (MOD(e) && e.key === ",") { e.preventDefault(); launch("settings"); return; }
     if (MOD(e) && e.key.toLowerCase() === "d" && e.altKey) { e.preventDefault(); $("#dock").classList.toggle("hidden"); return; }

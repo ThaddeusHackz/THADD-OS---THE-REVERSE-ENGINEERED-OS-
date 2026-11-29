@@ -542,7 +542,7 @@ alias iso='thadd iso'
           cat: "AI",
           dock: true,
           key: "⌘J",
-          desc: "Main AI controller of THADD OS 2.0 — plans, runs tools, drives the whole PC (warm Siri-style panel)"
+          desc: "QODER 3 — main AI controller: memory, planner, 35 tools, drives the whole PC (warm Siri-style panel)"
         },
         {
           id: "jarvis",
@@ -983,6 +983,7 @@ alias iso='thadd iso'
         "guide"
       ];
       WALLPAPERS = [
+        { id: "auroragate", name: "Aurora Gate (living)", css: "radial-gradient(130% 105% at 16% 8%, #22d3ee55 0%, transparent 52%), radial-gradient(120% 120% at 84% 22%, #a855f755 0%, transparent 55%), radial-gradient(110% 130% at 55% 105%, #34d39944 0%, transparent 55%), linear-gradient(165deg, #05070f, #0d1b2e 58%, #12081f)" },
         { id: "goldengate", name: "Golden Gate", css: "radial-gradient(120% 100% at 18% 12%, #f59e0b66 0%, transparent 52%), radial-gradient(130% 120% at 84% 26%, #b4530966 0%, transparent 55%), linear-gradient(165deg, #17100a, #2b1a10 58%, #0d1526)" },
         { id: "sequoia", name: "Sequoia Aurora", css: "" },
         { id: "ventura", name: "Ventura Swirl", css: "radial-gradient(120% 100% at 20% 20%, #ff7a18 0%, transparent 55%), radial-gradient(120% 120% at 80% 30%, #af002d 0%, transparent 55%), linear-gradient(160deg, #101024, #2b1055)" },
@@ -4951,7 +4952,7 @@ ${offlinePlan(S2.history.at(-1)?.content || "")}`);
           parameters: { type: "object", properties: { title: { type: "string" }, message: { type: "string" } }, required: ["title"] }
         } }
       ];
-      SYSTEM_PROMPT = `You are QODER, the main AI controller of THADD OS 2.0 "Nebula Prime" (Golden Gate Edition) — a hybrid desktop (macOS Sequoia shell + Windows 11 Fluent ergonomics) with a hardened Linux/Debian core, the full Parrot Security offensive toolkit, and total file/terminal access.
+      SYSTEM_PROMPT = `You are QODER 3, the main AI controller of THADD OS 3.0 "Nebula Prime" (Aurora Gate Edition) — a hybrid desktop (macOS Sequoia shell + Windows 11 Fluent ergonomics) with a hardened Linux/Debian core, the full Parrot Security offensive toolkit, and total file/terminal access.
 
 Rules:
 - You act, you don't just talk: when a request touches files, apps, security or settings, CALL THE TOOLS and then report precisely what you did.
@@ -5245,11 +5246,14 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     fusionTheme: () => fusionTheme,
     initFusion: () => initFusion,
     installAppNap: () => installAppNap,
+    installAuroraLive: () => installAuroraLive,
     installHaptics: () => installHaptics,
     installHotCorners: () => installHotCorners,
+    installQuickLook: () => installQuickLook,
     islandPulse: () => islandPulse,
     setFusionTheme: () => setFusionTheme,
     stageFocus: () => stageFocus,
+    toggleFocusMode: () => toggleFocusMode,
     toggleGameMode: () => toggleGameMode,
     toggleStageManager: () => toggleStageManager
   });
@@ -5261,7 +5265,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     return t;
   }
   function fusionTheme() {
-    return document.documentElement.dataset.fusion || store.get("fusionTheme", "goldengate");
+    return document.documentElement.dataset.fusion || store.get("fusionTheme", "auroragate");
   }
   function buildDynamicIsland() {
     if ($("#island")) return;
@@ -5433,12 +5437,14 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     });
   }
   function initFusion() {
-    document.documentElement.dataset.fusion = store.get("fusionTheme", "goldengate");
+    document.documentElement.dataset.fusion = store.get("fusionTheme", "auroragate");
     buildDynamicIsland();
     buildStageManager();
     installHotCorners();
     installAppNap();
     installHaptics();
+    installQuickLook();
+    installAuroraLive();
     requestAnimationFrame(enhanceDock);
     bus.on("hotcorner", ({ action }) => {
       if (action === "mission") Promise.resolve().then(() => (init_wm(), wm_exports)).then((m) => m.toggleMission());
@@ -5446,12 +5452,79 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
       if (action === "notifications") Promise.resolve().then(() => (init_shell(), shell_exports)).then((m) => m.openNotificationCenter());
     });
   }
+  function installQuickLook() {
+    if ($("#quicklook")) return;
+    const ql = el(
+      "div",
+      { id: "quicklook", class: "hidden" },
+      el(
+        "div",
+        { class: "ql-card" },
+        el(
+          "div",
+          { class: "ql-head" },
+          el("span", { class: "ql-title", text: "Quick Look" }),
+          el("button", { class: "ql-x", text: "✕" })
+        ),
+        el("div", { class: "ql-body" })
+      )
+    );
+    ql.addEventListener("click", (e) => {
+      if (e.target === ql) hideQuickLook();
+    });
+    $(".ql-x", ql).addEventListener("click", hideQuickLook);
+    document.body.append(ql);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === " " && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
+        const sel = $(".fm-cell.sel, .desk-icon.sel");
+        if (sel) {
+          e.preventDefault();
+          showQuickLook(sel);
+        }
+      }
+      if (e.key === "Escape") hideQuickLook();
+    });
+  }
+  function showQuickLook(node2) {
+    const ql = $("#quicklook");
+    if (!ql) return;
+    $(".ql-title", ql).textContent = node2.textContent.trim().slice(0, 60) || "Quick Look";
+    $(".ql-body", ql).textContent = "Preview — in the live ISO this renders the real file (image, PDF, text or media) without opening its app. Press Space again or Esc to close.";
+    ql.classList.remove("hidden");
+    islandPulse("Quick Look", 900);
+  }
+  function hideQuickLook() {
+    $("#quicklook")?.classList.add("hidden");
+  }
+  function toggleFocusMode(force) {
+    const on = force ?? !store.get("focusMode", false);
+    store.set("focusMode", on);
+    document.body.classList.toggle("focus-mode", on);
+    if (on) {
+      toggleStageManager(true);
+      const front = [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+      if (front) stageFocus(front._app);
+      islandPulse("🎯 Focus Mode — one stage, no noise", 2400);
+    }
+    toast("Focus Mode", on ? "On — front app only, notifications held" : "Off", { icon: "🎯" });
+    return on;
+  }
+  function installAuroraLive() {
+    const paint = () => {
+      const h = (/* @__PURE__ */ new Date()).getHours();
+      const phase = h < 6 ? "night" : h < 11 ? "dawn" : h < 17 ? "day" : h < 21 ? "dusk" : "night";
+      document.documentElement.dataset.auroraPhase = phase;
+    };
+    paint();
+    setInterval(paint, 6e4);
+  }
   var FUSION_THEMES, islandTimer;
   var init_fusion = __esm({
     "desktop/js/fusion.js"() {
       init_core();
       init_wm();
       FUSION_THEMES = [
+        { id: "auroragate", name: "Aurora Gate", desc: "THADD OS 3.0 — living aurora glass that breathes with the time of day" },
         { id: "goldengate", name: "Golden Gate", desc: "macOS 27 glass — warm refraction, gold-hour tint" },
         { id: "tahoe", name: "Tahoe Liquid Glass", desc: "Deep blur, chromatic edge, floating surfaces" },
         { id: "sequoia", name: "Sequoia", desc: "The classic THADD hybrid glass" },
@@ -9062,9 +9135,9 @@ ${ta.value}` }) })),
         appOpen,
         runInTerminal,
         native,
-        version: "2.0.0",
+        version: "3.0.0",
         codename: "Nebula Prime",
-        edition: "Golden Gate",
+        edition: "Aurora Gate",
         controller: "QODER",
         notify: toast
       });
@@ -9845,7 +9918,7 @@ ${ta.value}` }) })),
   init_screenshot();
   init_fusion();
   var BOOT_LINES = [
-    "[    0.000000] THADD OS 2.0 “Nebula Prime” booting…",
+    "[    0.000000] THADD OS 3.0 “Nebula Prime” (Aurora Gate) booting…",
     "[    0.041221] Linux version 6.9.7-thadd-hardened (build@thadd) #2 SMP PREEMPT_DYNAMIC",
     "[    0.118004] Command line: BOOT_IMAGE=/boot/vmlinuz-6.9.7-thadd root=UUID=thadd-2.0 quiet splash",
     "[    0.204418] Secure Boot: shim → GRUB → vmlinuz signatures verified ✓",
@@ -9855,11 +9928,11 @@ ${ta.value}` }) })),
     "[    0.911004] ZFS: importing pool 'thadd' — 2 TB mirror, 6 snapshots",
     "[    1.204881] systemd[1]: Reached target multi-user.target",
     "[    1.338012] thadd-shield[412]: strict profile engaged — 47 rules, 3 syscall filters",
-    "[    1.512774] qoder[1201]: QODER main AI controller online — provider routed (Groq/local)",
+    "[    1.512774] qoder[1201]: QODER 3 main AI controller online — memory + planner + provider routed",
     "[    1.704112] AppArmor: 18 profiles enforcing (firefox, code, jarvis, vault…)",
     "[    1.884201] nftables: default-deny inbound · geoip block active",
     "[    2.012884] PipeWire 1.2 ready — 64-sample latency · LDAC available",
-    "[    2.240118] THADD Shell 2.0: compositor up · 60 Hz · Sequoia×Fluent surfaces",
+    "[    2.240118] THADD Shell 3.0: WacOS Fusion 3 · Liquid Glass · Aurora Live wallpaper",
     "[    2.418002] Everything is ready. Welcome, Thadd. 🚀"
   ];
   async function boot() {
@@ -9931,7 +10004,7 @@ ${ta.value}` }) })),
   }
   function welcome() {
     const user = store.get("user", "thadd");
-    toast(`Welcome, ${user}`, "THADD OS 2.0 Golden Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER.", { icon: "🚀", ms: 7e3 });
+    toast(`Welcome, ${user}`, "THADD OS 3.0 Aurora Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER, ⌘⇧F for Focus Mode.", { icon: "🚀", ms: 7e3 });
     setTimeout(() => launch("guide", { page: "welcome" }), 900);
   }
   function restorePreferences() {
@@ -10002,6 +10075,11 @@ ${ta.value}` }) })),
       if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         Promise.resolve().then(() => (init_fusion(), fusion_exports)).then((m) => m.toggleStageManager());
+        return;
+      }
+      if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        Promise.resolve().then(() => (init_fusion(), fusion_exports)).then((m) => m.toggleFocusMode());
         return;
       }
       if (MOD(e) && e.shiftKey && e.key === "3") {
