@@ -1,26 +1,40 @@
 # THADD OS desktop ISO - live-build report
 
-- run: [46296120940](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46296120940)
-- commit: `91f52d768451a5bc2dceae632ac0d5257a26abe0`
+- run: [46299348944](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46299348944)
+- commit: `d1a8de8f6f1053fa341c7840eb49173da4a6b01a`
 - result: **failed**
 - build step: `failure`  ·  verify step: ``
 
 ```
 == ls dist ==
-total 32
-drwxr-xr-x  2 runner runner  4096 Nov 29 18:35 .
-drwxr-xr-x 19 runner runner  4096 Nov 29 18:35 ..
--rw-r--r--  1 runner runner 24336 Nov 29 18:36 desktop-build-trace.log
+total 6091472
+drwxr-xr-x  2 runner runner       4096 Nov 29 20:15 .
+drwxr-xr-x 19 runner runner       4096 Nov 29 19:10 ..
+-rw-r--r--  1 root   root   6236504064 Nov 29 19:10 THADD-OS-2026.11.29-nebula-prime-amd64.iso
+-rw-r--r--  1 root   root          109 Nov 29 20:16 THADD-OS-2026.11.29-nebula-prime-amd64.iso.sha256
+-rw-r--r--  1 root   root       547341 Nov 29 20:15 build.log
+-rw-r--r--  1 runner runner     591645 Nov 29 20:16 desktop-build-trace.log
 == ls iso ==
-total 80
-drwxr-xr-x  5 runner runner  4096 Nov 29 18:35 .
-drwxr-xr-x 19 runner runner  4096 Nov 29 18:35 ..
-drwxr-xr-x  2 runner runner  4096 Nov 29 18:35 auto
--rwxr-xr-x  1 runner runner 25017 Nov 29 18:35 build.sh
-drwxr-xr-x  6 runner runner  4096 Nov 29 18:36 config
-drwxr-xr-x  2 runner runner  4096 Nov 29 18:35 tests
--rwxr-xr-x  1 runner runner 28502 Nov 29 18:35 verify.sh
--rw-r--r--  1 runner runner    79 Nov 29 18:35 version.env
+total 79648
+drwxr-xr-x 10 runner runner     4096 Nov 29 20:15 .
+drwxr-xr-x 19 runner runner     4096 Nov 29 19:10 ..
+drwxr-xr-x  2 root   root       4096 Nov 29 20:15 .build
+-rw-r--r--  1 root   root      18067 Nov 29 20:15 THADD-OS-2026.11.29-amd64.contents
+-rw-r--r--  1 root   root   40587828 Nov 29 19:29 THADD-OS-2026.11.29-amd64.files
+-rw-r--r--  1 root   root     109798 Nov 29 19:29 THADD-OS-2026.11.29-amd64.packages
+drwxr-xr-x  2 runner runner     4096 Nov 29 19:10 auto
+drwxr-xr-x  7 root   root       4096 Nov 29 19:10 binary
+-rw-r--r--  1 root   root       1023 Nov 29 20:15 binary.modified_timestamps
+-rwxr-xr-x  1 runner runner    25127 Nov 29 19:10 build.sh
+drwxr-xr-x  7 root   root       4096 Nov 29 20:14 cache
+drwxr-xr-x 17 root   root       4096 Nov 29 20:15 chroot
+-rw-r--r--  1 root   root   40587828 Nov 29 19:29 chroot.files
+-rw-r--r--  1 root   root      28103 Nov 29 19:15 chroot.packages.install
+-rw-r--r--  1 root   root     109798 Nov 29 19:29 chroot.packages.live
+drwxr-xr-x 21 runner runner     4096 Nov 29 19:10 config
+drwxr-xr-x  3 root   root       4096 Nov 29 19:10 local
+drwxr-xr-x  2 runner runner     4096 Nov 29 19:10 tests
+-rwxr-xr-x  1 runner runner    28502 Nov 29 19:10 verify.sh
 
 == verification (iso/verify.sh) ==
 (no verify log written)
@@ -28,27 +42,122 @@ drwxr-xr-x  2 runner runner  4096 Nov 29 18:35 tests
 == what the image ended up containing (if it got that far) ==
 
 == iso/config/common ==
-(missing)
+LB_CONFIGURATION_VERSION="20230502"
+LB_APT="apt"
+LB_APT_HTTP_PROXY=""
+LB_APT_PIPELINE=""
+LB_APT_RECOMMENDS="false"
+LB_APT_SECURE="true"
+LB_APT_SOURCE_ARCHIVES="true"
+LB_CACHE="true"
+LB_CACHE_INDICES="false"
+LB_CACHE_PACKAGES="true"
+LB_CACHE_STAGES="bootstrap"
+LB_DEBCONF_FRONTEND="noninteractive"
+LB_DEBCONF_PRIORITY="critical"
+LB_INITRAMFS="live-boot"
+LB_INITRAMFS_COMPRESSION="gzip"
+LB_INITSYSTEM="systemd"
+LB_MODE="debian"
+LB_SYSTEM="live"
+LB_IMAGE_NAME="THADD-OS-2026.11.29"
+APT_OPTIONS="--yes --no-install-recommends -o Acquire::Retries=5"
+APTITUDE_OPTIONS="--assume-yes -o Acquire::Retries=5"
+DEBOOTSTRAP_OPTIONS="--variant=minbase --include=ca-certificates,apt-transport-https,gnupg"
+DEBOOTSTRAP_SCRIPT=""
+GZIP_OPTIONS="-6 --rsyncable"
+LB_UTC_TIME="false"
 == iso/config/bootstrap ==
-(missing)
+LB_ARCHITECTURE="amd64"
+LB_DISTRIBUTION="bookworm"
+LB_PARENT_DISTRIBUTION="bookworm"
+LB_DISTRIBUTION_CHROOT="bookworm"
+LB_PARENT_DISTRIBUTION_CHROOT="bookworm"
+LB_DISTRIBUTION_BINARY="bookworm"
+LB_PARENT_DISTRIBUTION_BINARY="bookworm"
+LB_PARENT_DEBIAN_INSTALLER_DISTRIBUTION="bookworm"
+LB_ARCHIVE_AREAS="main contrib non-free non-free-firmware"
+LB_PARENT_ARCHIVE_AREAS="main contrib non-free non-free-firmware"
+LB_PARENT_MIRROR_BOOTSTRAP="http://deb.debian.org/debian/"
+LB_PARENT_MIRROR_CHROOT="http://deb.debian.org/debian/"
+LB_PARENT_MIRROR_CHROOT_SECURITY="http://security.debian.org/debian-security/"
+LB_PARENT_MIRROR_BINARY="http://deb.debian.org/debian/"
+LB_PARENT_MIRROR_BINARY_SECURITY="http://security.debian.org/debian-security/"
+LB_PARENT_MIRROR_DEBIAN_INSTALLER="http://deb.debian.org/debian/"
+LB_MIRROR_BOOTSTRAP="http://deb.debian.org/debian/"
+LB_MIRROR_CHROOT="http://deb.debian.org/debian/"
+LB_MIRROR_CHROOT_SECURITY="http://security.debian.org/debian-security/"
+LB_MIRROR_BINARY="http://deb.debian.org/debian/"
+LB_MIRROR_BINARY_SECURITY="http://security.debian.org/debian-security/"
+LB_MIRROR_DEBIAN_INSTALLER="http://deb.debian.org/debian/"
+LB_BOOTSTRAP_QEMU_ARCHITECTURE=""
+LB_BOOTSTRAP_QEMU_EXCLUDE=""
+LB_BOOTSTRAP_QEMU_STATIC=""
 == iso/config/chroot ==
-(missing)
+LB_CHROOT_FILESYSTEM="squashfs"
+LB_CHROOT_SQUASHFS_COMPRESSION_LEVEL="19"
+LB_CHROOT_SQUASHFS_COMPRESSION_TYPE="zstd"
+LB_UNION_FILESYSTEM="overlay"
+LB_INTERACTIVE="false"
+LB_KEYRING_PACKAGES="debian-archive-keyring"
+LB_LINUX_FLAVOURS_WITH_ARCH="amd64"
+LB_LINUX_PACKAGES="linux-image"
+LB_SECURITY="true"
+LB_UPDATES="true"
+LB_BACKPORTS="false"
 == iso/config/binary ==
-(missing)
+LB_IMAGE_TYPE="iso-hybrid"
+LB_BINARY_FILESYSTEM="fat32"
+LB_APT_INDICES="false"
+LB_BOOTAPPEND_LIVE="boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE"
+LB_BOOTAPPEND_INSTALL=""
+LB_BOOTAPPEND_LIVE_FAILSAFE="boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11"
+LB_BOOTLOADER_BIOS="syslinux"
+LB_BOOTLOADER_EFI="grub-efi"
+LB_BOOTLOADERS="syslinux grub-efi"
+LB_CHECKSUMS="sha256"
+LB_COMPRESSION="none"
+LB_DM_VERITY=""
+LB_DM_VERITY_FEC_ROOTS=""
+LB_DM_VERITY_SIGN=""
+LB_ZSYNC="false"
+LB_BUILD_WITH_CHROOT="true"
+LB_DEBIAN_INSTALLER="none"
+LB_DEBIAN_INSTALLER_DISTRIBUTION="bookworm"
+LB_DEBIAN_INSTALLER_PRESEEDFILE=""
+LB_DEBIAN_INSTALLER_GUI="true"
+LB_HDD_LABEL="DEBIAN_LIVE"
+LB_HDD_SIZE="auto"
+LB_HDD_PARTITION_START=""
+LB_ISO_APPLICATION="THADD OS 2026.11.29 — One OS. Every Capability."
+LB_ISO_PREPARER="THADD OS build system <noreply@thadd.os>"
+LB_ISO_PUBLISHER="THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-"
+LB_ISO_VOLUME="THADD_OS"
+LB_MEMTEST="none"
+LB_LOADLIN="false"
+LB_NET_TARBALL="true"
+LB_ONIE="false"
+LB_ONIE_KERNEL_CMDLINE=""
+LB_FIRMWARE_BINARY="true"
+LB_FIRMWARE_CHROOT="true"
+LB_SWAP_FILE_PATH=""
+LB_SWAP_FILE_SIZE="512"
+LB_UEFI_SECURE_BOOT="disable"
 == iso/config/source ==
 LB_SOURCE="false"
+LB_SOURCE_IMAGES="tar"
 == did iso/auto/config run? ==
 312:+ [[ -f auto/config ]]
 313:+ chmod +x auto/config
 334:+ ./auto/config
-335:+ echo '  --- iso/auto/config output (last 60 lines) ---'
-336:  --- iso/auto/config output (last 60 lines) ---
-340:+ die 'iso/auto/config failed (output above)'
-341:+ printf '%s  ✗ %s%s\n' '[38;5;203m' 'iso/auto/config failed (output above)' '[0m'
-342:[38;5;203m  ✗ iso/auto/config failed (output above)[0m
+337:P: Updating config tree for a debian/bookworm/amd64 system
+339:+ ok 'iso/auto/config applied (every flag on the lb config command line)'
+340:+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'iso/auto/config applied (every flag on the lb config command line)'
+341:[38;5;42m  ✓[0m iso/auto/config applied (every flag on the lb config command line)
 == what the staged lists ask for ==
    68 iso/config/package-lists/00-core.list.chroot
    88 iso/config/package-lists/10-desktop.list.chroot
+    4 iso/config/package-lists/live.list.chroot
    25 iso/config/packages/optional-browsers.txt
    67 iso/config/packages/optional-desktop.txt
   205 iso/config/packages/optional-dev.txt
@@ -56,7 +165,7 @@ LB_SOURCE="false"
    21 iso/config/packages/optional-firmware.txt
   180 iso/config/packages/optional-forensics.txt
   168 iso/config/packages/optional-security.txt
-  924 total
+  928 total
 iso/config/package-lists/00-core.list.chroot:68:firmware-linux-free
 iso/config/packages/optional-firmware.txt:12:firmware-linux-free
 iso/config/packages/optional-firmware.txt:13:firmware-linux-nonfree
@@ -66,6 +175,170 @@ iso/config/packages/optional-firmware.txt:16:firmware-iwlwifi
 iso/config/packages/optional-firmware.txt:17:firmware-atheros
 iso/config/packages/optional-firmware.txt:18:firmware-brcm80211
 iso/config/packages/optional-firmware.txt:19:firmware-amd-graphics
+
+===== dist/build.log (first 40 lines) =====
+[2026-11-29 19:10:37] lb build 
+P: live-build 20230502
+P: Building for a debian/bookworm/amd64 system
+[2026-11-29 19:10:37] lb bootstrap 
+P: Setting up clean exit handler
+[2026-11-29 19:10:37] lb bootstrap_cache restore
+[2026-11-29 19:10:37] lb bootstrap_debootstrap 
+P: Begin bootstrapping system...
+P: If the following stage fails, the most likely cause of the problem is with your mirror configuration or a caching proxy.
+P: Running debootstrap (download-only)...
+I: Retrieving InRelease 
+I: Checking Release signature
+I: Valid Release signature (key id 4D64FEC119C2029067D6E791F8D2585B8783D481)
+I: Retrieving Packages 
+I: Validating Packages 
+I: Retrieving Packages 
+I: Validating Packages 
+I: Retrieving Packages 
+I: Validating Packages 
+I: Retrieving Packages 
+I: Validating Packages 
+I: Resolving dependencies of required packages...
+I: Resolving dependencies of base packages...
+I: Checking component main on http://deb.debian.org/debian...
+I: Retrieving adduser 3.134
+I: Validating adduser 3.134
+I: Retrieving apt 2.6.1
+I: Validating apt 2.6.1
+I: Retrieving apt-transport-https 2.6.1
+I: Validating apt-transport-https 2.6.1
+I: Retrieving base-files 12.4+deb12u15
+I: Validating base-files 12.4+deb12u15
+I: Retrieving base-passwd 3.6.1
+I: Validating base-passwd 3.6.1
+I: Retrieving bash 5.2.15-2+b13
+I: Validating bash 5.2.15-2+b13
+I: Retrieving bsdutils 1:2.38.1-5+deb12u3
+I: Validating bsdutils 1:2.38.1-5+deb12u3
+I: Retrieving ca-certificates 20230311+deb12u1
+I: Validating ca-certificates 20230311+deb12u1
+
+===== dist/build.log (last 120 lines) =====
+Reading state information...
+The following packages will be REMOVED:
+  grub-common* grub-efi-amd64-bin* grub-efi-ia32-bin* libefiboot1* libefivar1*
+  mtools*
+0 upgraded, 0 newly installed, 6 to remove and 0 not upgraded.
+After this operation, 53.8 MB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 562907 files and directories currently installed.)
+Removing grub-efi-ia32-bin (2.06-13+deb12u2) ...
+Removing grub-efi-amd64-bin (2.06-13+deb12u2) ...
+Removing grub-common (2.06-13+deb12u2) ...
+Removing libefiboot1:amd64 (37-6) ...
+Removing libefivar1:amd64 (37-6) ...
+Removing mtools (4.0.33-1+really4.0.32-1) ...
+Processing triggers for man-db (2.11.2-2) ...
+Processing triggers for install-info (6.8-6+b1) ...
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 562108 files and directories currently installed.)
+Purging configuration files for mtools (4.0.33-1+really4.0.32-1) ...
+Purging configuration files for grub-common (2.06-13+deb12u2) ...
+[2026-11-29 20:15:11] lb binary_hooks 
+P: Begin executing hooks...
+[2026-11-29 20:15:11] lb binary_checksums 
+P: Begin creating binary sha256sum.txt...
+[2026-11-29 20:15:37] lb binary_iso 
+P: Begin building binary iso image...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Recommended packages:
+  syslinux-common
+The following NEW packages will be installed:
+  isolinux
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+Need to get 0 B/108 kB of archives.
+After this operation, 212 kB of additional disk space will be used.
+Selecting previously unselected package isolinux.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 562095 files and directories currently installed.)
+Preparing to unpack .../isolinux_3%3a6.04~git20190206.bf6db5b4+dfsg1-3_all.deb ...
+Unpacking isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3) ...
+Setting up isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3) ...
+xorriso 1.5.4 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Environment variable SOURCE_DATE_EPOCH encountered with value 1795979437
+Drive current: -outdev 'stdio:THADD-OS-2026.11.29-amd64.hybrid.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 59.4g free
+xorriso : NOTE : -as mkisofs: Ignored option '-cache-inodes'
+Added to ISO image: directory '/'='/binary'
+xorriso : UPDATE :     564 files added in 1 seconds
+xorriso : UPDATE :     564 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 432 bytes from file '/usr/lib/ISOLINUX/isohdpfx.bin'
+libisofs: NOTE : Automatically adjusted MBR geometry to 1007/192/63
+libisofs: NOTE : Aligned image size to cylinder size by 1879 blocks
+xorriso : UPDATE :  0.96% done
+xorriso : UPDATE :  20.97% done
+xorriso : UPDATE :  31.82% done, estimate finish Sun Nov 29 20:15:46 2026
+xorriso : UPDATE :  48.39% done, estimate finish Sun Nov 29 20:15:46 2026
+xorriso : UPDATE :  52.78% done, estimate finish Sun Nov 29 20:15:47 2026
+xorriso : UPDATE :  53.66% done, estimate finish Sun Nov 29 20:15:49 2026
+xorriso : UPDATE :  56.20% done, estimate finish Sun Nov 29 20:15:50 2026
+xorriso : UPDATE :  74.91% done, estimate finish Sun Nov 29 20:15:49 2026
+xorriso : UPDATE :  77.49% done, estimate finish Sun Nov 29 20:15:50 2026
+xorriso : UPDATE :  80.26% done, estimate finish Sun Nov 29 20:15:51 2026
+xorriso : UPDATE :  81.88% done, estimate finish Sun Nov 29 20:15:52 2026
+xorriso : UPDATE :  88.23% done, estimate finish Sun Nov 29 20:15:52 2026
+xorriso : UPDATE :  94.03% done
+ISO image produced: 3045168 sectors
+Written to medium : 3045168 sectors at LBA 0
+Writing to 'stdio:THADD-OS-2026.11.29-amd64.hybrid.iso' completed successfully.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages will be REMOVED:
+  isolinux*
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+After this operation, 212 kB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 562112 files and directories currently installed.)
+Removing isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3) ...
+[2026-11-29 20:15:53] lb binary_onie 
+[2026-11-29 20:15:53] lb binary_netboot 
+[2026-11-29 20:15:54] lb binary_tar 
+[2026-11-29 20:15:54] lb binary_hdd 
+[2026-11-29 20:15:54] lb binary_zsync 
+[2026-11-29 20:15:54] lb chroot_prep remove dpkg tmpfs sysv-rc hosts resolv hostname apt
+[2026-11-29 20:15:54] lb chroot_apt remove
+P: Deconfiguring file /etc/apt/apt.conf
+[2026-11-29 20:15:54] lb chroot_hostname remove
+P: Deconfiguring file /etc/hostname
+P: Deconfiguring file /bin/hostname
+[2026-11-29 20:15:54] lb chroot_resolv remove
+P: Deconfiguring file /etc/resolv.conf
+[2026-11-29 20:15:54] lb chroot_hosts remove
+P: Deconfiguring file /etc/hosts
+[2026-11-29 20:15:54] lb chroot_sysv-rc remove
+P: Deconfiguring file /usr/sbin/policy-rc.d
+[2026-11-29 20:15:54] lb chroot_tmpfs remove
+[2026-11-29 20:15:54] lb chroot_dpkg remove
+P: Deconfiguring file /sbin/start-stop-daemon
+[2026-11-29 20:15:54] lb chroot_prep remove devpts proc selinuxfs sysfs
+[2026-11-29 20:15:54] lb chroot_sysfs remove
+P: Begin unmounting /sys...
+[2026-11-29 20:15:54] lb chroot_selinuxfs remove
+[2026-11-29 20:15:54] lb chroot_proc remove
+P: Begin unmounting /proc...
+[2026-11-29 20:15:54] lb chroot_devpts remove
+P: Begin unmounting /dev/pts...
+P: Binary stage completed
+P: Begin unmounting filesystems...
+P: Saving caches...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[2026-11-29 20:15:54] lb source 
+P: Source stage disabled, skipping
+P: Build completed successfully
 
 ===== dist/desktop-build-trace.log (first 40 lines) =====
 container: Debian GNU/Linux 12 (bookworm) / debian_version=12.15
@@ -110,126 +383,138 @@ in-build verification: 1 (1 = the next step verifies instead)
 + for t in lb debootstrap xorriso mksquashfs rsync
 
 ===== dist/desktop-build-trace.log (last 120 lines) =====
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/desktop/bundle/thadd-shell.js ]]
-+ ok 'overlay: /opt/thadd/desktop/bundle/thadd-shell.js'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/desktop/bundle/thadd-shell.js'
-+ check_overlay opt/thadd/ai/thadd-ai.py 'the AI assistant'
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/ai/thadd-ai.py ]]
-+ ok 'overlay: /opt/thadd/ai/thadd-ai.py'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/ai/thadd-ai.py'
-+ check_overlay opt/thadd/security/thadd-scan 'the security suite'
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/security/thadd-scan ]]
-+ ok 'overlay: /opt/thadd/security/thadd-scan'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/security/thadd-scan'
-+ check_overlay usr/share/doc/thadd/SECURITY.md 'the security baseline docs'
-+ [[ -e /work/iso/config/includes.chroot/usr/share/doc/thadd/SECURITY.md ]]
-+ ok 'overlay: /usr/share/doc/thadd/SECURITY.md'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /usr/share/doc/thadd/SECURITY.md'
-+ check_overlay usr/share/doc/thadd/QUICKSTART.md 'the quick start docs'
-+ [[ -e /work/iso/config/includes.chroot/usr/share/doc/thadd/QUICKSTART.md ]]
-+ ok 'overlay: /usr/share/doc/thadd/QUICKSTART.md'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /usr/share/doc/thadd/QUICKSTART.md'
-+ check_overlay opt/thadd/desktop/thadd-desktop-selftest 'the desktop self-test'
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/desktop/thadd-desktop-selftest ]]
-+ ok 'overlay: /opt/thadd/desktop/thadd-desktop-selftest'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/desktop/thadd-desktop-selftest'
-+ check_overlay usr/local/bin/thadd-ai 'the AI assistant launcher'
-+ [[ -e /work/iso/config/includes.chroot/usr/local/bin/thadd-ai ]]
-+ ok 'overlay: /usr/local/bin/thadd-ai'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /usr/local/bin/thadd-ai'
-+ check_overlay usr/local/bin/thadd-scan 'the forensic scanner launcher'
-+ [[ -e /work/iso/config/includes.chroot/usr/local/bin/thadd-scan ]]
-+ ok 'overlay: /usr/local/bin/thadd-scan'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /usr/local/bin/thadd-scan'
-+ check_overlay opt/thadd/app/thadd/server/ai/cli.py 'the agent CLI'
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/app/thadd/server/ai/cli.py ]]
-+ ok 'overlay: /opt/thadd/app/thadd/server/ai/cli.py'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/app/thadd/server/ai/cli.py'
-+ check_overlay opt/thadd/app/thadd/server/ai/agent.py 'the agent loop'
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/app/thadd/server/ai/agent.py ]]
-+ ok 'overlay: /opt/thadd/app/thadd/server/ai/agent.py'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/app/thadd/server/ai/agent.py'
-+ check_overlay opt/thadd/app/thadd/server/ai/tools.py 'the agent tool registry'
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/app/thadd/server/ai/tools.py ]]
-+ ok 'overlay: /opt/thadd/app/thadd/server/ai/tools.py'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/app/thadd/server/ai/tools.py'
-+ check_overlay opt/thadd/app/thadd/forensics/triage.py 'the DFIR engine'
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/app/thadd/forensics/triage.py ]]
-+ ok 'overlay: /opt/thadd/app/thadd/forensics/triage.py'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/app/thadd/forensics/triage.py'
-+ for doubled in etc/skel/skel usr/local/local opt/thadd/tools/tools opt/thadd/ai/ai opt/thadd/desktop/desktop opt/thadd/app/thadd/thadd
-+ [[ -e /work/iso/config/includes.chroot/etc/skel/skel ]]
-+ for doubled in etc/skel/skel usr/local/local opt/thadd/tools/tools opt/thadd/ai/ai opt/thadd/desktop/desktop opt/thadd/app/thadd/thadd
-+ [[ -e /work/iso/config/includes.chroot/usr/local/local ]]
-+ for doubled in etc/skel/skel usr/local/local opt/thadd/tools/tools opt/thadd/ai/ai opt/thadd/desktop/desktop opt/thadd/app/thadd/thadd
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/tools/tools ]]
-+ for doubled in etc/skel/skel usr/local/local opt/thadd/tools/tools opt/thadd/ai/ai opt/thadd/desktop/desktop opt/thadd/app/thadd/thadd
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/ai/ai ]]
-+ for doubled in etc/skel/skel usr/local/local opt/thadd/tools/tools opt/thadd/ai/ai opt/thadd/desktop/desktop opt/thadd/app/thadd/thadd
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/desktop/desktop ]]
-+ for doubled in etc/skel/skel usr/local/local opt/thadd/tools/tools opt/thadd/ai/ai opt/thadd/desktop/desktop opt/thadd/app/thadd/thadd
-+ [[ -e /work/iso/config/includes.chroot/opt/thadd/app/thadd/thadd ]]
-+ ok 'overlay layout is correct (no nested copies)'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay layout is correct (no nested copies)'
-+ mkdir -p /work/iso/config/includes.chroot/opt/thadd/iso-packages
-+ cp -f /work/iso/config/packages/optional-browsers.txt /work/iso/config/packages/optional-desktop.txt /work/iso/config/packages/optional-dev.txt /work/iso/config/packages/optional-extras.txt /work/iso/config/packages/optional-firmware.txt /work/iso/config/packages/optional-forensics.txt /work/iso/config/packages/optional-security.txt /work/iso/config/includes.chroot/opt/thadd/iso-packages/
-++ ls -1 /work/iso/config/includes.chroot/opt/thadd/iso-packages
-++ wc -l
-+ ok 'package sets -> /opt/thadd/iso-packages (7 lists)'
-+ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'package sets -> /opt/thadd/iso-packages (7 lists)'
-+ [[ desktop == \m\i\n\i\m\a\l ]]
-[38;5;42m  ✓[0m package sets -> /opt/thadd/iso-packages (7 lists)
-+ [[ -d /work/iso/config/includes.chroot/opt/thadd/desktop/skel ]]
-+ mkdir -p /work/iso/config/includes.chroot/etc/thadd
-+ echo THADD_OS_VERSION=2026.11.29
-+ echo THADD_OS_CODENAME=nebula-prime
-+ echo THADD_OS_PROFILE=desktop
-++ git -C /work rev-parse HEAD
-++ echo unknown
-+ echo THADD_OS_COMMIT=unknown
-++ date -u +%Y-%m-%dT%H:%M:%SZ
-+ echo THADD_OS_BUILT=2026-11-29T18:36:04Z
-+ cd /work/iso
-+ export THADD_PROFILE=desktop THADD_VERSION=2026.11.29
-+ THADD_PROFILE=desktop
-+ THADD_VERSION=2026.11.29
-+ find /work/iso/config/hooks -name '*.hook.chroot' -exec chmod 0755 '{}' +
-[38;5;39m[thadd-iso][0m lb config
-+ log 'lb config'
-+ printf '%s[thadd-iso]%s %s\n' '[38;5;39m' '[0m' 'lb config'
-+ rm -rf config/binary config/chroot config/bootstrap config/common
-+ [[ -f auto/config ]]
-+ chmod +x auto/config
-+ export LB_DISTRIBUTION=bookworm
-+ LB_DISTRIBUTION=bookworm
-+ export LB_PARENT_DISTRIBUTION=bookworm
-+ LB_PARENT_DISTRIBUTION=bookworm
-+ export LB_ARCHITECTURE=amd64
-+ LB_ARCHITECTURE=amd64
-+ export 'LB_ARCHIVE_AREAS=main contrib non-free non-free-firmware'
-+ LB_ARCHIVE_AREAS='main contrib non-free non-free-firmware'
-+ export 'LB_PARENT_ARCHIVE_AREAS=main contrib non-free non-free-firmware'
-+ LB_PARENT_ARCHIVE_AREAS='main contrib non-free non-free-firmware'
-+ export LB_MIRROR_CHROOT=http://deb.debian.org/debian/
-+ LB_MIRROR_CHROOT=http://deb.debian.org/debian/
-+ export LB_MIRROR_CHROOT_SECURITY=http://security.debian.org/debian-security/
-+ LB_MIRROR_CHROOT_SECURITY=http://security.debian.org/debian-security/
-+ export LB_MIRROR_BINARY=http://deb.debian.org/debian/
-+ LB_MIRROR_BINARY=http://deb.debian.org/debian/
-+ export LB_MIRROR_BINARY_SECURITY=http://security.debian.org/debian-security/
-+ LB_MIRROR_BINARY_SECURITY=http://security.debian.org/debian-security/
-+ export LB_MIRROR_BOOTSTRAP=http://deb.debian.org/debian/
-+ LB_MIRROR_BOOTSTRAP=http://deb.debian.org/debian/
-+ ./auto/config
-+ echo '  --- iso/auto/config output (last 60 lines) ---'
-  --- iso/auto/config output (last 60 lines) ---
-+ tail -n 60 /tmp/thadd-autoconfig.log
-[2026-11-29 18:36:04] lb config noauto --mode debian --distribution bookworm --parent-distribution bookworm --architecture amd64 --linux-flavours amd64 --archive-areas main contrib non-free non-free-firmware --parent-archive-areas main contrib non-free non-free-firmware --mirror-bootstrap http://deb.debian.org/debian/ --mirror-chroot http://deb.debian.org/debian/ --mirror-chroot-security http://security.debian.org/debian-security/ --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ --binary-image iso-hybrid --debian-installer none --memtest none --initramfs live-boot --apt-recommends false --apt-indices false --apt-options --yes --no-install-recommends -o Acquire::Retries=5 --debootstrap-options --variant=minbase --include=ca-certificates,apt-transport-https,gnupg --firmware-chroot true --compression zstd --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 19 --checksums sha256 --bootappend-live boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE --bootappend-live-failsafe boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11 --image-name THADD-OS-2026.11.29 --iso-application THADD OS 2026.11.29 — One OS. Every Capability. --iso-publisher THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS- --iso-volume THADD_OS --initsystem systemd --iso-preparer THADD OS build system <noreply@thadd.os> --uefi-secure-boot disable --bootloaders syslinux,grub-efi --zsync false
-E: You have specified an invalid value for LB_COMPRESSION (--compression).
-+ die 'iso/auto/config failed (output above)'
-+ printf '%s  ✗ %s%s\n' '[38;5;203m' 'iso/auto/config failed (output above)' '[0m'
-[38;5;203m  ✗ iso/auto/config failed (output above)[0m
+The following NEW packages will be installed:
+  isolinux
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+Need to get 0 B/108 kB of archives.
+After this operation, 212 kB of additional disk space will be used.
+Selecting previously unselected package isolinux.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 562095 files and directories currently installed.)
+Preparing to unpack .../isolinux_3%3a6.04~git20190206.bf6db5b4+dfsg1-3_all.deb ...
+Unpacking isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3) ...
+Setting up isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3) ...
+xorriso 1.5.4 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Environment variable SOURCE_DATE_EPOCH encountered with value 1795979437
+Drive current: -outdev 'stdio:THADD-OS-2026.11.29-amd64.hybrid.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 59.4g free
+xorriso : NOTE : -as mkisofs: Ignored option '-cache-inodes'
+Added to ISO image: directory '/'='/binary'
+xorriso : UPDATE :     564 files added in 1 seconds
+xorriso : UPDATE :     564 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 432 bytes from file '/usr/lib/ISOLINUX/isohdpfx.bin'
+libisofs: NOTE : Automatically adjusted MBR geometry to 1007/192/63
+libisofs: NOTE : Aligned image size to cylinder size by 1879 blocks
+xorriso : UPDATE :  0.96% done
+xorriso : UPDATE :  20.97% done
+xorriso : UPDATE :  31.82% done, estimate finish Sun Nov 29 20:15:46 2026
+xorriso : UPDATE :  48.39% done, estimate finish Sun Nov 29 20:15:46 2026
+xorriso : UPDATE :  52.78% done, estimate finish Sun Nov 29 20:15:47 2026
+xorriso : UPDATE :  53.66% done, estimate finish Sun Nov 29 20:15:49 2026
+xorriso : UPDATE :  56.20% done, estimate finish Sun Nov 29 20:15:50 2026
+xorriso : UPDATE :  74.91% done, estimate finish Sun Nov 29 20:15:49 2026
+xorriso : UPDATE :  77.49% done, estimate finish Sun Nov 29 20:15:50 2026
+xorriso : UPDATE :  80.26% done, estimate finish Sun Nov 29 20:15:51 2026
+xorriso : UPDATE :  81.88% done, estimate finish Sun Nov 29 20:15:52 2026
+xorriso : UPDATE :  88.23% done, estimate finish Sun Nov 29 20:15:52 2026
+xorriso : UPDATE :  94.03% done
+ISO image produced: 3045168 sectors
+Written to medium : 3045168 sectors at LBA 0
+Writing to 'stdio:THADD-OS-2026.11.29-amd64.hybrid.iso' completed successfully.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages will be REMOVED:
+  isolinux*
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+After this operation, 212 kB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 562112 files and directories currently installed.)
+Removing isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3) ...
+[2026-11-29 20:15:53] lb binary_onie 
+[2026-11-29 20:15:53] lb binary_netboot 
+[2026-11-29 20:15:54] lb binary_tar 
+[2026-11-29 20:15:54] lb binary_hdd 
+[2026-11-29 20:15:54] lb binary_zsync 
+[2026-11-29 20:15:54] lb chroot_prep remove dpkg tmpfs sysv-rc hosts resolv hostname apt
+[2026-11-29 20:15:54] lb chroot_apt remove
+P: Deconfiguring file /etc/apt/apt.conf
+[2026-11-29 20:15:54] lb chroot_hostname remove
+P: Deconfiguring file /etc/hostname
+P: Deconfiguring file /bin/hostname
+[2026-11-29 20:15:54] lb chroot_resolv remove
+P: Deconfiguring file /etc/resolv.conf
+[2026-11-29 20:15:54] lb chroot_hosts remove
+P: Deconfiguring file /etc/hosts
+[2026-11-29 20:15:54] lb chroot_sysv-rc remove
+P: Deconfiguring file /usr/sbin/policy-rc.d
+[2026-11-29 20:15:54] lb chroot_tmpfs remove
+[2026-11-29 20:15:54] lb chroot_dpkg remove
+P: Deconfiguring file /sbin/start-stop-daemon
+[2026-11-29 20:15:54] lb chroot_prep remove devpts proc selinuxfs sysfs
+[2026-11-29 20:15:54] lb chroot_sysfs remove
+P: Begin unmounting /sys...
+[2026-11-29 20:15:54] lb chroot_selinuxfs remove
+[2026-11-29 20:15:54] lb chroot_proc remove
+P: Begin unmounting /proc...
+[2026-11-29 20:15:54] lb chroot_devpts remove
+P: Begin unmounting /dev/pts...
+P: Binary stage completed
+P: Begin unmounting filesystems...
+P: Saving caches...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[2026-11-29 20:15:54] lb source 
+P: Source stage disabled, skipping
+P: Build completed successfully
+++ ls -1 /work/iso/THADD-OS-2026.11.29-amd64.hybrid.iso /work/iso/THADD-OS-2026.11.29-amd64.hybrid.iso
+++ head -1
++ ISO_SRC=/work/iso/THADD-OS-2026.11.29-amd64.hybrid.iso
++ [[ -f /work/iso/THADD-OS-2026.11.29-amd64.hybrid.iso ]]
++ ISO_OUT=/work/dist/THADD-OS-2026.11.29-nebula-prime-amd64.iso
++ mv -f /work/iso/THADD-OS-2026.11.29-amd64.hybrid.iso /work/dist/THADD-OS-2026.11.29-nebula-prime-amd64.iso
+++ stat -c%s /work/dist/THADD-OS-2026.11.29-nebula-prime-amd64.iso
++ SIZE_MB=5947
+++ basename /work/dist/THADD-OS-2026.11.29-nebula-prime-amd64.iso
++ ok 'ISO: THADD-OS-2026.11.29-nebula-prime-amd64.iso  (5947 MiB)'
++ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'ISO: THADD-OS-2026.11.29-nebula-prime-amd64.iso  (5947 MiB)'
+[38;5;42m  ✓[0m ISO: THADD-OS-2026.11.29-nebula-prime-amd64.iso  (5947 MiB)
++ cd /work/dist
+++ basename /work/dist/THADD-OS-2026.11.29-nebula-prime-amd64.iso
++ sha256sum THADD-OS-2026.11.29-nebula-prime-amd64.iso
+++ basename /work/dist/THADD-OS-2026.11.29-nebula-prime-amd64.iso
++ ok 'sha256 written'
++ printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'sha256 written'
+[38;5;42m  ✓[0m sha256 written
++ [[ 1 == \1 ]]
++ warn 'THADD_SKIP_VERIFY=1 — not verifying the ISO'
++ printf '%s  !%s %s\n' '[38;5;214m' '[0m' 'THADD_SKIP_VERIFY=1 — not verifying the ISO'
++ SINGLE_ISO_MAX_MB=4480
++ ((  SIZE_MB > SINGLE_ISO_MAX_MB  ))
++ [[ 0 == \1 ]]
++ die 'ISO is 5947 MiB — over the 4480 MiB single-ISO budget. THADD OS 4.0 ships as ONE file: trim packages (iso/config/package-lists) or raise THADD_SINGLE_ISO_MAX_MB / set THADD_ALLOW_OVERSIZE=1 for a local-only build.'
++ printf '%s  ✗ %s%s\n' '[38;5;203m' 'ISO is 5947 MiB — over the 4480 MiB single-ISO budget. THADD OS 4.0 ships as ONE file: trim packages (iso/config/package-lists) or raise THADD_SINGLE_ISO_MAX_MB / set THADD_ALLOW_OVERSIZE=1 for a local-only build.' '[0m'
+[38;5;203m  ✗ ISO is 5947 MiB — over the 4480 MiB single-ISO budget. THADD OS 4.0 ships as ONE file: trim packages (iso/config/package-lists) or raise THADD_SINGLE_ISO_MAX_MB / set THADD_ALLOW_OVERSIZE=1 for a local-only build.[0m
 + exit 1
+[38;5;214m  ![0m THADD_SKIP_VERIFY=1 — not verifying the ISO
 
 ===== suites and mirrors the build actually contacted =====
+http://deb.debian.org/debian bookworm
+http://deb.debian.org/debian bookworm-updates
+http://deb.debian.org/debian bookworm-updates/main
+http://deb.debian.org/debian bookworm/contrib
+http://deb.debian.org/debian bookworm/main
+http://deb.debian.org/debian bookworm/non-free
+http://deb.debian.org/debian bookworm/non-free-firmware
+http://security.debian.org/debian-security bookworm-security
+http://security.debian.org/debian-security bookworm-security/contrib
+http://security.debian.org/debian-security bookworm-security/main
+http://security.debian.org/debian-security bookworm-security/non-free
+http://security.debian.org/debian-security bookworm-security/non-free-firmware
 ```
