@@ -206,6 +206,8 @@ export function initFusion() {
   installHaptics();
   installQuickLook();
   installAuroraLive();
+  buildWorldSwitcher();
+  if (store.get("tinyMode", false)) document.body.classList.add("tiny-mode");
   requestAnimationFrame(enhanceDock);
   bus.on("hotcorner", ({ action }) => {
     if (action === "mission") import("./wm.js").then((m) => m.toggleMission());
@@ -269,4 +271,48 @@ export function installAuroraLive() {
     document.documentElement.dataset.auroraPhase = phase;
   };
   paint(); setInterval(paint, 60000);
+}
+
+/* ═══════════════════════ Fusion 4.1 · Worlds + Tiny Mode ═══════════════════════
+ * Worlds: one desktop, four personalities — the whole shell (dock shape,
+ * accent, wallpaper voice, menu behaviour) re-skins in one click.  FLOW OS
+ * runs other platforms' apps side by side; THADD Worlds *becomes* each
+ * platform's desktop while every app stays open.  Tiny Mode: blur, grain and
+ * animation off — the shell stays fluid on 256 MB-class hardware.          */
+export const WORLDS = [
+  { id: "flow",    name: "Flow Native",  icon: "🌊", desc: "THADD OS as itself — Flow Gate glass, everything on" },
+  { id: "golden",  name: "Golden Gate",  icon: "🌉", desc: "macOS-class: centred dock, warm gold-hour glass" },
+  { id: "fluent",  name: "Fluent 11",    icon: "🪟", desc: "Windows-class: full-width taskbar, Start left, blue accent" },
+  { id: "parrot",  name: "Parrot Lab",   icon: "🦜", desc: "Security lab: green-on-dark, mono type, zero decoration" },
+];
+export function setWorld(id) {
+  const w = WORLDS.find((x) => x.id === id) || WORLDS[0];
+  document.documentElement.dataset.world = w.id;
+  store.set("world", w.id);
+  const btn = $("#worldBtn"); if (btn) btn.textContent = `${w.icon} ${w.name}`;
+  islandPulse(`${w.icon} World: ${w.name}`, 1800);
+  toast("Worlds", `${w.name} — every window stayed open`, { icon: w.icon });
+  return w;
+}
+export function cycleWorld() {
+  const cur = store.get("world", "flow");
+  const i = WORLDS.findIndex((x) => x.id === cur);
+  return setWorld(WORLDS[(i + 1) % WORLDS.length].id);
+}
+export function buildWorldSwitcher() {
+  if ($("#worldBtn")) return;
+  const tray = $("#mbTray") || $("#menubar"); if (!tray) return;
+  const btn = el("button", { id: "worldBtn", class: "mb-item", title: "Worlds — switch desktop personality (⌘⇧W)" });
+  btn.addEventListener("click", cycleWorld);
+  tray.prepend(btn);
+  setWorld(store.get("world", "flow"));
+  btn.textContent = `${(WORLDS.find((x) => x.id === store.get("world", "flow")) || WORLDS[0]).icon} ${(WORLDS.find((x) => x.id === store.get("world", "flow")) || WORLDS[0]).name}`;
+}
+export function toggleTinyMode(force) {
+  const on = force ?? !store.get("tinyMode", false);
+  store.set("tinyMode", on);
+  document.body.classList.toggle("tiny-mode", on);
+  toast("Tiny Mode", on ? "On — blur & motion off, shell stays fluid on low RAM" : "Off — full Liquid Glass", { icon: "🪶" });
+  islandPulse(on ? "🪶 Tiny Mode — featherweight shell" : "💎 Full glass restored", 1600);
+  return on;
 }

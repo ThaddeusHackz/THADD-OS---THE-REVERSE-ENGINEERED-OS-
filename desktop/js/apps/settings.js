@@ -7,7 +7,7 @@
 
 import { $, el, store, toast, vfs, sleep, bus } from "../core.js";
 import { setAppearance, setWallpaper, nextWallpaper } from "../shell.js";
-import { FUSION_THEMES, setFusionTheme, toggleStageManager, toggleGameMode } from "../fusion.js";
+import { FUSION_THEMES, setFusionTheme, toggleStageManager, toggleGameMode, WORLDS, setWorld, toggleTinyMode } from "../fusion.js";
 import { WALLPAPERS } from "../registry.js";
 
 export function build(args = {}, win, meta) {
@@ -92,6 +92,14 @@ function appearance() {
     fusion.append(b);
   }
   card.append(row("WacOS Fusion theme", "Liquid Glass surfaces — Golden Gate · Tahoe · Sequoia · Leopard Aqua", fusion));
+  const worlds = el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } });
+  for (const wd of WORLDS) {
+    const b = el("button", { class: "chip" + ((store.get("world", "flow") === wd.id) ? " on" : ""), text: `${wd.icon} ${wd.name}`, title: wd.desc });
+    b.addEventListener("click", () => { setWorld(wd.id); worlds.querySelectorAll(".chip").forEach((c) => c.classList.remove("on")); b.classList.add("on"); });
+    worlds.append(b);
+  }
+  card.append(row("Worlds", "Re-skin the whole desktop — Flow Native · Golden Gate · Fluent 11 · Parrot Lab (⌘⇧W)", worlds));
+  card.append(row("Tiny Mode", "Featherweight shell: no blur, no motion — fluid on 256 MB machines (⌘⇧T)", sw(store.get("tinyMode", false), (on) => toggleTinyMode(on))));
   card.append(row("Stage Manager", "Group windows on the left rail, one stage at a time", sw(store.get("stageManager", false), (on) => toggleStageManager(on))));
   card.append(row("Game Mode", "Pin the front app, calm effects, free the stage", sw(store.get("gameMode", false), (on) => toggleGameMode(on))));
   card.append(row("App Nap + haptics", "Nap background windows; tactile tap feedback", sw(store.get("appNap", true), (on) => { store.set("appNap", on); store.set("haptics", on); })));

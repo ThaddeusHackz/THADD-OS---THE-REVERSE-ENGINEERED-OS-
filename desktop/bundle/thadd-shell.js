@@ -90,18 +90,18 @@
         m.append(el("div", { class: "mb-sep" }));
         continue;
       }
-      const row2 = el(
+      const row3 = el(
         "div",
         { class: `ctx-row${r2.disabled ? " disabled" : ""}` },
         el("span", { class: "ic", text: r2.icon || "" }),
         el("span", { text: r2.label }),
         r2.key ? el("span", { class: "mb-key", text: r2.key }) : null
       );
-      if (!r2.disabled) row2.addEventListener("click", () => {
+      if (!r2.disabled) row3.addEventListener("click", () => {
         hide();
         r2.action?.();
       });
-      m.append(row2);
+      m.append(row3);
     }
     const hide = () => m.classList.add("hidden");
     m.classList.remove("hidden");
@@ -119,13 +119,13 @@
       toast("Clipboard blocked", "Your browser denied clipboard access.", { icon: "⚠" });
     }
   }
-  function toggleFlyout(id, anchorEl, build17) {
+  function toggleFlyout(id, anchorEl, build18) {
     const f = document.getElementById(id);
     const open2 = !f.classList.contains("hidden");
     $$(".flyout").forEach((x) => x.classList.add("hidden"));
     if (open2) return false;
     f.innerHTML = "";
-    f.append(build17());
+    f.append(build18());
     f.classList.remove("hidden");
     const a = anchorEl.getBoundingClientRect();
     const fr = f.getBoundingClientRect();
@@ -543,6 +543,15 @@ alias iso='thadd iso'
           dock: true,
           key: "⌘J",
           desc: "QODER 3 — main AI controller: memory, planner, 35 tools, drives the whole PC (warm Siri-style panel)"
+        },
+        {
+          id: "widgets",
+          name: "Today Board",
+          icon: "🧩",
+          cls: "i-util",
+          cat: "Utilities",
+          dock: true,
+          desc: "Live widgets: clock, system pulse, Trinity-120 status, one-tap Flows and World switching"
         },
         {
           id: "flowos",
@@ -993,6 +1002,7 @@ alias iso='thadd iso'
         "editor",
         "qoder",
         "flowos",
+        "widgets",
         "parrot",
         "store",
         "settings",
@@ -1124,6 +1134,11 @@ alias iso='thadd iso'
         { label: "Snap Right", key: "⌃⌥→", action: () => snapTo(win2, "right") },
         { label: "Snap Top", action: () => snapTo(win2, "top") },
         { label: "Snap Bottom", action: () => snapTo(win2, "bottom") },
+        "-",
+        { label: "Quarter · Top Left", key: "⌃⌥1", action: () => snapTo(win2, "tl") },
+        { label: "Quarter · Top Right", key: "⌃⌥2", action: () => snapTo(win2, "tr") },
+        { label: "Quarter · Bottom Left", key: "⌃⌥3", action: () => snapTo(win2, "bl") },
+        { label: "Quarter · Bottom Right", key: "⌃⌥4", action: () => snapTo(win2, "br") },
         "-",
         { label: "Move to next display", disabled: true, icon: "🖥" },
         { label: "Close", key: "⌘W", icon: "✕", action: () => closeWindow(window2obj(win2)) }
@@ -1349,17 +1364,17 @@ alias iso='thadd iso'
     const list = [...windows.values()].filter((w) => !w._state.min);
     if (!list.length) grid.append(el("div", { class: "mission-empty", text: "No open windows — press ⌘⇧A or click the dock to launch something." }));
     for (const w of list) {
-      const card = el(
+      const card2 = el(
         "div",
         { class: "mission-card" },
         el("div", { class: "mh" }, el("span", { text: w._icon }), el("span", { text: w._title })),
         el("div", { class: "mb2", text: w._icon })
       );
-      card.addEventListener("click", () => {
+      card2.addEventListener("click", () => {
         m.classList.remove("open");
         restore(w);
       });
-      grid.append(card);
+      grid.append(card2);
     }
     m.classList.add("open");
   }
@@ -2167,8 +2182,8 @@ Modify: ${(/* @__PURE__ */ new Date()).toString()}`);
       const n = vfs.resolve(abs(args2.find((a) => !a.startsWith("-")) || ""));
       const bytes = new TextEncoder().encode(n ? String(n.body || "") : "");
       for (let i = 0; i < Math.min(bytes.length, 256); i += 16) {
-        const row2 = [...bytes.slice(i, i + 16)];
-        emit2(`${i.toString(16).padStart(8, "0")}: ${row2.map((b) => b.toString(16).padStart(2, "0")).join(" ").padEnd(47)}  ${row2.map((b) => b > 31 && b < 127 ? String.fromCharCode(b) : ".").join("")}`);
+        const row3 = [...bytes.slice(i, i + 16)];
+        emit2(`${i.toString(16).padStart(8, "0")}: ${row3.map((b) => b.toString(16).padStart(2, "0")).join(" ").padEnd(47)}  ${row3.map((b) => b > 31 && b < 127 ? String.fromCharCode(b) : ".").join("")}`);
       }
     });
     def("strings", async ({ args: args2, emit: emit2 }) => {
@@ -2318,16 +2333,16 @@ ${S.user}   pts/0        09:42 (rdp.thadd.local)`));
       const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
       emit2(`     ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m]} ${y}`);
       emit2("Su Mo Tu We Th Fr Sa");
-      let row2 = "   ".repeat(first);
+      let row3 = "   ".repeat(first);
       for (let i = 1; i <= days; i++) {
         const today = i === d.getDate();
-        row2 += (today ? `\x1B[7m${pad(i)}\x1B[0m` : pad(i)) + " ";
+        row3 += (today ? `\x1B[7m${pad(i)}\x1B[0m` : pad(i)) + " ";
         if ((first + i) % 7 === 0) {
-          emit2(row2.trimEnd());
-          row2 = "";
+          emit2(row3.trimEnd());
+          row3 = "";
         }
       }
-      if (row2.trim()) emit2(row2.trimEnd());
+      if (row3.trim()) emit2(row3.trimEnd());
     });
     def("uptime", async ({ emit: emit2 }) => {
       const t = (/* @__PURE__ */ new Date()).toTimeString().slice(0, 8);
@@ -4192,17 +4207,17 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
         "ThaddeusHackz / RDP-universal-",
         "github.com · cached offline mirror",
         [
-          card("THADD OS 2.0 “Nebula Prime” — One OS. All the Best.", [
+          card2("THADD OS 2.0 “Nebula Prime” — One OS. All the Best.", [
             "A complete Linux operating system: bootable ISO, live-build pipeline, macOS Sequoia × Windows 11 hybrid shell, Parrot Security arsenal, JARVIS Groq AI, and a cloud edition that runs in Docker.",
             "",
             "★ 1.2k   ⑂ 214   Issues 7   Releases 3   MIT"
           ]),
-          card("Releases", [
+          card2("Releases", [
             "v2.0.0 Nebula Prime — thadd-os-2.0-nebula-prime-amd64.iso (2.94 GB, sha256 9f4c2ab4…)",
             "v1.9.0 Cloud Image — Docker/Railway one-click",
             "v1.8.0 Parrot Mix — offensive toolchain edition"
           ]),
-          card("Quick start", [
+          card2("Quick start", [
             "git clone https://github.com/ThaddeusHackz/RDP-universal-.git",
             "cd RDP-universal- && sudo ./os/tools/install-deps.sh",
             "thadd iso build      # produces the bootable ISO",
@@ -4218,7 +4233,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
         shield: ["THADD Shield", "world-class security, default on", ["Kernel: KSPP + lockdown=confidentiality, SMEP/SMAP, module signing", "AppArmor: 18 enforcing profiles", "Firewall: nftables default-deny, geoip block, fail2ban", "LUKS2 + TPM2 sealing, AES-256-GCM vault", "Runtime: YARA + ClamAV, AIDE integrity, auditd", "Hardening score: 98/100 (A+)"]],
         ai: ["JARVIS", "OS-level AI agent on Groq", ["Streaming chat: llama-3.3-70b, Mixtral, Gemma2, DeepSeek-R1", "16 OS tools: files, terminal, apps, settings, security, screenshots", "Voice in/out with barge-in", "Works offline in reasoning mode"]]
       }[k] || ["THADD", "internal page", ["Nothing here."]];
-      fakePage(pages[0], "thadd://" + k + " · " + pages[1], [card("Contents", pages[2])]);
+      fakePage(pages[0], "thadd://" + k + " · " + pages[1], [card2("Contents", pages[2])]);
     }
     function searchPage(q, engine) {
       const results = offlineResults(q);
@@ -4262,7 +4277,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
       fakePage(
         "Exploit Database",
         "exploit-db.com · offline mirror" + (q ? " · search: " + q : ""),
-        [card("Results", [
+        [card2("Results", [
           "EDB-50383  Apache 2.4.49 — Path Traversal & RCE (CVE-2021-41773)   → linux/webapps",
           "EDB-51625  Apache HTTP Server 2.4.58 — DoS                              → linux/dos",
           "EDB-51232  MySQL 8.0 — authentication bypass                            → mysql/webapps",
@@ -4277,14 +4292,14 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
         "HackTheBox",
         "app.hackthebox.com · lab dashboard",
         [
-          card("Active machines", [
+          card2("Active machines", [
             "✔ Lame          10.10.10.3     Linux    Easy     user+root owned",
             "✔ Blue          10.10.10.4     Windows  Easy     user+root owned",
             "◐ Legacy        10.10.10.5     Windows  Easy     2/2 flags",
             "○ Meta          10.10.10.6     Linux    Medium   —",
             "○ Grandpa       10.10.10.7     Windows  Medium   —"
           ]),
-          card("VPN", [
+          card2("VPN", [
             "thadd0 (WireGuard) — connected · 10.10.14.7 · packets 412,118 · stable",
             "Pro tip: THADD OS ships the full Parrot arsenal so you can stay inside the OS for every step of the box."
           ])
@@ -4295,7 +4310,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
       fakePage(
         "Stack Overflow",
         "stackoverflow.com · cached",
-        [card("Highest voted for your current task", [
+        [card2("Highest voted for your current task", [
           "How do I harden a Debian server with AppArmor and nftables?  412 votes",
           "Building a bootable hybrid ISO with live-build on bookworm  128 votes",
           "Streaming Groq chat completions with tool calls in a browser  96 votes",
@@ -4308,8 +4323,8 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
         slug.replace(/_/g, " "),
         "en.wikipedia.org · offline article",
         [
-          card("Summary", ["An operating system (OS) is system software that manages computer hardware and software resources and provides common services for programs. THADD OS is a Linux-based hybrid desktop distribution with a hardened kernel, offensive-security toolchain and an integrated AI agent."]),
-          card("See also", ["Linux kernel · Debian · macOS Sequoia · Windows 11 · Parrot OS · Groq · LLM agent"])
+          card2("Summary", ["An operating system (OS) is system software that manages computer hardware and software resources and provides common services for programs. THADD OS is a Linux-based hybrid desktop distribution with a hardened kernel, offensive-security toolchain and an integrated AI agent."]),
+          card2("See also", ["Linux kernel · Debian · macOS Sequoia · Windows 11 · Parrot OS · Groq · LLM agent"])
         ]
       );
     }
@@ -4317,7 +4332,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
       fakePage(
         "YouTube",
         "youtube.com · cached page",
-        [card("Recommended for you", [
+        [card2("Recommended for you", [
           "▶ THADD OS 2.0 — first boot, full tour (14:02)   184k views",
           "▶ Building a bootable ISO with live-build, end to end (22:41)  97k views",
           "▶ JARVIS AI drives my whole OS with Groq (11:18)  412k views",
@@ -4334,12 +4349,12 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
         }
       })();
       fakePage(host, "live page · sandboxed", [
-        card("This site refuses to be embedded in a preview iframe", [
+        card2("This site refuses to be embedded in a preview iframe", [
           `${host} sends X-Frame-Options / CSP frame-ancestors headers, so a browser cannot render it inside the THADD shell in this demo (this is a browser security rule, not an OS limitation).`,
           "",
           "Inside the real THADD OS (and the ISO), any site loads natively in Firefox/Chromium/Brave/Tor."
         ]),
-        card("Actions", [])
+        card2("Actions", [])
       ]);
       const box2 = el(
         "div",
@@ -4349,7 +4364,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
       );
       page.querySelector("div").append(box2);
     }
-    function card(title, lines) {
+    function card2(title, lines) {
       const c2 = el("div", { class: "st-card", style: { marginBottom: "14px" } });
       c2.append(el("div", { style: { fontWeight: "700", marginBottom: "8px" }, text: title }));
       if (lines.length) c2.append(el("pre", { class: "mono", style: { fontSize: "12px", whiteSpace: "pre-wrap", color: "var(--text-dim)", margin: "0" }, text: lines.join("\n") }));
@@ -4622,15 +4637,15 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
       const isMe = role === "user";
       const bub = el("div", { class: "bub" });
       bub.innerHTML = renderRich(text);
-      const row2 = el(
+      const row3 = el(
         "div",
         { class: "msg" + (isMe ? " me" : ""), id: opts.id || null },
         el("div", { class: "av", text: isMe ? "T" : role === "system" ? "⚙" : "✦" }),
         bub
       );
-      body.append(row2);
+      body.append(row3);
       body.scrollTop = body.scrollHeight;
-      return { row: row2, bub };
+      return { row: row3, bub };
     }
     function renderRich(t) {
       let s = String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/```(\w*)\n([\s\S]*?)```/g, (m, l, code) => `<pre>${code.replace(/&amp;/g, "&")}</pre>`).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -4753,7 +4768,7 @@ I can read and write files, run anything in the terminal, launch apps, harden th
         speak(t);
         return;
       }
-      const { row: row2, bub } = push("assistant", "");
+      const { row: row3, bub } = push("assistant", "");
       const spin = el("span", { class: "term-spin", style: { marginRight: "8px" } });
       bub.prepend(spin);
       let acc = "";
@@ -4989,8 +5004,11 @@ Rules:
   var fusion_exports = {};
   __export(fusion_exports, {
     FUSION_THEMES: () => FUSION_THEMES,
+    WORLDS: () => WORLDS,
     buildDynamicIsland: () => buildDynamicIsland,
     buildStageManager: () => buildStageManager,
+    buildWorldSwitcher: () => buildWorldSwitcher,
+    cycleWorld: () => cycleWorld,
     enhanceDock: () => enhanceDock,
     fusionTheme: () => fusionTheme,
     initFusion: () => initFusion,
@@ -5001,10 +5019,12 @@ Rules:
     installQuickLook: () => installQuickLook,
     islandPulse: () => islandPulse,
     setFusionTheme: () => setFusionTheme,
+    setWorld: () => setWorld,
     stageFocus: () => stageFocus,
     toggleFocusMode: () => toggleFocusMode,
     toggleGameMode: () => toggleGameMode,
-    toggleStageManager: () => toggleStageManager
+    toggleStageManager: () => toggleStageManager,
+    toggleTinyMode: () => toggleTinyMode
   });
   function setFusionTheme(id) {
     const t = FUSION_THEMES.find((x) => x.id === id) || FUSION_THEMES[0];
@@ -5061,7 +5081,7 @@ Rules:
       rail.classList.toggle("on", store.get("stageManager", false) && groups.size > 1);
       for (const [app, wins] of groups) {
         const front = wins.some((w) => !w._state.min);
-        const card = el(
+        const card2 = el(
           "button",
           {
             class: "stage-card" + (front ? " front" : ""),
@@ -5070,8 +5090,8 @@ Rules:
           el("span", { text: wins[0]._icon || "🗔" }),
           el("span", { class: "stage-name", text: app })
         );
-        card.addEventListener("click", () => stageFocus(app));
-        rail.append(card);
+        card2.addEventListener("click", () => stageFocus(app));
+        rail.append(card2);
       }
     };
     for (const ev of ["win-open", "win-close", "win-min", "win-focus"]) bus.on(ev, paint);
@@ -5194,6 +5214,8 @@ Rules:
     installHaptics();
     installQuickLook();
     installAuroraLive();
+    buildWorldSwitcher();
+    if (store.get("tinyMode", false)) document.body.classList.add("tiny-mode");
     requestAnimationFrame(enhanceDock);
     bus.on("hotcorner", ({ action }) => {
       if (action === "mission") Promise.resolve().then(() => (init_wm(), wm_exports)).then((m) => m.toggleMission());
@@ -5267,7 +5289,40 @@ Rules:
     paint();
     setInterval(paint, 6e4);
   }
-  var FUSION_THEMES, islandTimer;
+  function setWorld(id) {
+    const w = WORLDS.find((x) => x.id === id) || WORLDS[0];
+    document.documentElement.dataset.world = w.id;
+    store.set("world", w.id);
+    const btn2 = $("#worldBtn");
+    if (btn2) btn2.textContent = `${w.icon} ${w.name}`;
+    islandPulse(`${w.icon} World: ${w.name}`, 1800);
+    toast("Worlds", `${w.name} — every window stayed open`, { icon: w.icon });
+    return w;
+  }
+  function cycleWorld() {
+    const cur = store.get("world", "flow");
+    const i = WORLDS.findIndex((x) => x.id === cur);
+    return setWorld(WORLDS[(i + 1) % WORLDS.length].id);
+  }
+  function buildWorldSwitcher() {
+    if ($("#worldBtn")) return;
+    const tray = $("#mbTray") || $("#menubar");
+    if (!tray) return;
+    const btn2 = el("button", { id: "worldBtn", class: "mb-item", title: "Worlds — switch desktop personality (⌘⇧W)" });
+    btn2.addEventListener("click", cycleWorld);
+    tray.prepend(btn2);
+    setWorld(store.get("world", "flow"));
+    btn2.textContent = `${(WORLDS.find((x) => x.id === store.get("world", "flow")) || WORLDS[0]).icon} ${(WORLDS.find((x) => x.id === store.get("world", "flow")) || WORLDS[0]).name}`;
+  }
+  function toggleTinyMode(force) {
+    const on = force ?? !store.get("tinyMode", false);
+    store.set("tinyMode", on);
+    document.body.classList.toggle("tiny-mode", on);
+    toast("Tiny Mode", on ? "On — blur & motion off, shell stays fluid on low RAM" : "Off — full Liquid Glass", { icon: "🪶" });
+    islandPulse(on ? "🪶 Tiny Mode — featherweight shell" : "💎 Full glass restored", 1600);
+    return on;
+  }
+  var FUSION_THEMES, islandTimer, WORLDS;
   var init_fusion = __esm({
     "desktop/js/fusion.js"() {
       init_core();
@@ -5281,6 +5336,12 @@ Rules:
         { id: "leopard", name: "Leopard Aqua", desc: "Glossy Aqua nostalgia — pinstripes & shine" }
       ];
       islandTimer = null;
+      WORLDS = [
+        { id: "flow", name: "Flow Native", icon: "🌊", desc: "THADD OS as itself — Flow Gate glass, everything on" },
+        { id: "golden", name: "Golden Gate", icon: "🌉", desc: "macOS-class: centred dock, warm gold-hour glass" },
+        { id: "fluent", name: "Fluent 11", icon: "🪟", desc: "Windows-class: full-width taskbar, Start left, blue accent" },
+        { id: "parrot", name: "Parrot Lab", icon: "🦜", desc: "Security lab: green-on-dark, mono type, zero decoration" }
+      ];
     }
   });
 
@@ -5317,15 +5378,15 @@ Rules:
     );
     const grid = el("div", { class: "pkg-grid" });
     for (const f of FLOWS) {
-      const card = el(
+      const card2 = el(
         "div",
         { class: "pkg", style: { cursor: "pointer" } },
         el("div", { class: "nm", text: f.name }),
         el("div", { class: "dl", text: f.desc }),
         el("div", { class: "dl", text: f.steps.map((s) => s[1]).join(" → ") })
       );
-      card.addEventListener("click", () => runFlow(f.id));
-      grid.append(card);
+      card2.addEventListener("click", () => runFlow(f.id));
+      grid.append(card2);
     }
     w.append(grid);
     const done = store.get("flows.done", []);
@@ -5345,7 +5406,7 @@ Rules:
       el("div", { class: "st-sub", text: `${total} GB of combined operating-system surface, streamed on the website. The downloadable ISO carries the same shell + QODER in under 5 GB.` })
     );
     for (const layer of TRINITY) {
-      const card = el(
+      const card2 = el(
         "div",
         { class: "st-card", style: { marginBottom: "12px" } },
         el("div", { style: { fontSize: "17px", fontWeight: "700" }, text: `${layer.icon} ${layer.name} · ${layer.gb} GB` }),
@@ -5362,8 +5423,8 @@ Rules:
         tile.addEventListener("click", () => toast(layer.name, `${name} streams in the Trinity-120 web edition — no 40 GB install.`, { icon: layer.icon }));
         grid.append(tile);
       }
-      card.append(grid);
-      w.append(card);
+      card2.append(grid);
+      w.append(card2);
     }
     return w;
   }
@@ -5432,12 +5493,102 @@ Rules:
     }
   });
 
+  // desktop/js/apps/widgets.js
+  var widgets_exports = {};
+  __export(widgets_exports, {
+    build: () => build7
+  });
+  function build7() {
+    const w = el("div", { class: "pad" });
+    w.append(
+      el("div", { class: "st-h", text: "Today Board" }),
+      el("div", { class: "st-sub", text: "Your day, your system and your worlds — one glance, everything tappable." })
+    );
+    const grid = el("div", { class: "pkg-grid" });
+    const clock3 = el("div", { style: { fontSize: "34px", fontWeight: "800" } });
+    const date = el("div", { class: "dim" });
+    const clockCard = card("🕒 Now", [clock3, date], "calendar");
+    const tick = () => {
+      const d = /* @__PURE__ */ new Date();
+      clock3.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      date.textContent = d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    };
+    tick();
+    const iv = setInterval(tick, 1e3);
+    new MutationObserver(() => {
+      if (!document.body.contains(w)) clearInterval(iv);
+    }).observe(document.body, { childList: true, subtree: true });
+    const world = store.get("world", "flow");
+    const sysCard = card("💻 System pulse", [
+      row("World", { flow: "🌊 Flow Native", golden: "🌉 Golden Gate", fluent: "🪟 Fluent 11", parrot: "🦜 Parrot Lab" }[world] || world),
+      row("Shell", "Fusion 4.1 · " + (store.get("tinyMode", false) ? "🪶 Tiny Mode" : "💎 Full glass")),
+      row("Flows completed", String(store.get("flows.done", []).length)),
+      row("AI", "QODER 4 · " + store.get("qoderProvider", "offline local"))
+    ], "monitor");
+    const trinityCard = card("🔺 Trinity-120", [
+      row("Golden Gate layer", "38 GB · streamed"),
+      row("Windows 11 layer", "40 GB · streamed"),
+      row("Parrot / HTB layer", "42 GB · streamed"),
+      row("ISO on disk", "< 5 GB · one file")
+    ], "trinity");
+    const flowCard = el("div", { class: "pkg" }, el("div", { class: "nm", text: "🌊 Run a Flow" }));
+    for (const [id, label] of [["morning", "☀ Morning"], ["lab", "🦜 Lab"], ["focusflow", "🎯 Deep Work"], ["audit", "🛡 Audit"], ["creator", "🎬 Creator"]]) {
+      const b = el("button", { class: "btn mini", style: { margin: "3px" }, text: label });
+      b.addEventListener("click", async () => {
+        const m = await Promise.resolve().then(() => (init_flowos(), flowos_exports));
+        m.runFlow(id);
+      });
+      flowCard.append(b);
+    }
+    const tipCard = card("✦ QODER tip", [el("div", { text: QUOTES[Math.floor(Math.random() * QUOTES.length)] })], "qoder");
+    const worldCard = el(
+      "div",
+      { class: "pkg" },
+      el("div", { class: "nm", text: "🌐 Switch World" }),
+      el("div", { class: "dl", text: "Re-skin the whole desktop — windows stay open (⌘⇧W)" })
+    );
+    worldCard.addEventListener("click", async () => {
+      const m = await Promise.resolve().then(() => (init_fusion(), fusion_exports));
+      m.cycleWorld();
+    });
+    grid.append(clockCard, sysCard, trinityCard, flowCard, tipCard, worldCard);
+    w.append(grid);
+    w.append(el(
+      "div",
+      { class: "st-card", style: { marginTop: "12px" } },
+      el("div", { text: "Why this beats a static start screen" }),
+      el("div", { class: "dim", text: "Every card is live and actionable: the clock ticks, Flows actually run, Worlds actually switch, and the system card reflects this device — not a screenshot." })
+    ));
+    return w;
+  }
+  function row(k, v) {
+    return el("div", { style: { display: "flex", justifyContent: "space-between", padding: "3px 0" } }, el("span", { class: "dim", text: k }), el("b", { text: v }));
+  }
+  function card(title, kids, app) {
+    const c2 = el("div", { class: "pkg", style: { cursor: app ? "pointer" : "default" } }, el("div", { class: "nm", text: title }), ...kids);
+    if (app) c2.addEventListener("click", () => bus.emit("open-app", { app }));
+    return c2;
+  }
+  var QUOTES;
+  var init_widgets = __esm({
+    "desktop/js/apps/widgets.js"() {
+      init_core();
+      QUOTES = [
+        "Small steps, verified twice — that's the THADD way.",
+        "Ask QODER to run the Lab Flow before a security session.",
+        "Tiny Mode (⌘⇧T) keeps this shell fluid on 256 MB machines.",
+        "Worlds (⌘⇧W): become macOS, Windows or Parrot — windows stay open.",
+        "Space on a selected file = Quick Look. No app needed."
+      ];
+    }
+  });
+
   // desktop/js/apps/editor.js
   var editor_exports = {};
   __export(editor_exports, {
-    build: () => build7
+    build: () => build8
   });
-  function build7(args2 = {}, win2) {
+  function build8(args2 = {}, win2) {
     const S2 = { tabs: [], active: -1 };
     const tree = el("div", { class: "fm-side", style: { width: "212px" } });
     const tabBar = el("div", { class: "ed-tabs" });
@@ -5644,31 +5795,31 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
       const walk = (n, container, d) => {
         for (const k of (n.children || []).filter((x) => !x.name.startsWith(".") || x.name === ".bashrc").sort((a, b) => a.type === b.type ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1)) {
           if (d > 3) continue;
-          const row2 = el(
+          const row3 = el(
             "div",
             { class: "fm-nav", style: { paddingLeft: 8 + d * 12 + "px", fontSize: "12.3px" } },
             el("span", { class: "ic", text: k.type === "dir" ? "▸" : "·" }),
             el("span", { text: k.name })
           );
           const p = pathOf(k);
-          row2.addEventListener("click", () => k.type === "dir" ? toggle(row2, k, container, d) : openFile(p));
-          row2.addEventListener("contextmenu", (e) => contextMenu(e.clientX, e.clientY, [
-            { label: "Open", action: () => k.type === "dir" ? toggle(row2, k, container, d) : openFile(p) },
+          row3.addEventListener("click", () => k.type === "dir" ? toggle(row3, k, container, d) : openFile(p));
+          row3.addEventListener("contextmenu", (e) => contextMenu(e.clientX, e.clientY, [
+            { label: "Open", action: () => k.type === "dir" ? toggle(row3, k, container, d) : openFile(p) },
             { label: "Open in Terminal", action: () => window.THADD.launch("terminal", { run: `cd ${p.replace(vfs.home(), "~")} && ls -la` }) },
             { label: "Copy path", action: () => copy(p) }
           ]));
-          container.append(row2);
+          container.append(row3);
         }
       };
       walk(vfs.resolve(vfs.home()), host, 0);
     }
-    function toggle(row2, node2, container, d) {
-      if (row2.nextElementSibling?.dataset?.kidsOf === pathOf(node2)) {
-        row2.nextElementSibling.remove();
-        row2.firstChild.textContent = "▸";
+    function toggle(row3, node2, container, d) {
+      if (row3.nextElementSibling?.dataset?.kidsOf === pathOf(node2)) {
+        row3.nextElementSibling.remove();
+        row3.firstChild.textContent = "▸";
         return;
       }
-      row2.firstChild.textContent = "▾";
+      row3.firstChild.textContent = "▾";
       const kids = el("div", { "data-kids-of": pathOf(node2) });
       for (const k of (node2.children || []).sort((a, b) => a.type === b.type ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1)) {
         const p = pathOf(k);
@@ -5684,7 +5835,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
         });
         kids.append(r2);
       }
-      row2.after(kids);
+      row3.after(kids);
     }
     function pathOf(node2) {
       const f = vfs.flatten().find((x) => x.node === node2);
@@ -5706,9 +5857,9 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
   // desktop/js/apps/settings.js
   var settings_exports = {};
   __export(settings_exports, {
-    build: () => build8
+    build: () => build9
   });
-  function build8(args2 = {}, win2, meta2) {
+  function build9(args2 = {}, win2, meta2) {
     const panes = {
       appearance,
       wallpaper,
@@ -5778,7 +5929,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     };
     return el("div", { class: "st" }, side, main);
   }
-  function row(label, sub, control) {
+  function row2(label, sub, control) {
     return el("div", { class: "st-row" }, el("div", { class: "lbl" }, el("div", { class: "t", text: label }), sub ? el("div", { class: "s", text: sub }) : null), control);
   }
   function sw(on, fn) {
@@ -5800,7 +5951,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
   }
   function appearance() {
     const w = el("div", {}, ...H("Appearance", "Theme, accent colour, transparency and motion."));
-    const card = el("div", { class: "st-card" });
+    const card2 = el("div", { class: "st-card" });
     const mode = el("div", { style: { display: "flex", gap: "8px" } });
     for (const m of ["dark", "light", "auto"]) {
       const b = el("button", { class: "chip" + (document.documentElement.dataset.appearance === m ? " on" : ""), text: m[0].toUpperCase() + m.slice(1) });
@@ -5817,7 +5968,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
       });
       mode.append(b);
     }
-    card.append(row("Theme", "Sequoia-Fluent hybrid (dark/light/auto)", mode));
+    card2.append(row2("Theme", "Sequoia-Fluent hybrid (dark/light/auto)", mode));
     const accents = el("div", { class: "swatches" });
     for (const [name, c2] of [["THADD Blue", "#0a84ff"], ["Nebula Violet", "#7c5cff"], ["Aurora Cyan", "#22d3ee"], ["Parrot Green", "#00d68f"], ["Sequoia Pink", "#ff5f8f"], ["Amber", "#f59e0b"]]) {
       const s = el("button", { class: "swatch" + (store.get("accent", "#0a84ff") === c2 ? " on" : ""), style: { background: c2 }, title: name });
@@ -5830,12 +5981,12 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
       });
       accents.append(s);
     }
-    card.append(row("Accent colour", "Used by controls, selection and the AI orb", accents));
-    card.append(row("Liquid glass", "Backdrop blur, translucency and vibrancy (turn off for max FPS)", sw(!store.get("noGlass", false), (on) => {
+    card2.append(row2("Accent colour", "Used by controls, selection and the AI orb", accents));
+    card2.append(row2("Liquid glass", "Backdrop blur, translucency and vibrancy (turn off for max FPS)", sw(!store.get("noGlass", false), (on) => {
       document.body.classList.toggle("no-glass", !on);
       store.set("noGlass", !on);
     })));
-    card.append(row("Reduce motion", "Stops aurora drift and window spring animations", sw(store.get("reduceMotion", false), (on) => {
+    card2.append(row2("Reduce motion", "Stops aurora drift and window spring animations", sw(store.get("reduceMotion", false), (on) => {
       store.set("reduceMotion", on);
     })));
     const fusion = el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } });
@@ -5848,16 +5999,28 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
       });
       fusion.append(b);
     }
-    card.append(row("WacOS Fusion theme", "Liquid Glass surfaces — Golden Gate · Tahoe · Sequoia · Leopard Aqua", fusion));
-    card.append(row("Stage Manager", "Group windows on the left rail, one stage at a time", sw(store.get("stageManager", false), (on) => toggleStageManager(on))));
-    card.append(row("Game Mode", "Pin the front app, calm effects, free the stage", sw(store.get("gameMode", false), (on) => toggleGameMode(on))));
-    card.append(row("App Nap + haptics", "Nap background windows; tactile tap feedback", sw(store.get("appNap", true), (on) => {
+    card2.append(row2("WacOS Fusion theme", "Liquid Glass surfaces — Golden Gate · Tahoe · Sequoia · Leopard Aqua", fusion));
+    const worlds = el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } });
+    for (const wd of WORLDS) {
+      const b = el("button", { class: "chip" + (store.get("world", "flow") === wd.id ? " on" : ""), text: `${wd.icon} ${wd.name}`, title: wd.desc });
+      b.addEventListener("click", () => {
+        setWorld(wd.id);
+        worlds.querySelectorAll(".chip").forEach((c2) => c2.classList.remove("on"));
+        b.classList.add("on");
+      });
+      worlds.append(b);
+    }
+    card2.append(row2("Worlds", "Re-skin the whole desktop — Flow Native · Golden Gate · Fluent 11 · Parrot Lab (⌘⇧W)", worlds));
+    card2.append(row2("Tiny Mode", "Featherweight shell: no blur, no motion — fluid on 256 MB machines (⌘⇧T)", sw(store.get("tinyMode", false), (on) => toggleTinyMode(on))));
+    card2.append(row2("Stage Manager", "Group windows on the left rail, one stage at a time", sw(store.get("stageManager", false), (on) => toggleStageManager(on))));
+    card2.append(row2("Game Mode", "Pin the front app, calm effects, free the stage", sw(store.get("gameMode", false), (on) => toggleGameMode(on))));
+    card2.append(row2("App Nap + haptics", "Nap background windows; tactile tap feedback", sw(store.get("appNap", true), (on) => {
       store.set("appNap", on);
       store.set("haptics", on);
     })));
-    card.append(row("Rounded window corners", "Sequoia 14px geometry", sw(true)));
-    card.append(row("Show window shadows + focus rings", "Depth cues for the active window", sw(true)));
-    return w.append(card), w;
+    card2.append(row2("Rounded window corners", "Sequoia 14px geometry", sw(true)));
+    card2.append(row2("Show window shadows + focus rings", "Depth cues for the active window", sw(true)));
+    return w.append(card2), w;
   }
   function wallpaper() {
     const w = el("div", {}, ...H("Wallpaper", "Six built-in scenes plus imported images from ~/Pictures."));
@@ -5904,7 +6067,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
       ["windows", "Windows 11", "Start-style centre, Fluent tiles, snap-layout flyouts, taskbar-centred icons, PowerShell-first tooling.", "🪟"],
       ["parrot", "Parrot Security", "Dark terminal-first surface: arsenal launcher, packet monitor strip, HTB workspace, green-on-black.", "🦜"]
     ]) {
-      const card = el(
+      const card2 = el(
         "div",
         { class: "st-card", style: { display: "flex", gap: "14px", alignItems: "center", borderColor: store.get("surface", "hybrid") === id ? "var(--accent)" : "var(--hairline)" } },
         el("div", { style: { fontSize: "30px" }, text: icon }),
@@ -5925,56 +6088,56 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
           shellPane();
         } })
       );
-      w.append(card);
+      w.append(card2);
     }
     w.append(el(
       "div",
       { class: "st-card" },
       el("div", { style: { fontWeight: "700", marginBottom: "6px" }, text: "Window behaviour" }),
-      row("Snap layouts (Fluent)", "Drag to an edge or corner for halves and quarters", sw(true)),
-      row("Magnetic window edges", "Windows snap flush when dragged near each other", sw(true)),
-      row("Dock magnification", "Sequoia-style hover magnification", sw(true)),
-      row("Stage Manager", "Hide all but the front window, park the rest at the side", sw(false)),
-      row("Hot corners", "Top-left = Mission Control, bottom-right = lock", sw(true))
+      row2("Snap layouts (Fluent)", "Drag to an edge or corner for halves and quarters", sw(true)),
+      row2("Magnetic window edges", "Windows snap flush when dragged near each other", sw(true)),
+      row2("Dock magnification", "Sequoia-style hover magnification", sw(true)),
+      row2("Stage Manager", "Hide all but the front window, park the rest at the side", sw(false)),
+      row2("Hot corners", "Top-left = Mission Control, bottom-right = lock", sw(true))
     ));
     return w;
   }
   function display() {
     const w = el("div", {}, ...H("Displays", `${innerWidth}×${innerHeight} @ 60 Hz · HDR-capable · night shift · true tone`));
-    const card = el("div", { class: "st-card" });
-    card.append(row("Resolution", "VirtualBox VMSVGA adapter", el("span", { class: "mono dim", text: `${innerWidth}×${innerHeight}` })));
-    card.append(row("Brightness", "PWM-free DC dimming", slider(store.get("bright", 100), (v) => {
+    const card2 = el("div", { class: "st-card" });
+    card2.append(row2("Resolution", "VirtualBox VMSVGA adapter", el("span", { class: "mono dim", text: `${innerWidth}×${innerHeight}` })));
+    card2.append(row2("Brightness", "PWM-free DC dimming", slider(store.get("bright", 100), (v) => {
       store.set("bright", v);
       document.documentElement.style.filter = `brightness(${0.55 + v / 222})`;
     })));
-    card.append(row("Scale", "UI density", el(
+    card2.append(row2("Scale", "UI density", el(
       "div",
       { style: { display: "flex", gap: "6px" } },
       ...["100%", "125%", "150%", "200%"].map((s) => el("button", { class: "chip" + (s === "100%" ? " on" : ""), text: s, onclick: () => toast("Scale", s + " — applied to GTK/Qt/shell", { icon: "🖥" }) }))
     )));
-    card.append(row("Night Shift", "Reduce blue light after sunset (19:00–06:00)", sw(store.get("nightShift", false), (on) => {
+    card2.append(row2("Night Shift", "Reduce blue light after sunset (19:00–06:00)", sw(store.get("nightShift", false), (on) => {
       store.set("nightShift", on);
       document.documentElement.style.filter = on ? "sepia(.18) brightness(.94)" : "";
       if (!on) document.documentElement.style.filter = "";
     })));
-    card.append(row("True Tone", "Adapt to ambient light (webcam sensor)", sw(true)));
-    card.append(row("Arrange displays…", "Multi-monitor: mirror, extend, or use the projector layout", el("button", { class: "btn", text: "Arrange", onclick: () => toast("Displays", "2 displays detected: Virtual1 (primary) + Virtual2 (extended)", { icon: "🖥" }) })));
-    return w.append(card), w;
+    card2.append(row2("True Tone", "Adapt to ambient light (webcam sensor)", sw(true)));
+    card2.append(row2("Arrange displays…", "Multi-monitor: mirror, extend, or use the projector layout", el("button", { class: "btn", text: "Arrange", onclick: () => toast("Displays", "2 displays detected: Virtual1 (primary) + Virtual2 (extended)", { icon: "🖥" }) })));
+    return w.append(card2), w;
   }
   function sound() {
     const w = el("div", {}, ...H("Sound", "PipeWire 1.2 · low-latency 64-sample · LDAC/aptX · per-app routing"));
-    const card = el("div", { class: "st-card" });
-    card.append(row("Output volume", "THADD Buds Pro (LDAC) / Speakers", slider(store.get("vol", 62), (v) => store.set("vol", v))));
-    card.append(row("Alert volume", "System notification chime", slider(70)));
-    card.append(row("Balance", "Left ↔ Right", slider(50)));
-    card.append(row("Output device", "PipeWire session", el("span", { class: "mono dim", text: "THADD Buds Pro · 990 kbps" })));
-    card.append(row("Input device", "Microphone (with THADD voice isolation)", el("span", { class: "mono dim", text: "Internal Mic · −18 dB" })));
-    card.append(row("Sound effects", "Boot chime, window sounds, JARVIS blips", sw(true)));
-    w.append(card, el(
+    const card2 = el("div", { class: "st-card" });
+    card2.append(row2("Output volume", "THADD Buds Pro (LDAC) / Speakers", slider(store.get("vol", 62), (v) => store.set("vol", v))));
+    card2.append(row2("Alert volume", "System notification chime", slider(70)));
+    card2.append(row2("Balance", "Left ↔ Right", slider(50)));
+    card2.append(row2("Output device", "PipeWire session", el("span", { class: "mono dim", text: "THADD Buds Pro · 990 kbps" })));
+    card2.append(row2("Input device", "Microphone (with THADD voice isolation)", el("span", { class: "mono dim", text: "Internal Mic · −18 dB" })));
+    card2.append(row2("Sound effects", "Boot chime, window sounds, JARVIS blips", sw(true)));
+    w.append(card2, el(
       "div",
       { class: "st-card" },
       el("div", { style: { fontWeight: "700", marginBottom: "6px" }, text: "Per-app mixers" }),
-      ...[["Firefox", 55], ["Code Studio", 35], ["Spotify-style player", 72], ["JARVIS voice", 88]].map(([n, v]) => row(n, "", slider(v, () => {
+      ...[["Firefox", 55], ["Code Studio", 35], ["Spotify-style player", 72], ["JARVIS voice", 88]].map(([n, v]) => row2(n, "", slider(v, () => {
       })))
     ));
     return w;
@@ -5989,7 +6152,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
       el("div", { class: "stat" }, el("div", { class: "k", text: "Threats blocked" }), el("div", { class: "v", text: "14" })),
       el("div", { class: "stat" }, el("div", { class: "k", text: "Vault secrets" }), el("div", { class: "v", text: "118" }))
     ));
-    const card = el("div", { class: "st-card", style: { marginTop: "14px" } });
+    const card2 = el("div", { class: "st-card", style: { marginTop: "14px" } });
     const profileBox = el("div", { style: { display: "flex", gap: "6px" } });
     for (const m of ["off", "strict", "paranoid"]) {
       const active = store.get("shield.strict", true) && m === "strict";
@@ -6004,17 +6167,17 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
       });
       profileBox.append(btn2);
     }
-    card.append(row("Profile", "off → permissive → strict → paranoid", profileBox));
-    card.append(row("Kernel lockdown", "lockdown=confidentiality + module signing", sw(true)));
-    card.append(row("AppArmor confinement", "18 profiles enforcing (firefox, code, jarvis, vault…)", sw(true)));
-    card.append(row("Firewall (nftables)", "default-deny inbound · 6 allows · geoip block", sw(true)));
-    card.append(row("IDS / fail2ban", "sshd, xrdp, portal jails — 14 lifetime bans", sw(true)));
-    card.append(row("DNS-over-HTTPS", "1.1.1.1 + 9.9.9.9 with DNSSEC validation", sw(true)));
-    card.append(row("Runtime AV (ClamAV + YARA)", "Continuous scans, 8.7M signatures", sw(true)));
-    card.append(row("Integrity (AIDE + auditd)", "Hourly file integrity, syscall audit", sw(true)));
-    card.append(row("Vault auto-lock", "Lock secrets after 15 minutes idle", sw(true)));
-    card.append(row("Lab mode (offensive tools)", "Required to point nmap/msf at non-RFC1918 targets", sw(store.get("lab", false), (on) => store.set("lab", on))));
-    w.append(card);
+    card2.append(row2("Profile", "off → permissive → strict → paranoid", profileBox));
+    card2.append(row2("Kernel lockdown", "lockdown=confidentiality + module signing", sw(true)));
+    card2.append(row2("AppArmor confinement", "18 profiles enforcing (firefox, code, jarvis, vault…)", sw(true)));
+    card2.append(row2("Firewall (nftables)", "default-deny inbound · 6 allows · geoip block", sw(true)));
+    card2.append(row2("IDS / fail2ban", "sshd, xrdp, portal jails — 14 lifetime bans", sw(true)));
+    card2.append(row2("DNS-over-HTTPS", "1.1.1.1 + 9.9.9.9 with DNSSEC validation", sw(true)));
+    card2.append(row2("Runtime AV (ClamAV + YARA)", "Continuous scans, 8.7M signatures", sw(true)));
+    card2.append(row2("Integrity (AIDE + auditd)", "Hourly file integrity, syscall audit", sw(true)));
+    card2.append(row2("Vault auto-lock", "Lock secrets after 15 minutes idle", sw(true)));
+    card2.append(row2("Lab mode (offensive tools)", "Required to point nmap/msf at non-RFC1918 targets", sw(store.get("lab", false), (on) => store.set("lab", on))));
+    w.append(card2);
     w.append(el(
       "div",
       { class: "st-card" },
@@ -6058,12 +6221,12 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     w.append(el(
       "div",
       { class: "st-card" },
-      row("Groq API key", "Stored locally. The ISO ships a proxy so the key never hits the page.", key),
-      row("Model", "6 models wired; switch anytime", model),
-      row("Voice output", "Spoken replies (Web Speech)", sw(store.get("ai.voice", true), (on) => store.set("ai.voice", on))),
-      row("Voice input", "Push-to-talk microphone", sw(true)),
-      row("Proactive agent", "JARVIS may suggest actions when it notices something useful", sw(true)),
-      row("Tool permissions", "files · terminal · apps · settings · security · screenshot", el("span", { class: "mono dim", text: "all granted" })),
+      row2("Groq API key", "Stored locally. The ISO ships a proxy so the key never hits the page.", key),
+      row2("Model", "6 models wired; switch anytime", model),
+      row2("Voice output", "Spoken replies (Web Speech)", sw(store.get("ai.voice", true), (on) => store.set("ai.voice", on))),
+      row2("Voice input", "Push-to-talk microphone", sw(true)),
+      row2("Proactive agent", "JARVIS may suggest actions when it notices something useful", sw(true)),
+      row2("Tool permissions", "files · terminal · apps · settings · security · screenshot", el("span", { class: "mono dim", text: "all granted" })),
       el(
         "div",
         { style: { display: "flex", gap: "8px", marginTop: "10px" } },
@@ -6090,18 +6253,18 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
   }
   function users() {
     const w = el("div", {}, ...H("Users & Groups", "Accounts, privileges and authentication."));
-    const card = el("div", { class: "st-card" });
-    card.append(row("Full name", "Shown on the lock screen", (() => {
+    const card2 = el("div", { class: "st-card" });
+    card2.append(row2("Full name", "Shown on the lock screen", (() => {
       const i = el("input", { class: "tb-input", value: store.get("fullname", "Thadd"), style: { maxWidth: "220px" } });
       i.addEventListener("change", () => store.set("fullname", i.value));
       return i;
     })()));
-    card.append(row("Username", "Used for shell, RDP and the web portal", el("span", { class: "mono dim", text: store.get("user", "thadd") })));
-    card.append(row("Password", "Set THADD_PASSWORD in the cloud edition too", el("button", { class: "btn", text: "Change…", onclick: () => toast("passwd", "Password updated ✔ (demo)", { icon: "🔑" }) })));
-    card.append(row("Two-factor auth", "TOTP for sudo + RDP", sw(true)));
-    card.append(row("Automatic login", "Skip the lock screen on this device", sw(false)));
-    card.append(row("Guest mode", "Ephemeral home, wiped on logout", sw(false)));
-    w.append(card, el(
+    card2.append(row2("Username", "Used for shell, RDP and the web portal", el("span", { class: "mono dim", text: store.get("user", "thadd") })));
+    card2.append(row2("Password", "Set THADD_PASSWORD in the cloud edition too", el("button", { class: "btn", text: "Change…", onclick: () => toast("passwd", "Password updated ✔ (demo)", { icon: "🔑" }) })));
+    card2.append(row2("Two-factor auth", "TOTP for sudo + RDP", sw(true)));
+    card2.append(row2("Automatic login", "Skip the lock screen on this device", sw(false)));
+    card2.append(row2("Guest mode", "Ephemeral home, wiped on logout", sw(false)));
+    w.append(card2, el(
       "div",
       { class: "st-card" },
       el("div", { style: { fontWeight: "700", marginBottom: "6px" }, text: "Administrator tokens" }),
@@ -6162,34 +6325,34 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
   function access() {
     const w = el("div", {}, ...H("Accessibility", "Make the OS fit you."));
     const c2 = el("div", { class: "st-card" });
-    c2.append(row("VoiceOver (THADD Voice)", "Screen reader with 42 voices", sw(false)));
-    c2.append(row("Magnifier", "Zoom up to 20×", sw(false)));
-    c2.append(row("Colour filters", "Protanopia, deuteranopia, tritanopia, greyscale", sw(false, (on) => {
+    c2.append(row2("VoiceOver (THADD Voice)", "Screen reader with 42 voices", sw(false)));
+    c2.append(row2("Magnifier", "Zoom up to 20×", sw(false)));
+    c2.append(row2("Colour filters", "Protanopia, deuteranopia, tritanopia, greyscale", sw(false, (on) => {
       document.documentElement.style.filter = on ? "saturate(.6)" : "";
     })));
-    c2.append(row("Increase contrast", "High-contrast UI", sw(false)));
-    c2.append(row("Reduce transparency", "Turn off glass for readability/perf", sw(store.get("noGlass", false), (on) => {
+    c2.append(row2("Increase contrast", "High-contrast UI", sw(false)));
+    c2.append(row2("Reduce transparency", "Turn off glass for readability/perf", sw(store.get("noGlass", false), (on) => {
       document.body.classList.toggle("no-glass", on);
       store.set("noGlass", on);
     })));
-    c2.append(row("Sticky keys", "Modifier keys latch", sw(false)));
-    c2.append(row("Text size", "Interface scale", slider(100, () => {
+    c2.append(row2("Sticky keys", "Modifier keys latch", sw(false)));
+    c2.append(row2("Text size", "Interface scale", slider(100, () => {
     })));
     w.append(c2);
     return w;
   }
   function updates() {
     const w = el("div", {}, ...H("Software Update", "Rolling release — THADD OS 2.0.x “Nebula Prime”."));
-    const card = el("div", { class: "st-card" });
-    card.append(row("Current version", "Build 2.0.0 (2026-10-13)", el("span", { class: "mono dim", text: "up to date" })));
-    card.append(row("Channel", "stable / beta / nightly", el(
+    const card2 = el("div", { class: "st-card" });
+    card2.append(row2("Current version", "Build 2.0.0 (2026-10-13)", el("span", { class: "mono dim", text: "up to date" })));
+    card2.append(row2("Channel", "stable / beta / nightly", el(
       "div",
       { style: { display: "flex", gap: "6px" } },
       ...["stable", "beta", "nightly"].map((c2) => el("button", { class: "chip" + (c2 === "stable" ? " on" : ""), text: c2, onclick: () => toast("Channel", c2 + " channel selected", { icon: "⬇" }) }))
     )));
-    card.append(row("Automatic updates", "Apply security patches automatically at 04:00", sw(true)));
-    card.append(row("Kernel live patching", "No-reboot security fixes", sw(true)));
-    w.append(card, el(
+    card2.append(row2("Automatic updates", "Apply security patches automatically at 04:00", sw(true)));
+    card2.append(row2("Kernel live patching", "No-reboot security fixes", sw(true)));
+    w.append(card2, el(
       "div",
       { class: "st-card" },
       el("div", { style: { fontWeight: "700", marginBottom: "8px" }, text: "Available" }),
@@ -6249,9 +6412,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/monitor.js
   var monitor_exports = {};
   __export(monitor_exports, {
-    build: () => build9
+    build: () => build10
   });
-  function build9() {
+  function build10() {
     const S2 = { tab: "cpu", q: "", t: 0 };
     const hist = { cpu: Array(60).fill(4), ram: Array(60).fill(18), net: Array(60).fill(2), disk: Array(60).fill(1) };
     const tabs2 = el("div", { class: "toolbar" });
@@ -6441,9 +6604,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/parrot.js
   var parrot_exports = {};
   __export(parrot_exports, {
-    build: () => build10
+    build: () => build11
   });
-  function build10(args2 = {}, win2, meta2) {
+  function build11(args2 = {}, win2, meta2) {
     const id = win2._app;
     if (id === "hackbox") return htb(args2, win2);
     if (id === "forensics") return focusCat("forensics");
@@ -6475,14 +6638,14 @@ Licence     MIT — One OS. All the Best.`
       header.append(search);
       side.append(el("div", { class: "sec-cat", text: "PHASES" }));
       for (const c2 of CATS) {
-        const row2 = el("div", { class: "sec-tool" + (c2.id === S2.cat ? " on" : "") }, el("span", { class: "ic", text: c2.icon }), el("span", { text: c2.name }), el("span", { class: "mute", style: { marginLeft: "auto", fontSize: "11px" }, text: String(c2.tools.length) }));
-        row2.addEventListener("click", () => {
+        const row3 = el("div", { class: "sec-tool" + (c2.id === S2.cat ? " on" : "") }, el("span", { class: "ic", text: c2.icon }), el("span", { text: c2.name }), el("span", { class: "mute", style: { marginLeft: "auto", fontSize: "11px" }, text: String(c2.tools.length) }));
+        row3.addEventListener("click", () => {
           S2.cat = c2.id;
           [...side.querySelectorAll(".sec-tool")].forEach((x) => x.classList.remove("on"));
-          row2.classList.add("on");
+          row3.classList.add("on");
           paint();
         });
-        side.append(row2);
+        side.append(row3);
       }
       side.append(el("div", { class: "sec-cat", text: "WORKSPACES" }));
       for (const [t, fn] of [
@@ -6493,9 +6656,9 @@ Licence     MIT — One OS. All the Best.`
         ["THADD Shield", () => window.THADD.launch("shield")],
         ["Wordlists", () => window.THADD.launch("finder", { path: "/usr/share/wordlists" })]
       ]) {
-        const row2 = el("div", { class: "sec-tool" }, el("span", { class: "ic", text: "▸" }), el("span", { text: t }));
-        row2.addEventListener("click", fn);
-        side.append(row2);
+        const row3 = el("div", { class: "sec-tool" }, el("span", { class: "ic", text: "▸" }), el("span", { text: t }));
+        row3.addEventListener("click", fn);
+        side.append(row3);
       }
       function paint() {
         main.innerHTML = "";
@@ -6512,7 +6675,7 @@ Licence     MIT — One OS. All the Best.`
           if (CATS.find((x) => x.id === S2.cat).id !== c2.id && q) main.append(el("div", { class: "sec-cat", text: c2.icon + " " + c2.name }));
           const g = el("div", { class: "pkg-grid" });
           for (const t of tools) {
-            const card = el(
+            const card2 = el(
               "div",
               { class: "pkg" },
               el("div", { class: "top" }, el("div", { class: "ico", text: "⚔" }), el("div", {}, el("div", { class: "nm", text: t.n }), el("div", { class: "dl", text: "binary: /usr/bin/" + t.n }))),
@@ -6531,7 +6694,7 @@ Licence     MIT — One OS. All the Best.`
                 el("button", { class: "btn", text: "man", onclick: () => window.THADD.launch("terminal", { run: "man " + t.n }) })
               )
             );
-            card.addEventListener("contextmenu", (e) => {
+            card2.addEventListener("contextmenu", (e) => {
               e.preventDefault();
               contextMenu(e.clientX, e.clientY, [
                 { label: "Copy command", action: () => copy(t.run) },
@@ -6539,7 +6702,7 @@ Licence     MIT — One OS. All the Best.`
                 { label: "Ask JARVIS to plan an attack chain", action: () => window.THADD.launch("jarvis", { prompt: `I'm on an HTB-style lab (10.10.10.5). Plan a full attack chain using ${t.n}, and run the first step.` }) }
               ]);
             });
-            g.append(card);
+            g.append(card2);
           }
           main.append(g);
         }
@@ -6771,9 +6934,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/shield.js
   var shield_exports = {};
   __export(shield_exports, {
-    build: () => build11
+    build: () => build12
   });
-  function build11(args2 = {}, win2, meta2) {
+  function build12(args2 = {}, win2, meta2) {
     return win2._app === "vault" ? vault() : shield();
   }
   function shield() {
@@ -6952,7 +7115,7 @@ Licence     MIT — One OS. All the Best.`
       list.append(addRow);
       for (const it of items) {
         const shown = revealed.has(it.t);
-        const row2 = el(
+        const row3 = el(
           "div",
           { class: "vrow" },
           el("div", { class: "t", text: it.t }),
@@ -6969,7 +7132,7 @@ Licence     MIT — One OS. All the Best.`
             el("button", { class: "chip", text: "✦", title: "Rotate with JARVIS", onclick: () => window.THADD.launch("jarvis", { prompt: `Generate a strong 24-character password for "${it.t}" and save it into my vault (just show it to me, I'll paste it).` }) })
           )
         );
-        row2.addEventListener("contextmenu", (e) => {
+        row3.addEventListener("contextmenu", (e) => {
           e.preventDefault();
           contextMenu(e.clientX, e.clientY, [
             { label: "Copy username", action: () => copy(it.u) },
@@ -6984,7 +7147,7 @@ Licence     MIT — One OS. All the Best.`
             } }
           ]);
         });
-        list.append(row2);
+        list.append(row3);
       }
     }
     paint();
@@ -7027,9 +7190,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/store.js
   var store_exports = {};
   __export(store_exports, {
-    build: () => build12
+    build: () => build13
   });
-  function build12(args2 = {}, win2) {
+  function build13(args2 = {}, win2) {
     const S2 = { cat: "All", q: "", installed: new Set(PKGS.filter((p) => p[4] === "installed").map((p) => p[0])) };
     const side = el("div", { class: "fm-side", style: { width: "184px" } });
     const grid = el("div", { class: "pkg-grid" });
@@ -7049,14 +7212,14 @@ Licence     MIT — One OS. All the Best.`
     );
     const cats = ["All", ...new Set(PKGS.map((p) => p[3]))];
     for (const c2 of cats) {
-      const row2 = el("div", { class: "fm-nav" + (c2 === "All" ? " on" : "") }, el("span", { class: "ic", text: c2 === "All" ? "▦" : "•" }), el("span", { text: c2 }));
-      row2.addEventListener("click", () => {
+      const row3 = el("div", { class: "fm-nav" + (c2 === "All" ? " on" : "") }, el("span", { class: "ic", text: c2 === "All" ? "▦" : "•" }), el("span", { text: c2 }));
+      row3.addEventListener("click", () => {
         S2.cat = c2;
         [...side.children].forEach((x) => x.classList.remove("on"));
-        row2.classList.add("on");
+        row3.classList.add("on");
         paint();
       });
-      side.append(row2);
+      side.append(row3);
     }
     search.addEventListener("input", () => {
       S2.q = search.value.toLowerCase();
@@ -7192,9 +7355,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/guide.js
   var guide_exports = {};
   __export(guide_exports, {
-    build: () => build13
+    build: () => build14
   });
-  function build13(args2 = {}, win2) {
+  function build14(args2 = {}, win2) {
     const side = el("div", { class: "guide-side" });
     const main = el("div", { class: "guide-main" });
     let current = args2.page && PAGES[args2.page] ? args2.page : "welcome";
@@ -7565,9 +7728,9 @@ github.com/ThaddeusHackz/RDP-universal-/issues — PRs welcome; the shell, AI ag
   // desktop/js/apps/misc.js
   var misc_exports = {};
   __export(misc_exports, {
-    build: () => build14
+    build: () => build15
   });
-  function build14(args2 = {}, win2, meta2) {
+  function build15(args2 = {}, win2, meta2) {
     const id = win2._app;
     const M = {
       calc,
@@ -7865,7 +8028,7 @@ ${ta.value.slice(0, 2e3)}` }) }),
   function vpn() {
     const w = el("div", { class: "pad" });
     w.append(el("div", { class: "st-h", text: "THADD VPN" }), el("div", { class: "st-sub", text: "WireGuard 1.0.2024 · kill-switch · split tunnelling" }));
-    const card = el("div", { class: "st-card" });
+    const card2 = el("div", { class: "st-card" });
     const state2 = el(
       "div",
       { style: { display: "flex", alignItems: "center", gap: "10px" } },
@@ -7880,8 +8043,8 @@ ${ta.value.slice(0, 2e3)}` }) }),
       state2.lastChild.textContent = on ? "up · handshake 41 ms · 12.4 MB rx" : "down";
       toast("VPN", on ? "Tunnel up — HTB lab reachable at 10.10.10.0/24" : "Tunnel down", { icon: "🌍" });
     } });
-    card.append(state2, el("div", { style: { marginTop: "12px" } }, b));
-    w.append(card, el(
+    card2.append(state2, el("div", { style: { marginTop: "12px" } }, b));
+    w.append(card2, el(
       "div",
       { class: "st-card" },
       el("div", { style: { fontWeight: "700" }, text: "Profiles" }),
@@ -7934,18 +8097,18 @@ ${ta.value.slice(0, 2e3)}` }) }),
     const paint = () => {
       host.innerHTML = "";
       list.forEach((x, i) => {
-        const row2 = el(
+        const row3 = el(
           "div",
           { class: "st-row" },
           el("input", { type: "checkbox", checked: x.d, style: { width: "16px", height: "16px" } }),
           el("div", { class: "lbl" }, el("div", { class: "t", style: { textDecoration: x.d ? "line-through" : "none", opacity: x.d ? ".6" : "1" }, text: x.t }))
         );
-        row2.querySelector("input").addEventListener("change", (e) => {
+        row3.querySelector("input").addEventListener("change", (e) => {
           x.d = e.target.checked;
           store.set("tasks.list", list);
           paint();
         });
-        host.append(row2);
+        host.append(row3);
       });
       const add = el("div", { class: "st-row" }, el("input", { class: "tb-input", placeholder: "Add a task and press ⏎" }));
       add.querySelector("input").addEventListener("keydown", (e) => {
@@ -8298,9 +8461,9 @@ ${ta.value.slice(0, 2e3)}` }) }),
   // desktop/js/apps/dev.js
   var dev_exports = {};
   __export(dev_exports, {
-    build: () => build15
+    build: () => build16
   });
-  function build15(args2 = {}, win2, meta2) {
+  function build16(args2 = {}, win2, meta2) {
     const id = win2._app;
     const F = {
       powershell,
@@ -8749,9 +8912,9 @@ ${ta.value}` }) })),
   // desktop/js/apps/system.js
   var system_exports = {};
   __export(system_exports, {
-    build: () => build16
+    build: () => build17
   });
-  function build16(args2 = {}, win2, meta2) {
+  function build17(args2 = {}, win2, meta2) {
     const id = win2._app;
     const F = { network: network2, disks, users: users2, power, bootpicker, trash, recorder: accessibility, screenshot: () => build(args2, win2, meta2) }[id] || fallback;
     return F(args2, win2, meta2);
@@ -8902,7 +9065,7 @@ ${ta.value}` }) })),
       ["⚙", "Advanced options", "recovery mode · memtest86+ · LUKS unlock · snapshot rollback", false]
     ];
     for (const [ic, name, desc, isThis] of oses) {
-      const card = el(
+      const card2 = el(
         "div",
         { class: "st-card", style: { display: "flex", gap: "14px", alignItems: "center", borderColor: isThis ? "var(--accent)" : "var(--hairline)" } },
         el("div", { style: { fontSize: "30px" }, text: ic }),
@@ -8910,7 +9073,7 @@ ${ta.value}` }) })),
         el("button", { class: "chip" + (isThis ? " on" : ""), text: isThis ? "Current" : "Boot next", onclick: () => toast("Boot entry", isThis ? "Already the default" : `${name} will boot on next restart (one-shot)`, { icon: "🥾" }) }),
         el("button", { class: "chip", text: "Mount", onclick: () => toast("Mounted", `${name} mounted read-only at /mnt/$(echo) — cross-OS file access ready`, { icon: "💽" }) })
       );
-      w.append(card);
+      w.append(card2);
     }
     w.append(el(
       "div",
@@ -9245,6 +9408,7 @@ ${ta.value}` }) })),
       init_browser();
       init_jarvis();
       init_flowos();
+      init_widgets();
       init_editor();
       init_settings();
       init_monitor();
@@ -9263,6 +9427,7 @@ ${ta.value}` }) })),
       reg(["browser", "browser-chrome", "browser-brave", "browser-tor"], browser_exports, 1120, 720);
       reg(["qoder", "jarvis", "copilot", "ai-lab"], jarvis_exports, 860, 680);
       reg(["flowos", "trinity"], flowos_exports, 980, 680);
+      reg(["widgets"], widgets_exports, 980, 640);
       reg(["editor"], editor_exports, 1060, 680);
       reg(["settings", "softwareupdate"], settings_exports, 980, 660);
       reg(["monitor"], monitor_exports, 1e3, 640);
@@ -9369,18 +9534,18 @@ ${ta.value}` }) })),
         m.append(el("div", { class: "mb-sep" }));
         continue;
       }
-      const row2 = el(
+      const row3 = el(
         "div",
         { class: `mb-row${r2.disabled ? " disabled" : ""}` },
         el("span", { class: "ic", text: r2.icon || "" }),
         el("span", { text: r2.label }),
         r2.key ? el("span", { class: "mb-key", text: r2.key }) : null
       );
-      row2.addEventListener("click", () => {
+      row3.addEventListener("click", () => {
         hideMenu();
         r2.action?.();
       });
-      m.append(row2);
+      m.append(row3);
     }
     $("#menus").append(m);
     anchor.classList.add("open");
@@ -9486,8 +9651,8 @@ ${ta.value}` }) })),
         ["Appearance", "🌗", null, null]
       ]) {
         if (label === "Appearance") {
-          const row2 = el("div", { class: "fly-slider" });
-          row2.append(el("span", { text: "🌗" }));
+          const row3 = el("div", { class: "fly-slider" });
+          row3.append(el("span", { text: "🌗" }));
           const seg = el("div", { style: { display: "flex", gap: "8px", flex: "1" } });
           for (const [id, nm] of [["dark", "Dark"], ["light", "Light"]]) {
             const b = el("button", { class: "chip" + (document.documentElement.dataset.appearance === id ? " on" : ""), text: nm });
@@ -9498,8 +9663,8 @@ ${ta.value}` }) })),
             });
             seg.append(b);
           }
-          row2.append(seg);
-          wrap2.append(row2);
+          row3.append(seg);
+          wrap2.append(row3);
           continue;
         }
         const r = el("div", { class: "fly-slider" });
@@ -10328,6 +10493,19 @@ ${ta.value}` }) })),
       if (e.ctrlKey && e.key === "ArrowUp") {
         e.preventDefault();
         toggleMission();
+      }
+      if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "w") {
+        e.preventDefault();
+        Promise.resolve().then(() => (init_fusion(), fusion_exports)).then((m) => m.cycleWorld());
+      }
+      if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "t") {
+        e.preventDefault();
+        Promise.resolve().then(() => (init_fusion(), fusion_exports)).then((m) => m.toggleTinyMode());
+      }
+      if (e.ctrlKey && e.altKey && ["1", "2", "3", "4"].includes(e.key)) {
+        e.preventDefault();
+        const w = frontWin();
+        if (w) snapTo(w, ["tl", "tr", "bl", "br"][+e.key - 1]);
       }
     });
     const frontWin = () => [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];

@@ -35,6 +35,8 @@ export const APPS = [
   /* --------------------------------- AI --------------------------------- */
   { id: "qoder", name: "QODER", icon: "◆", cls: "i-ai", cat: "AI", dock: true, key: "⌘J",
     desc: "QODER 3 — main AI controller: memory, planner, 35 tools, drives the whole PC (warm Siri-style panel)" },
+  { id: "widgets", name: "Today Board", icon: "🧩", cls: "i-util", cat: "Utilities", dock: true,
+    desc: "Live widgets: clock, system pulse, Trinity-120 status, one-tap Flows and World switching" },
   { id: "flowos", name: "FLOW OS", icon: "🌊", cls: "i-ai", cat: "AI", dock: true, key: "⌘⇧F",
     desc: "FLOW OS automations — chained routines (Morning, Lab, Deep Work, Audit, Creator) run by one tap or by QODER" },
   { id: "trinity", name: "Trinity-120", icon: "🔺", cls: "i-ai", cat: "AI",
@@ -158,7 +160,7 @@ export const APPS = [
 export const BY_ID = Object.fromEntries(APPS.map((a) => [a.id, a]));
 
 export const DOCK_DEFAULT = [
-  "finder", "launchpad", "browser", "mail", "terminal", "editor", "qoder", "flowos",
+  "finder", "launchpad", "browser", "mail", "terminal", "editor", "qoder", "flowos", "widgets",
   "parrot", "store", "settings", "__sep", "music", "photos", "guide",
 ];
 

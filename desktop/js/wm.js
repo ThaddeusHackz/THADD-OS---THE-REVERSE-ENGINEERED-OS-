@@ -94,6 +94,11 @@ export function createWindow(opts) {
       { label: "Snap Top", action: () => snapTo(win, "top") },
       { label: "Snap Bottom", action: () => snapTo(win, "bottom") },
       "-",
+      { label: "Quarter · Top Left", key: "⌃⌥1", action: () => snapTo(win, "tl") },
+      { label: "Quarter · Top Right", key: "⌃⌥2", action: () => snapTo(win, "tr") },
+      { label: "Quarter · Bottom Left", key: "⌃⌥3", action: () => snapTo(win, "bl") },
+      { label: "Quarter · Bottom Right", key: "⌃⌥4", action: () => snapTo(win, "br") },
+      "-",
       { label: "Move to next display", disabled: true, icon: "🖥" },
       { label: "Close", key: "⌘W", icon: "✕", action: () => closeWindow(window2obj(win)) },
     ]));

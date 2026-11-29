@@ -167,6 +167,9 @@ function installShortcuts() {
     if (e.ctrlKey && e.key === "ArrowLeft") { const w = frontWin(); if (w) snapTo(w, "left"); }
     if (e.ctrlKey && e.key === "ArrowRight") { const w = frontWin(); if (w) snapTo(w, "right"); }
     if (e.ctrlKey && e.key === "ArrowUp") { e.preventDefault(); toggleMission(); }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "w") { e.preventDefault(); import("./fusion.js").then((m) => m.cycleWorld()); }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleTinyMode()); }
+    if (e.ctrlKey && e.altKey && ["1","2","3","4"].includes(e.key)) { e.preventDefault(); const w = frontWin(); if (w) snapTo(w, ["tl","tr","bl","br"][+e.key - 1]); }
   });
   const frontWin = () => [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
 }

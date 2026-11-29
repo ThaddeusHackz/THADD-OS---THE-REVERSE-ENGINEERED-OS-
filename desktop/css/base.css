@@ -584,3 +584,32 @@ body.game-mode .win { animation: none; }
 body.focus-mode #aurora, body.focus-mode #grain { opacity: .08; }
 body.focus-mode .win:not(.focused) { opacity: .55; filter: saturate(.7); }
 body.focus-mode #dock { opacity: .35; } body.focus-mode #dock:hover { opacity: 1; }
+
+/* ═══════════════ Fusion 4.1 · Worlds + Tiny Mode + polish ═══════════════ */
+:root[data-world="golden"] { --accent: #f59e0b; --accent-soft: rgba(245,158,11,.20); }
+:root[data-world="golden"] #wallpaper { filter: sepia(.22) saturate(1.15) brightness(1.05); }
+:root[data-world="fluent"] { --accent: #3b82f6; --accent-soft: rgba(59,130,246,.20); }
+:root[data-world="fluent"] #dock {
+  left: 0; right: 0; bottom: 0; transform: none; width: 100%;
+  justify-content: flex-start; border-radius: 0; padding: 6px 14px;
+  background: rgba(18,24,40,.88);
+}
+:root[data-world="fluent"] #dock .dock-item { border-radius: 10px; }
+:root[data-world="fluent"] .win { border-radius: 10px; }
+:root[data-world="parrot"] { --accent: #22c55e; --accent-soft: rgba(34,197,94,.18); }
+:root[data-world="parrot"] #wallpaper { filter: hue-rotate(72deg) brightness(.72) saturate(1.25); }
+:root[data-world="parrot"] body, :root[data-world="parrot"] .win, :root[data-world="parrot"] #menubar { font-family: "JetBrains Mono", ui-monospace, monospace; }
+:root[data-world="parrot"] .win { border-radius: 6px; box-shadow: 0 18px 60px rgba(0,40,10,.6); }
+:root[data-world] .win { animation: winIn .28s cubic-bezier(.2,.9,.25,1.2); }
+@keyframes winIn { from { opacity: 0; transform: scale(.96) translateY(10px); } to { opacity: 1; transform: none; } }
+#worldBtn { font-weight: 700; white-space: nowrap; }
+body.tiny-mode *, body.tiny-mode *::before, body.tiny-mode *::after {
+  backdrop-filter: none !important; animation: none !important; transition: none !important;
+}
+body.tiny-mode #aurora, body.tiny-mode #grain { display: none !important; }
+body.tiny-mode .win, body.tiny-mode #dock, body.tiny-mode #menubar {
+  background: rgba(14,18,28,.97) !important; box-shadow: 0 8px 28px rgba(0,0,0,.45) !important;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.win.focused { box-shadow: 0 34px 100px rgba(2,6,16,.6), 0 0 0 1px var(--accent-soft), inset 0 1px 0 rgba(255,255,255,.35); }
+@media (prefers-reduced-motion: reduce) { :root[data-world] .win { animation: none; } }
