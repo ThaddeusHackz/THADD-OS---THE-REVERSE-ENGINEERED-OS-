@@ -1,26 +1,26 @@
 # THADD OS desktop ISO - live-build report
 
-- run: [46287720418](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46287720418)
-- commit: `4346d903ef07fd1662d4c913fad097231b5327f1`
+- run: [46288712260](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46288712260)
+- commit: `91438067778e1d1f764bc5a00f882f766a93b495`
 - result: **failed**
 - build step: `failure`  ·  verify step: ``
 
 ```
 == ls dist ==
 total 32
-drwxr-xr-x  2 runner runner  4096 Nov 29 17:06 .
-drwxr-xr-x 19 runner runner  4096 Nov 29 17:06 ..
--rw-r--r--  1 runner runner 22772 Nov 29 17:06 desktop-build-trace.log
+drwxr-xr-x  2 runner runner  4096 Nov 29 17:17 .
+drwxr-xr-x 19 runner runner  4096 Nov 29 17:17 ..
+-rw-r--r--  1 runner runner 22772 Nov 29 17:17 desktop-build-trace.log
 == ls iso ==
 total 80
-drwxr-xr-x  5 runner runner  4096 Nov 29 17:06 .
-drwxr-xr-x 19 runner runner  4096 Nov 29 17:06 ..
-drwxr-xr-x  2 runner runner  4096 Nov 29 17:06 auto
--rwxr-xr-x  1 runner runner 24611 Nov 29 17:06 build.sh
-drwxr-xr-x  6 runner runner  4096 Nov 29 17:06 config
-drwxr-xr-x  2 runner runner  4096 Nov 29 17:06 tests
--rwxr-xr-x  1 runner runner 28502 Nov 29 17:06 verify.sh
--rw-r--r--  1 runner runner    79 Nov 29 17:06 version.env
+drwxr-xr-x  5 runner runner  4096 Nov 29 17:17 .
+drwxr-xr-x 19 runner runner  4096 Nov 29 17:17 ..
+drwxr-xr-x  2 runner runner  4096 Nov 29 17:17 auto
+-rwxr-xr-x  1 runner runner 24611 Nov 29 17:17 build.sh
+drwxr-xr-x  6 runner runner  4096 Nov 29 17:17 config
+drwxr-xr-x  2 runner runner  4096 Nov 29 17:17 tests
+-rwxr-xr-x  1 runner runner 28502 Nov 29 17:17 verify.sh
+-rw-r--r--  1 runner runner    79 Nov 29 17:17 version.env
 
 == verification (iso/verify.sh) ==
 (no verify log written)
@@ -174,8 +174,8 @@ in-build verification: 1 (1 = the next step verifies instead)
 + cp -f /work/iso/config/packages/optional-browsers.txt /work/iso/config/packages/optional-desktop.txt /work/iso/config/packages/optional-dev.txt /work/iso/config/packages/optional-extras.txt /work/iso/config/packages/optional-firmware.txt /work/iso/config/packages/optional-forensics.txt /work/iso/config/packages/optional-security.txt /work/iso/config/includes.chroot/opt/thadd/iso-packages/
 ++ ls -1 /work/iso/config/includes.chroot/opt/thadd/iso-packages
 ++ wc -l
-+ ok 'package sets -> /opt/thadd/iso-packages (7 lists)'
 [38;5;42m  ✓[0m package sets -> /opt/thadd/iso-packages (7 lists)
++ ok 'package sets -> /opt/thadd/iso-packages (7 lists)'
 + printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'package sets -> /opt/thadd/iso-packages (7 lists)'
 + [[ desktop == \m\i\n\i\m\a\l ]]
 + [[ -d /work/iso/config/includes.chroot/opt/thadd/desktop/skel ]]
@@ -187,7 +187,7 @@ in-build verification: 1 (1 = the next step verifies instead)
 ++ echo unknown
 + echo THADD_OS_COMMIT=unknown
 ++ date -u +%Y-%m-%dT%H:%M:%SZ
-+ echo THADD_OS_BUILT=2026-11-29T17:06:55Z
++ echo THADD_OS_BUILT=2026-11-29T17:17:26Z
 + cd /work/iso
 + export THADD_PROFILE=desktop THADD_VERSION=2026.11.29
 + THADD_PROFILE=desktop
@@ -220,7 +220,7 @@ in-build verification: 1 (1 = the next step verifies instead)
 + export LB_MIRROR_BOOTSTRAP=http://deb.debian.org/debian/
 + LB_MIRROR_BOOTSTRAP=http://deb.debian.org/debian/
 + ./auto/config
-[2026-11-29 17:06:55] lb config noauto --mode debian --distribution bookworm --parent-distribution bookworm --architecture amd64 --linux-flavours amd64 --archive-areas main contrib non-free non-free-firmware --parent-archive-areas main contrib non-free non-free-firmware --mirror-bootstrap http://deb.debian.org/debian/ --mirror-chroot http://deb.debian.org/debian/ --mirror-chroot-security http://security.debian.org/debian-security/ --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ --binary-image iso-hybrid --debian-installer none --memtest none --initramfs live-boot --apt-recommends false --apt-indices false --apt-options --yes --no-install-recommends -o Acquire::Retries=5 --debootstrap-options --variant=minbase --include=ca-certificates,apt-transport-https,gnupg --firmware-chroot true --compression zstd --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-options -Xcompression-level 19 -b 1048576 --checksums sha256 --bootappend-live boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE --bootappend-live-failsafe boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11 --image-name THADD-OS-2026.11.29 --iso-application THADD OS 2026.11.29 — One OS. Every Capability. --iso-publisher THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS- --iso-volume THADD_OS --initsystem systemd --iso-preparer THADD OS build system <noreply@thadd.os> --uefi-secure-boot disable --bootloaders syslinux,grub-efi --zsync false
+[2026-11-29 17:17:26] lb config noauto --mode debian --distribution bookworm --parent-distribution bookworm --architecture amd64 --linux-flavours amd64 --archive-areas main contrib non-free non-free-firmware --parent-archive-areas main contrib non-free non-free-firmware --mirror-bootstrap http://deb.debian.org/debian/ --mirror-chroot http://deb.debian.org/debian/ --mirror-chroot-security http://security.debian.org/debian-security/ --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ --binary-image iso-hybrid --debian-installer none --memtest none --initramfs live-boot --apt-recommends false --apt-indices false --apt-options --yes --no-install-recommends -o Acquire::Retries=5 --debootstrap-options --variant=minbase --include=ca-certificates,apt-transport-https,gnupg --firmware-chroot true --compression zstd --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-options -Xcompression-level 19 -b 1048576 --checksums sha256 --bootappend-live boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE --bootappend-live-failsafe boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11 --image-name THADD-OS-2026.11.29 --iso-application THADD OS 2026.11.29 — One OS. Every Capability. --iso-publisher THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS- --iso-volume THADD_OS --initsystem systemd --iso-preparer THADD OS build system <noreply@thadd.os> --uefi-secure-boot disable --bootloaders syslinux,grub-efi --zsync false
 lb config: unrecognized option '--chroot-squashfs-compression-options'
 lb config: invalid option -- 'X'
 E: invalid arguments
