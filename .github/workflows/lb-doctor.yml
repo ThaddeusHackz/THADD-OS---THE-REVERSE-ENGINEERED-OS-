@@ -1,0 +1,59 @@
+name: live-build doctor (diagnose iso/auto/config)
+
+# Dispatch-only diagnostic: runs the repo's exact iso/auto/config inside the
+# same Debian 12 container the ISO build uses, and commits the output to
+# docs/reports/lb-doctor.md so the failure is readable without Actions logs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run auto/config under live-build and capture the error
+        run: |
+          mkdir -p dist
+          docker run --rm --privileged \
+            -v "$PWD:/work" -w /work \
+            -e THADD_PROFILE=desktop \
+            debian:bookworm bash -c '
+              apt-get update -qq && apt-get install -y -qq live-build >/dev/null 2>&1
+              echo "live-build: $(lb --version | head -1)"
+              rm -rf /tmp/lbtest && mkdir -p /tmp/lbtest && cp -a iso/. /tmp/lbtest/
+              cd /tmp/lbtest
+              echo "===== lb config --help (option names) ====="
+              lb config --help 2>&1 | tr "," "\n" | grep -oE "\-\-[a-z0-9-]+" | sort -u
+              echo "===== ./auto/config ====="
+              set +e
+              ./auto/config > /tmp/autoconfig.out 2>&1
+              echo "auto/config exit code: $?"
+              tail -n 60 /tmp/autoconfig.out
+              echo "===== generated config/common (head) ====="
+              head -n 40 config/common 2>/dev/null || echo "(none)"
+            ' 2>&1 | tee dist/lb-doctor.log || true
+
+      - name: Commit doctor report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p docs/reports
+          {
+            echo "# live-build doctor"
+            echo
+            echo "- run: [${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+            echo "- commit: \`${{ github.sha }}\`"
+            echo
+            echo '```'
+            sed 's/\x1b\[[0-9;]*m//g' dist/lb-doctor.log | tail -n 220
+            echo '```'
+          } > docs/reports/lb-doctor.md
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/reports/lb-doctor.md
+          git commit -m "ci: live-build doctor report [skip ci]" || exit 0
+          git push || true

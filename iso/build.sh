@@ -250,9 +250,12 @@ export LB_MIRROR_BINARY="http://deb.debian.org/debian/"
 export LB_MIRROR_BINARY_SECURITY="http://security.debian.org/debian-security/"
 export LB_MIRROR_BOOTSTRAP="http://deb.debian.org/debian/"
 
-if ! ./auto/config; then
-  die "iso/auto/config failed (see its output above)"
+if ! ./auto/config > /tmp/thadd-autoconfig.log 2>&1; then
+  echo "  --- iso/auto/config output (last 60 lines) ---" >&2
+  tail -n 60 /tmp/thadd-autoconfig.log >&2 || true
+  die "iso/auto/config failed (output above)"
 fi
+cat /tmp/thadd-autoconfig.log 2>/dev/null || true
 ok "iso/auto/config applied (every flag on the lb config command line)"
 
 # Refuse to spend an hour bootstrapping the wrong release.
