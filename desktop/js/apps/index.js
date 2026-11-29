@@ -12,6 +12,7 @@ import * as terminal from "./terminal.js";
 import * as files from "./files.js";
 import * as browser from "./browser.js";
 import * as jarvis from "./jarvis.js";
+import * as flowos from "./flowos.js";
 import * as editor from "./editor.js";
 import * as settings from "./settings.js";
 import * as monitor from "./monitor.js";
@@ -32,6 +33,7 @@ reg(["terminal"], terminal, 940, 600);
 reg(["finder"], files, 1000, 640);
 reg(["browser", "browser-chrome", "browser-brave", "browser-tor"], browser, 1120, 720);
 reg(["qoder", "jarvis", "copilot", "ai-lab"], jarvis, 860, 680);
+reg(["flowos", "trinity"], flowos, 980, 680);
 reg(["editor"], editor, 1060, 680);
 reg(["settings", "softwareupdate"], settings, 980, 660);
 reg(["monitor"], monitor, 1000, 640);
@@ -107,9 +109,9 @@ export async function runInTerminal(cmd, silent = false) {
 /* The global bridge: apps can launch other apps without circular imports. */
 window.THADD = Object.assign(window.THADD || {}, {
   launch, closeApp, runningApps, appOpen, runInTerminal, native,
-  version: "3.0.0",
+  version: "4.0.0",
   codename: "Nebula Prime",
-  edition: "Aurora Gate",
+  edition: "Flow Gate",
   controller: "QODER",
   notify: toast,
 });

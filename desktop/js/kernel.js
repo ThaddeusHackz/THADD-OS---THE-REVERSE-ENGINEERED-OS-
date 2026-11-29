@@ -18,7 +18,7 @@ import { initFusion } from "./fusion.js";
 
 /* ═══════════════════════════ 1 · BOOT SEQUENCE ════════════════════════════ */
 const BOOT_LINES = [
-  "[    0.000000] THADD OS 3.0 “Nebula Prime” (Aurora Gate) booting…",
+  "[    0.000000] THADD OS 4.0 “Nebula Prime” (Flow Gate) booting…",
   "[    0.041221] Linux version 6.9.7-thadd-hardened (build@thadd) #2 SMP PREEMPT_DYNAMIC",
   "[    0.118004] Command line: BOOT_IMAGE=/boot/vmlinuz-6.9.7-thadd root=UUID=thadd-2.0 quiet splash",
   "[    0.204418] Secure Boot: shim → GRUB → vmlinuz signatures verified ✓",
@@ -28,11 +28,11 @@ const BOOT_LINES = [
   "[    0.911004] ZFS: importing pool 'thadd' — 2 TB mirror, 6 snapshots",
   "[    1.204881] systemd[1]: Reached target multi-user.target",
   "[    1.338012] thadd-shield[412]: strict profile engaged — 47 rules, 3 syscall filters",
-  "[    1.512774] qoder[1201]: QODER 3 main AI controller online — memory + planner + provider routed",
+  "[    1.512774] qoder[1201]: QODER 4 main AI controller online — memory + planner + flows + provider routed",
   "[    1.704112] AppArmor: 18 profiles enforcing (firefox, code, jarvis, vault…)",
   "[    1.884201] nftables: default-deny inbound · geoip block active",
   "[    2.012884] PipeWire 1.2 ready — 64-sample latency · LDAC available",
-  "[    2.240118] THADD Shell 3.0: WacOS Fusion 3 · Liquid Glass · Aurora Live wallpaper",
+  "[    2.240118] THADD Shell 4.0: WacOS Fusion 4 · FLOW OS · Trinity-120 web layers · Aurora Live",
   "[    2.418002] Everything is ready. Welcome, Thadd. 🚀",
 ];
 
@@ -103,7 +103,7 @@ function startSession() {
 
 function welcome() {
   const user = store.get("user", "thadd");
-  toast(`Welcome, ${user}`, "THADD OS 3.0 Aurora Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER, ⌘⇧F for Focus Mode.", { icon: "🚀", ms: 7000 });
+  toast(`Welcome, ${user}`, "THADD OS 4.0 Flow Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER, ⌘⇧F for Focus Mode.", { icon: "🚀", ms: 7000 });
   setTimeout(() => launch("guide", { page: "welcome" }), 900);
 }
 
@@ -112,7 +112,7 @@ function restorePreferences() {
   setAppearance(mode);
   if (store.get("noGlass", false)) document.body.classList.add("no-glass");
   if (store.get("accent")) document.documentElement.style.setProperty("--accent", store.get("accent"));
-  setWallpaper(store.get("randomWall") || store.get("wallpaper", "goldengate"));
+  setWallpaper(store.get("randomWall") || store.get("wallpaper", "flowgate"));
   if (store.get("shuffleWall", false)) {
     const ids = ["sequoia", "ventura", "monterey", "bloom", "matrix", "void"];
     setWallpaper(ids[Math.floor(Math.random() * ids.length)]);

@@ -119,13 +119,13 @@
       toast("Clipboard blocked", "Your browser denied clipboard access.", { icon: "⚠" });
     }
   }
-  function toggleFlyout(id, anchorEl, build16) {
+  function toggleFlyout(id, anchorEl, build17) {
     const f = document.getElementById(id);
     const open2 = !f.classList.contains("hidden");
     $$(".flyout").forEach((x) => x.classList.add("hidden"));
     if (open2) return false;
     f.innerHTML = "";
-    f.append(build16());
+    f.append(build17());
     f.classList.remove("hidden");
     const a = anchorEl.getBoundingClientRect();
     const fr = f.getBoundingClientRect();
@@ -543,6 +543,24 @@ alias iso='thadd iso'
           dock: true,
           key: "⌘J",
           desc: "QODER 3 — main AI controller: memory, planner, 35 tools, drives the whole PC (warm Siri-style panel)"
+        },
+        {
+          id: "flowos",
+          name: "FLOW OS",
+          icon: "🌊",
+          cls: "i-ai",
+          cat: "AI",
+          dock: true,
+          key: "⌘⇧F",
+          desc: "FLOW OS automations — chained routines (Morning, Lab, Deep Work, Audit, Creator) run by one tap or by QODER"
+        },
+        {
+          id: "trinity",
+          name: "Trinity-120",
+          icon: "🔺",
+          cls: "i-ai",
+          cat: "AI",
+          desc: "Website edition: Golden Gate 38 GB + Windows 11 40 GB + Parrot/HackTheBox 42 GB = 120 GB streamed OS surface"
         },
         {
           id: "jarvis",
@@ -974,6 +992,7 @@ alias iso='thadd iso'
         "terminal",
         "editor",
         "qoder",
+        "flowos",
         "parrot",
         "store",
         "settings",
@@ -984,6 +1003,7 @@ alias iso='thadd iso'
       ];
       WALLPAPERS = [
         { id: "auroragate", name: "Aurora Gate (living)", css: "radial-gradient(130% 105% at 16% 8%, #22d3ee55 0%, transparent 52%), radial-gradient(120% 120% at 84% 22%, #a855f755 0%, transparent 55%), radial-gradient(110% 130% at 55% 105%, #34d39944 0%, transparent 55%), linear-gradient(165deg, #05070f, #0d1b2e 58%, #12081f)" },
+        { id: "flowgate", name: "Flow Gate (living)", css: "radial-gradient(130% 105% at 14% 6%, #f59e0b55 0%, transparent 50%), radial-gradient(120% 120% at 86% 20%, #22d3ee55 0%, transparent 55%), radial-gradient(110% 130% at 55% 105%, #a855f755 0%, transparent 55%), linear-gradient(165deg, #070a14, #101c30 58%, #160a24)" },
         { id: "goldengate", name: "Golden Gate", css: "radial-gradient(120% 100% at 18% 12%, #f59e0b66 0%, transparent 52%), radial-gradient(130% 120% at 84% 26%, #b4530966 0%, transparent 55%), linear-gradient(165deg, #17100a, #2b1a10 58%, #0d1526)" },
         { id: "sequoia", name: "Sequoia Aurora", css: "" },
         { id: "ventura", name: "Ventura Swirl", css: "radial-gradient(120% 100% at 20% 20%, #ff7a18 0%, transparent 55%), radial-gradient(120% 120% at 80% 30%, #af002d 0%, transparent 55%), linear-gradient(160deg, #101024, #2b1055)" },
@@ -4965,12 +4985,459 @@ Rules:
     }
   });
 
+  // desktop/js/fusion.js
+  var fusion_exports = {};
+  __export(fusion_exports, {
+    FUSION_THEMES: () => FUSION_THEMES,
+    buildDynamicIsland: () => buildDynamicIsland,
+    buildStageManager: () => buildStageManager,
+    enhanceDock: () => enhanceDock,
+    fusionTheme: () => fusionTheme,
+    initFusion: () => initFusion,
+    installAppNap: () => installAppNap,
+    installAuroraLive: () => installAuroraLive,
+    installHaptics: () => installHaptics,
+    installHotCorners: () => installHotCorners,
+    installQuickLook: () => installQuickLook,
+    islandPulse: () => islandPulse,
+    setFusionTheme: () => setFusionTheme,
+    stageFocus: () => stageFocus,
+    toggleFocusMode: () => toggleFocusMode,
+    toggleGameMode: () => toggleGameMode,
+    toggleStageManager: () => toggleStageManager
+  });
+  function setFusionTheme(id) {
+    const t = FUSION_THEMES.find((x) => x.id === id) || FUSION_THEMES[0];
+    document.documentElement.dataset.fusion = t.id;
+    store.set("fusionTheme", t.id);
+    toast("WacOS Fusion", `${t.name} theme applied`, { icon: "🌉" });
+    return t;
+  }
+  function fusionTheme() {
+    return document.documentElement.dataset.fusion || store.get("fusionTheme", "flowgate");
+  }
+  function buildDynamicIsland() {
+    if ($("#island")) return;
+    const island = el(
+      "div",
+      { id: "island", title: "QODER — tap to talk" },
+      el("span", { class: "island-dot" }),
+      el("span", { class: "island-text", text: "QODER ready" })
+    );
+    island.addEventListener("click", () => bus.emit("open-app", { app: "qoder" }));
+    document.body.append(island);
+    bus.on("notification", (n) => islandPulse(`${n.icon || "✦"} ${n.title}`));
+    bus.on("app-launched", ({ id }) => islandPulse(`Opening ${id}…`, 1400));
+    bus.on("qoder-thinking", () => islandPulse("QODER is thinking…", 2600, true));
+    bus.on("win-focus", () => islandPulse(appTitle(), 900));
+  }
+  function appTitle() {
+    const w = [...windows.values()].filter((x) => !x._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+    return w ? `${w._icon || "🗔"} ${w._title}` : "Desktop";
+  }
+  function islandPulse(text, ms = 2200, live = false) {
+    const island = $("#island");
+    if (!island) return;
+    $(".island-text", island).textContent = text;
+    island.classList.add("live");
+    if (live) island.classList.add("thinking");
+    clearTimeout(islandTimer);
+    islandTimer = setTimeout(() => {
+      island.classList.remove("live", "thinking");
+      $(".island-text", island).textContent = "QODER ready";
+    }, ms);
+  }
+  function buildStageManager() {
+    if ($("#stageRail")) return;
+    const rail = el("div", { id: "stageRail" });
+    document.body.append(rail);
+    const paint = () => {
+      rail.innerHTML = "";
+      const groups = /* @__PURE__ */ new Map();
+      for (const w of windows.values()) {
+        if (!groups.has(w._app)) groups.set(w._app, []);
+        groups.get(w._app).push(w);
+      }
+      rail.classList.toggle("on", store.get("stageManager", false) && groups.size > 1);
+      for (const [app, wins] of groups) {
+        const front = wins.some((w) => !w._state.min);
+        const card = el(
+          "button",
+          {
+            class: "stage-card" + (front ? " front" : ""),
+            title: `${app} — ${wins.length} window${wins.length > 1 ? "s" : ""}`
+          },
+          el("span", { text: wins[0]._icon || "🗔" }),
+          el("span", { class: "stage-name", text: app })
+        );
+        card.addEventListener("click", () => stageFocus(app));
+        rail.append(card);
+      }
+    };
+    for (const ev of ["win-open", "win-close", "win-min", "win-focus"]) bus.on(ev, paint);
+    setInterval(paint, 1600);
+    paint();
+  }
+  function stageFocus(app) {
+    for (const w of windows.values()) {
+      if (w._app === app) {
+        w._state.min = false;
+        w.classList.remove("min");
+        focus(w);
+      } else if (store.get("stageManager", false)) minimise(w);
+    }
+    islandPulse(`Stage: ${app}`, 1200);
+  }
+  function toggleStageManager(force) {
+    const on = force ?? !store.get("stageManager", false);
+    store.set("stageManager", on);
+    document.body.classList.toggle("stage-on", on);
+    $("#stageRail")?.classList.toggle("on", on);
+    toast("Stage Manager", on ? "Window groups on the left rail" : "Off — every window shares the stage", { icon: "🎭" });
+    if (!on) for (const w of windows.values()) {
+      w._state.min = false;
+      w.classList.remove("min");
+    }
+    return on;
+  }
+  function installHotCorners() {
+    const corners = [
+      { id: "tl", label: "Mission Control" },
+      { id: "tr", label: "Notification Centre" },
+      { id: "bl", label: "Spotlight" },
+      { id: "br", label: "QODER" }
+    ];
+    for (const c2 of corners) {
+      if ($("#hc-" + c2.id)) continue;
+      const zone = el("div", { id: "hc-" + c2.id, class: "hotcorner", title: c2.label });
+      let t = null;
+      zone.addEventListener("mouseenter", () => {
+        zone.classList.add("armed");
+        t = setTimeout(() => fireCorner(c2.id), 260);
+      });
+      zone.addEventListener("mouseleave", () => {
+        zone.classList.remove("armed");
+        clearTimeout(t);
+      });
+      document.body.append(zone);
+    }
+  }
+  function fireCorner(id) {
+    if (id === "tl") bus.emit("hotcorner", { action: "mission" });
+    if (id === "tr") bus.emit("hotcorner", { action: "notifications" });
+    if (id === "bl") bus.emit("hotcorner", { action: "spotlight" });
+    if (id === "br") bus.emit("open-app", { app: "qoder" });
+    islandPulse("Hot corner", 800);
+  }
+  function enhanceDock() {
+    const dock = $("#dock");
+    if (!dock || dock._fusion) return;
+    dock._fusion = true;
+    dock.addEventListener("mousemove", (e) => {
+      for (const item of $$(".dock-item", dock)) {
+        const r = item.getBoundingClientRect();
+        const d = Math.abs(e.clientX - (r.left + r.width / 2));
+        const s = Math.max(1, 1.34 - d / 190);
+        item.style.transform = `translateY(${-(s - 1) * 22}px) scale(${s.toFixed(3)})`;
+        item.style.margin = `0 ${((s - 1) * 7).toFixed(1)}px`;
+        item.style.zIndex = String(Math.round(s * 10));
+      }
+    });
+    dock.addEventListener("mouseleave", () => $$(".dock-item", dock).forEach((i) => {
+      i.style.transform = "";
+      i.style.margin = "";
+    }));
+    setInterval(() => {
+      const maxed = [...windows.values()].some((w) => w._state?.max && !w._state.min);
+      dock.classList.toggle("smart-hidden", maxed && !dock.matches(":hover") && store.get("dockSmartHide", true));
+    }, 900);
+  }
+  function installAppNap() {
+    setInterval(() => {
+      if (!store.get("appNap", true)) return;
+      const front = [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+      for (const w of windows.values()) {
+        const nap = w !== front && !w.classList.contains("focused");
+        w.classList.toggle("napping", nap);
+        if ("_nap" in w) w._nap = nap;
+      }
+      document.body.classList.toggle("pressure", windows.size >= 7);
+    }, 2400);
+  }
+  function toggleGameMode(force) {
+    const on = force ?? !store.get("gameMode", false);
+    store.set("gameMode", on);
+    document.body.classList.toggle("game-mode", on);
+    if (on) {
+      toggleStageManager(true);
+      islandPulse("🎮 Game Mode — stage pinned, effects calmed", 2600);
+    }
+    toast("Game Mode", on ? "On — front app pinned, effects calmed" : "Off", { icon: "🎮" });
+    return on;
+  }
+  function installHaptics() {
+    document.addEventListener("pointerdown", (e) => {
+      const t = e.target.closest(".dock-item, .light, .chip, .btn, .stage-card, #island");
+      if (!t || !store.get("haptics", true)) return;
+      t.classList.remove("haptic");
+      void t.offsetWidth;
+      t.classList.add("haptic");
+      setTimeout(() => t.classList.remove("haptic"), 190);
+    });
+  }
+  function initFusion() {
+    document.documentElement.dataset.fusion = store.get("fusionTheme", "flowgate");
+    buildDynamicIsland();
+    buildStageManager();
+    installHotCorners();
+    installAppNap();
+    installHaptics();
+    installQuickLook();
+    installAuroraLive();
+    requestAnimationFrame(enhanceDock);
+    bus.on("hotcorner", ({ action }) => {
+      if (action === "mission") Promise.resolve().then(() => (init_wm(), wm_exports)).then((m) => m.toggleMission());
+      if (action === "spotlight") Promise.resolve().then(() => (init_shell(), shell_exports)).then((m) => m.openSpotlight());
+      if (action === "notifications") Promise.resolve().then(() => (init_shell(), shell_exports)).then((m) => m.openNotificationCenter());
+    });
+  }
+  function installQuickLook() {
+    if ($("#quicklook")) return;
+    const ql = el(
+      "div",
+      { id: "quicklook", class: "hidden" },
+      el(
+        "div",
+        { class: "ql-card" },
+        el(
+          "div",
+          { class: "ql-head" },
+          el("span", { class: "ql-title", text: "Quick Look" }),
+          el("button", { class: "ql-x", text: "✕" })
+        ),
+        el("div", { class: "ql-body" })
+      )
+    );
+    ql.addEventListener("click", (e) => {
+      if (e.target === ql) hideQuickLook();
+    });
+    $(".ql-x", ql).addEventListener("click", hideQuickLook);
+    document.body.append(ql);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === " " && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
+        const sel = $(".fm-cell.sel, .desk-icon.sel");
+        if (sel) {
+          e.preventDefault();
+          showQuickLook(sel);
+        }
+      }
+      if (e.key === "Escape") hideQuickLook();
+    });
+  }
+  function showQuickLook(node2) {
+    const ql = $("#quicklook");
+    if (!ql) return;
+    $(".ql-title", ql).textContent = node2.textContent.trim().slice(0, 60) || "Quick Look";
+    $(".ql-body", ql).textContent = "Preview — in the live ISO this renders the real file (image, PDF, text or media) without opening its app. Press Space again or Esc to close.";
+    ql.classList.remove("hidden");
+    islandPulse("Quick Look", 900);
+  }
+  function hideQuickLook() {
+    $("#quicklook")?.classList.add("hidden");
+  }
+  function toggleFocusMode(force) {
+    const on = force ?? !store.get("focusMode", false);
+    store.set("focusMode", on);
+    document.body.classList.toggle("focus-mode", on);
+    if (on) {
+      toggleStageManager(true);
+      const front = [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+      if (front) stageFocus(front._app);
+      islandPulse("🎯 Focus Mode — one stage, no noise", 2400);
+    }
+    toast("Focus Mode", on ? "On — front app only, notifications held" : "Off", { icon: "🎯" });
+    return on;
+  }
+  function installAuroraLive() {
+    const paint = () => {
+      const h = (/* @__PURE__ */ new Date()).getHours();
+      const phase = h < 6 ? "night" : h < 11 ? "dawn" : h < 17 ? "day" : h < 21 ? "dusk" : "night";
+      document.documentElement.dataset.auroraPhase = phase;
+    };
+    paint();
+    setInterval(paint, 6e4);
+  }
+  var FUSION_THEMES, islandTimer;
+  var init_fusion = __esm({
+    "desktop/js/fusion.js"() {
+      init_core();
+      init_wm();
+      FUSION_THEMES = [
+        { id: "flowgate", name: "Flow Gate", desc: "THADD OS 4.0 — flowing gradient glass, FLOW OS surfaces, Trinity layers" },
+        { id: "auroragate", name: "Aurora Gate", desc: "THADD OS 3.0 — living aurora glass that breathes with the time of day" },
+        { id: "goldengate", name: "Golden Gate", desc: "macOS 27 glass — warm refraction, gold-hour tint" },
+        { id: "tahoe", name: "Tahoe Liquid Glass", desc: "Deep blur, chromatic edge, floating surfaces" },
+        { id: "sequoia", name: "Sequoia", desc: "The classic THADD hybrid glass" },
+        { id: "leopard", name: "Leopard Aqua", desc: "Glossy Aqua nostalgia — pinstripes & shine" }
+      ];
+      islandTimer = null;
+    }
+  });
+
+  // desktop/js/apps/flowos.js
+  var flowos_exports = {};
+  __export(flowos_exports, {
+    FLOWS: () => FLOWS,
+    build: () => build6,
+    runFlow: () => runFlow
+  });
+  async function runFlow(id) {
+    const flow = FLOWS.find((f) => f.id === id) || FLOWS[0];
+    bus.emit("notification", { title: "FLOW OS", msg: `${flow.name} started`, icon: "🌊" });
+    for (const [kind, target] of flow.steps) {
+      if (kind === "app") bus.emit("open-app", { app: target });
+      if (kind === "mode" && target === "focus")
+        await Promise.resolve().then(() => (init_fusion(), fusion_exports)).then((m) => m.toggleFocusMode(true));
+      await sleep(650);
+    }
+    toast("FLOW OS", `${flow.name} complete — ${flow.steps.length} steps`, { icon: "🌊" });
+    const done = store.get("flows.done", []);
+    done.push({ id, at: Date.now() });
+    store.set("flows.done", done.slice(-30));
+    return flow;
+  }
+  function build6(args2 = {}, win2, meta2) {
+    return win2._app === "trinity" ? trinityUI() : flowUI();
+  }
+  function flowUI() {
+    const w = el("div", { class: "pad" });
+    w.append(
+      el("div", { class: "st-h", text: "FLOW OS" }),
+      el("div", { class: "st-sub", text: 'Chained automations for THADD OS 4.0 — one tap, the whole routine runs. QODER can run any Flow by name ("QODER, run Lab Flow").' })
+    );
+    const grid = el("div", { class: "pkg-grid" });
+    for (const f of FLOWS) {
+      const card = el(
+        "div",
+        { class: "pkg", style: { cursor: "pointer" } },
+        el("div", { class: "nm", text: f.name }),
+        el("div", { class: "dl", text: f.desc }),
+        el("div", { class: "dl", text: f.steps.map((s) => s[1]).join(" → ") })
+      );
+      card.addEventListener("click", () => runFlow(f.id));
+      grid.append(card);
+    }
+    w.append(grid);
+    const done = store.get("flows.done", []);
+    w.append(el(
+      "div",
+      { class: "st-card", style: { marginTop: "12px" } },
+      el("div", { text: `Flows completed on this device: ${done.length}` }),
+      el("div", { class: "dim", text: "Flows run locally, are inspectable before they run, and respect QODER's autonomy dial for anything destructive." })
+    ));
+    return w;
+  }
+  function trinityUI() {
+    const w = el("div", { class: "pad" });
+    const total = TRINITY.reduce((a, l) => a + l.gb, 0);
+    w.append(
+      el("div", { class: "st-h", text: "Trinity-120 — Web Edition" }),
+      el("div", { class: "st-sub", text: `${total} GB of combined operating-system surface, streamed on the website. The downloadable ISO carries the same shell + QODER in under 5 GB.` })
+    );
+    for (const layer of TRINITY) {
+      const card = el(
+        "div",
+        { class: "st-card", style: { marginBottom: "12px" } },
+        el("div", { style: { fontSize: "17px", fontWeight: "700" }, text: `${layer.icon} ${layer.name} · ${layer.gb} GB` }),
+        el("div", { class: "dim", style: { margin: "6px 0 10px" }, text: layer.desc })
+      );
+      const grid = el("div", { class: "pkg-grid" });
+      for (const name of layer.apps) {
+        const tile = el(
+          "div",
+          { class: "pkg" },
+          el("div", { class: "nm", text: name }),
+          el("div", { class: "dl", text: "streams on web edition" })
+        );
+        tile.addEventListener("click", () => toast(layer.name, `${name} streams in the Trinity-120 web edition — no 40 GB install.`, { icon: layer.icon }));
+        grid.append(tile);
+      }
+      card.append(grid);
+      w.append(card);
+    }
+    return w;
+  }
+  var FLOWS, TRINITY;
+  var init_flowos = __esm({
+    "desktop/js/apps/flowos.js"() {
+      init_core();
+      FLOWS = [
+        {
+          id: "morning",
+          name: "☀ Morning Flow",
+          desc: "QODER briefing, calendar, mail, weather",
+          steps: [["app", "qoder"], ["app", "calendar"], ["app", "mail"], ["app", "weather"]]
+        },
+        {
+          id: "lab",
+          name: "🦜 Lab Flow",
+          desc: "Parrot arsenal, packet lab, terminal, forensics",
+          steps: [["app", "parrot"], ["app", "packetlab"], ["app", "terminal"], ["app", "forensics"]]
+        },
+        {
+          id: "focusflow",
+          name: "🎯 Deep Work Flow",
+          desc: "Focus Mode on, editor + notes, music low",
+          steps: [["mode", "focus"], ["app", "editor"], ["app", "notes"], ["app", "music"]]
+        },
+        {
+          id: "audit",
+          name: "🛡 Audit Flow",
+          desc: "Shield scan, DFIR triage, console, QODER report",
+          steps: [["app", "shield"], ["app", "forensics"], ["app", "logs"], ["app", "qoder"]]
+        },
+        {
+          id: "creator",
+          name: "🎬 Creator Flow",
+          desc: "Screen recorder, photos, videos, presenter",
+          steps: [["app", "screenrec"], ["app", "photos"], ["app", "videos"], ["app", "presenter"]]
+        }
+      ];
+      TRINITY = [
+        {
+          id: "goldengate",
+          name: "Golden Gate Layer",
+          gb: 38,
+          icon: "🌉",
+          desc: "macOS-class creative surface: Finder-class files, Photos, Music, Final-cut style editing, Logic-style audio, Xcode-class dev, Safari-class web.",
+          apps: ["Finder Pro", "Photos Studio", "Music", "Video Editor Pro", "Audio Workstation", "Code Studio X", "Safari-class Browser", "Mail", "Messages", "Keynotes"]
+        },
+        {
+          id: "windows11",
+          name: "Windows 11 Layer",
+          gb: 40,
+          icon: "🪟",
+          desc: "Fluent productivity + gaming surface: Office-class suite, Teams-class chat, DirectX-class game library, PowerShell-class automation, .NET tooling.",
+          apps: ["Office Suite", "Teams Chat", "Game Library", "PowerShell Pro", ".NET Studio", "Edge-class Browser", "Outlook-class Mail", "OneDrive-class Files", "Clipchamp-class Video", "Store"]
+        },
+        {
+          id: "parrot",
+          name: "Parrot / HackTheBox Layer",
+          gb: 42,
+          icon: "🦜",
+          desc: "Offensive-security surface: 600+ tools, HTB lab VPN, packet analysis, DFIR, reverse engineering, CTF workspaces.",
+          apps: ["Parrot Arsenal", "HTB Labs VPN", "Packet Lab", "DFIR Triage", "REA Reverse Engineering", "CTF Workspace", "Password Lab", "Wireless Lab", "Forensics Lab", "Exploit DB"]
+        }
+      ];
+    }
+  });
+
   // desktop/js/apps/editor.js
   var editor_exports = {};
   __export(editor_exports, {
-    build: () => build6
+    build: () => build7
   });
-  function build6(args2 = {}, win2) {
+  function build7(args2 = {}, win2) {
     const S2 = { tabs: [], active: -1 };
     const tree = el("div", { class: "fm-side", style: { width: "212px" } });
     const tabBar = el("div", { class: "ed-tabs" });
@@ -5236,310 +5703,12 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     }
   });
 
-  // desktop/js/fusion.js
-  var fusion_exports = {};
-  __export(fusion_exports, {
-    FUSION_THEMES: () => FUSION_THEMES,
-    buildDynamicIsland: () => buildDynamicIsland,
-    buildStageManager: () => buildStageManager,
-    enhanceDock: () => enhanceDock,
-    fusionTheme: () => fusionTheme,
-    initFusion: () => initFusion,
-    installAppNap: () => installAppNap,
-    installAuroraLive: () => installAuroraLive,
-    installHaptics: () => installHaptics,
-    installHotCorners: () => installHotCorners,
-    installQuickLook: () => installQuickLook,
-    islandPulse: () => islandPulse,
-    setFusionTheme: () => setFusionTheme,
-    stageFocus: () => stageFocus,
-    toggleFocusMode: () => toggleFocusMode,
-    toggleGameMode: () => toggleGameMode,
-    toggleStageManager: () => toggleStageManager
-  });
-  function setFusionTheme(id) {
-    const t = FUSION_THEMES.find((x) => x.id === id) || FUSION_THEMES[0];
-    document.documentElement.dataset.fusion = t.id;
-    store.set("fusionTheme", t.id);
-    toast("WacOS Fusion", `${t.name} theme applied`, { icon: "🌉" });
-    return t;
-  }
-  function fusionTheme() {
-    return document.documentElement.dataset.fusion || store.get("fusionTheme", "auroragate");
-  }
-  function buildDynamicIsland() {
-    if ($("#island")) return;
-    const island = el(
-      "div",
-      { id: "island", title: "QODER — tap to talk" },
-      el("span", { class: "island-dot" }),
-      el("span", { class: "island-text", text: "QODER ready" })
-    );
-    island.addEventListener("click", () => bus.emit("open-app", { app: "qoder" }));
-    document.body.append(island);
-    bus.on("notification", (n) => islandPulse(`${n.icon || "✦"} ${n.title}`));
-    bus.on("app-launched", ({ id }) => islandPulse(`Opening ${id}…`, 1400));
-    bus.on("qoder-thinking", () => islandPulse("QODER is thinking…", 2600, true));
-    bus.on("win-focus", () => islandPulse(appTitle(), 900));
-  }
-  function appTitle() {
-    const w = [...windows.values()].filter((x) => !x._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
-    return w ? `${w._icon || "🗔"} ${w._title}` : "Desktop";
-  }
-  function islandPulse(text, ms = 2200, live = false) {
-    const island = $("#island");
-    if (!island) return;
-    $(".island-text", island).textContent = text;
-    island.classList.add("live");
-    if (live) island.classList.add("thinking");
-    clearTimeout(islandTimer);
-    islandTimer = setTimeout(() => {
-      island.classList.remove("live", "thinking");
-      $(".island-text", island).textContent = "QODER ready";
-    }, ms);
-  }
-  function buildStageManager() {
-    if ($("#stageRail")) return;
-    const rail = el("div", { id: "stageRail" });
-    document.body.append(rail);
-    const paint = () => {
-      rail.innerHTML = "";
-      const groups = /* @__PURE__ */ new Map();
-      for (const w of windows.values()) {
-        if (!groups.has(w._app)) groups.set(w._app, []);
-        groups.get(w._app).push(w);
-      }
-      rail.classList.toggle("on", store.get("stageManager", false) && groups.size > 1);
-      for (const [app, wins] of groups) {
-        const front = wins.some((w) => !w._state.min);
-        const card = el(
-          "button",
-          {
-            class: "stage-card" + (front ? " front" : ""),
-            title: `${app} — ${wins.length} window${wins.length > 1 ? "s" : ""}`
-          },
-          el("span", { text: wins[0]._icon || "🗔" }),
-          el("span", { class: "stage-name", text: app })
-        );
-        card.addEventListener("click", () => stageFocus(app));
-        rail.append(card);
-      }
-    };
-    for (const ev of ["win-open", "win-close", "win-min", "win-focus"]) bus.on(ev, paint);
-    setInterval(paint, 1600);
-    paint();
-  }
-  function stageFocus(app) {
-    for (const w of windows.values()) {
-      if (w._app === app) {
-        w._state.min = false;
-        w.classList.remove("min");
-        focus(w);
-      } else if (store.get("stageManager", false)) minimise(w);
-    }
-    islandPulse(`Stage: ${app}`, 1200);
-  }
-  function toggleStageManager(force) {
-    const on = force ?? !store.get("stageManager", false);
-    store.set("stageManager", on);
-    document.body.classList.toggle("stage-on", on);
-    $("#stageRail")?.classList.toggle("on", on);
-    toast("Stage Manager", on ? "Window groups on the left rail" : "Off — every window shares the stage", { icon: "🎭" });
-    if (!on) for (const w of windows.values()) {
-      w._state.min = false;
-      w.classList.remove("min");
-    }
-    return on;
-  }
-  function installHotCorners() {
-    const corners = [
-      { id: "tl", label: "Mission Control" },
-      { id: "tr", label: "Notification Centre" },
-      { id: "bl", label: "Spotlight" },
-      { id: "br", label: "QODER" }
-    ];
-    for (const c2 of corners) {
-      if ($("#hc-" + c2.id)) continue;
-      const zone = el("div", { id: "hc-" + c2.id, class: "hotcorner", title: c2.label });
-      let t = null;
-      zone.addEventListener("mouseenter", () => {
-        zone.classList.add("armed");
-        t = setTimeout(() => fireCorner(c2.id), 260);
-      });
-      zone.addEventListener("mouseleave", () => {
-        zone.classList.remove("armed");
-        clearTimeout(t);
-      });
-      document.body.append(zone);
-    }
-  }
-  function fireCorner(id) {
-    if (id === "tl") bus.emit("hotcorner", { action: "mission" });
-    if (id === "tr") bus.emit("hotcorner", { action: "notifications" });
-    if (id === "bl") bus.emit("hotcorner", { action: "spotlight" });
-    if (id === "br") bus.emit("open-app", { app: "qoder" });
-    islandPulse("Hot corner", 800);
-  }
-  function enhanceDock() {
-    const dock = $("#dock");
-    if (!dock || dock._fusion) return;
-    dock._fusion = true;
-    dock.addEventListener("mousemove", (e) => {
-      for (const item of $$(".dock-item", dock)) {
-        const r = item.getBoundingClientRect();
-        const d = Math.abs(e.clientX - (r.left + r.width / 2));
-        const s = Math.max(1, 1.34 - d / 190);
-        item.style.transform = `translateY(${-(s - 1) * 22}px) scale(${s.toFixed(3)})`;
-        item.style.margin = `0 ${((s - 1) * 7).toFixed(1)}px`;
-        item.style.zIndex = String(Math.round(s * 10));
-      }
-    });
-    dock.addEventListener("mouseleave", () => $$(".dock-item", dock).forEach((i) => {
-      i.style.transform = "";
-      i.style.margin = "";
-    }));
-    setInterval(() => {
-      const maxed = [...windows.values()].some((w) => w._state?.max && !w._state.min);
-      dock.classList.toggle("smart-hidden", maxed && !dock.matches(":hover") && store.get("dockSmartHide", true));
-    }, 900);
-  }
-  function installAppNap() {
-    setInterval(() => {
-      if (!store.get("appNap", true)) return;
-      const front = [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
-      for (const w of windows.values()) {
-        const nap = w !== front && !w.classList.contains("focused");
-        w.classList.toggle("napping", nap);
-        if ("_nap" in w) w._nap = nap;
-      }
-      document.body.classList.toggle("pressure", windows.size >= 7);
-    }, 2400);
-  }
-  function toggleGameMode(force) {
-    const on = force ?? !store.get("gameMode", false);
-    store.set("gameMode", on);
-    document.body.classList.toggle("game-mode", on);
-    if (on) {
-      toggleStageManager(true);
-      islandPulse("🎮 Game Mode — stage pinned, effects calmed", 2600);
-    }
-    toast("Game Mode", on ? "On — front app pinned, effects calmed" : "Off", { icon: "🎮" });
-    return on;
-  }
-  function installHaptics() {
-    document.addEventListener("pointerdown", (e) => {
-      const t = e.target.closest(".dock-item, .light, .chip, .btn, .stage-card, #island");
-      if (!t || !store.get("haptics", true)) return;
-      t.classList.remove("haptic");
-      void t.offsetWidth;
-      t.classList.add("haptic");
-      setTimeout(() => t.classList.remove("haptic"), 190);
-    });
-  }
-  function initFusion() {
-    document.documentElement.dataset.fusion = store.get("fusionTheme", "auroragate");
-    buildDynamicIsland();
-    buildStageManager();
-    installHotCorners();
-    installAppNap();
-    installHaptics();
-    installQuickLook();
-    installAuroraLive();
-    requestAnimationFrame(enhanceDock);
-    bus.on("hotcorner", ({ action }) => {
-      if (action === "mission") Promise.resolve().then(() => (init_wm(), wm_exports)).then((m) => m.toggleMission());
-      if (action === "spotlight") Promise.resolve().then(() => (init_shell(), shell_exports)).then((m) => m.openSpotlight());
-      if (action === "notifications") Promise.resolve().then(() => (init_shell(), shell_exports)).then((m) => m.openNotificationCenter());
-    });
-  }
-  function installQuickLook() {
-    if ($("#quicklook")) return;
-    const ql = el(
-      "div",
-      { id: "quicklook", class: "hidden" },
-      el(
-        "div",
-        { class: "ql-card" },
-        el(
-          "div",
-          { class: "ql-head" },
-          el("span", { class: "ql-title", text: "Quick Look" }),
-          el("button", { class: "ql-x", text: "✕" })
-        ),
-        el("div", { class: "ql-body" })
-      )
-    );
-    ql.addEventListener("click", (e) => {
-      if (e.target === ql) hideQuickLook();
-    });
-    $(".ql-x", ql).addEventListener("click", hideQuickLook);
-    document.body.append(ql);
-    document.addEventListener("keydown", (e) => {
-      if (e.key === " " && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
-        const sel = $(".fm-cell.sel, .desk-icon.sel");
-        if (sel) {
-          e.preventDefault();
-          showQuickLook(sel);
-        }
-      }
-      if (e.key === "Escape") hideQuickLook();
-    });
-  }
-  function showQuickLook(node2) {
-    const ql = $("#quicklook");
-    if (!ql) return;
-    $(".ql-title", ql).textContent = node2.textContent.trim().slice(0, 60) || "Quick Look";
-    $(".ql-body", ql).textContent = "Preview — in the live ISO this renders the real file (image, PDF, text or media) without opening its app. Press Space again or Esc to close.";
-    ql.classList.remove("hidden");
-    islandPulse("Quick Look", 900);
-  }
-  function hideQuickLook() {
-    $("#quicklook")?.classList.add("hidden");
-  }
-  function toggleFocusMode(force) {
-    const on = force ?? !store.get("focusMode", false);
-    store.set("focusMode", on);
-    document.body.classList.toggle("focus-mode", on);
-    if (on) {
-      toggleStageManager(true);
-      const front = [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
-      if (front) stageFocus(front._app);
-      islandPulse("🎯 Focus Mode — one stage, no noise", 2400);
-    }
-    toast("Focus Mode", on ? "On — front app only, notifications held" : "Off", { icon: "🎯" });
-    return on;
-  }
-  function installAuroraLive() {
-    const paint = () => {
-      const h = (/* @__PURE__ */ new Date()).getHours();
-      const phase = h < 6 ? "night" : h < 11 ? "dawn" : h < 17 ? "day" : h < 21 ? "dusk" : "night";
-      document.documentElement.dataset.auroraPhase = phase;
-    };
-    paint();
-    setInterval(paint, 6e4);
-  }
-  var FUSION_THEMES, islandTimer;
-  var init_fusion = __esm({
-    "desktop/js/fusion.js"() {
-      init_core();
-      init_wm();
-      FUSION_THEMES = [
-        { id: "auroragate", name: "Aurora Gate", desc: "THADD OS 3.0 — living aurora glass that breathes with the time of day" },
-        { id: "goldengate", name: "Golden Gate", desc: "macOS 27 glass — warm refraction, gold-hour tint" },
-        { id: "tahoe", name: "Tahoe Liquid Glass", desc: "Deep blur, chromatic edge, floating surfaces" },
-        { id: "sequoia", name: "Sequoia", desc: "The classic THADD hybrid glass" },
-        { id: "leopard", name: "Leopard Aqua", desc: "Glossy Aqua nostalgia — pinstripes & shine" }
-      ];
-      islandTimer = null;
-    }
-  });
-
   // desktop/js/apps/settings.js
   var settings_exports = {};
   __export(settings_exports, {
-    build: () => build7
+    build: () => build8
   });
-  function build7(args2 = {}, win2, meta2) {
+  function build8(args2 = {}, win2, meta2) {
     const panes = {
       appearance,
       wallpaper,
@@ -5671,7 +5840,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     })));
     const fusion = el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } });
     for (const th of FUSION_THEMES) {
-      const b = el("button", { class: "chip" + (store.get("fusionTheme", "goldengate") === th.id ? " on" : ""), text: th.name, title: th.desc });
+      const b = el("button", { class: "chip" + (store.get("fusionTheme", "flowgate") === th.id ? " on" : ""), text: th.name, title: th.desc });
       b.addEventListener("click", () => {
         setFusionTheme(th.id);
         fusion.querySelectorAll(".chip").forEach((c2) => c2.classList.remove("on"));
@@ -6080,9 +6249,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/monitor.js
   var monitor_exports = {};
   __export(monitor_exports, {
-    build: () => build8
+    build: () => build9
   });
-  function build8() {
+  function build9() {
     const S2 = { tab: "cpu", q: "", t: 0 };
     const hist = { cpu: Array(60).fill(4), ram: Array(60).fill(18), net: Array(60).fill(2), disk: Array(60).fill(1) };
     const tabs2 = el("div", { class: "toolbar" });
@@ -6272,9 +6441,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/parrot.js
   var parrot_exports = {};
   __export(parrot_exports, {
-    build: () => build9
+    build: () => build10
   });
-  function build9(args2 = {}, win2, meta2) {
+  function build10(args2 = {}, win2, meta2) {
     const id = win2._app;
     if (id === "hackbox") return htb(args2, win2);
     if (id === "forensics") return focusCat("forensics");
@@ -6602,9 +6771,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/shield.js
   var shield_exports = {};
   __export(shield_exports, {
-    build: () => build10
+    build: () => build11
   });
-  function build10(args2 = {}, win2, meta2) {
+  function build11(args2 = {}, win2, meta2) {
     return win2._app === "vault" ? vault() : shield();
   }
   function shield() {
@@ -6858,9 +7027,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/store.js
   var store_exports = {};
   __export(store_exports, {
-    build: () => build11
+    build: () => build12
   });
-  function build11(args2 = {}, win2) {
+  function build12(args2 = {}, win2) {
     const S2 = { cat: "All", q: "", installed: new Set(PKGS.filter((p) => p[4] === "installed").map((p) => p[0])) };
     const side = el("div", { class: "fm-side", style: { width: "184px" } });
     const grid = el("div", { class: "pkg-grid" });
@@ -7023,9 +7192,9 @@ Licence     MIT — One OS. All the Best.`
   // desktop/js/apps/guide.js
   var guide_exports = {};
   __export(guide_exports, {
-    build: () => build12
+    build: () => build13
   });
-  function build12(args2 = {}, win2) {
+  function build13(args2 = {}, win2) {
     const side = el("div", { class: "guide-side" });
     const main = el("div", { class: "guide-main" });
     let current = args2.page && PAGES[args2.page] ? args2.page : "welcome";
@@ -7396,9 +7565,9 @@ github.com/ThaddeusHackz/RDP-universal-/issues — PRs welcome; the shell, AI ag
   // desktop/js/apps/misc.js
   var misc_exports = {};
   __export(misc_exports, {
-    build: () => build13
+    build: () => build14
   });
-  function build13(args2 = {}, win2, meta2) {
+  function build14(args2 = {}, win2, meta2) {
     const id = win2._app;
     const M = {
       calc,
@@ -8129,9 +8298,9 @@ ${ta.value.slice(0, 2e3)}` }) }),
   // desktop/js/apps/dev.js
   var dev_exports = {};
   __export(dev_exports, {
-    build: () => build14
+    build: () => build15
   });
-  function build14(args2 = {}, win2, meta2) {
+  function build15(args2 = {}, win2, meta2) {
     const id = win2._app;
     const F = {
       powershell,
@@ -8580,9 +8749,9 @@ ${ta.value}` }) })),
   // desktop/js/apps/system.js
   var system_exports = {};
   __export(system_exports, {
-    build: () => build15
+    build: () => build16
   });
-  function build15(args2 = {}, win2, meta2) {
+  function build16(args2 = {}, win2, meta2) {
     const id = win2._app;
     const F = { network: network2, disks, users: users2, power, bootpicker, trash, recorder: accessibility, screenshot: () => build(args2, win2, meta2) }[id] || fallback;
     return F(args2, win2, meta2);
@@ -9075,6 +9244,7 @@ ${ta.value}` }) })),
       init_files();
       init_browser();
       init_jarvis();
+      init_flowos();
       init_editor();
       init_settings();
       init_monitor();
@@ -9092,6 +9262,7 @@ ${ta.value}` }) })),
       reg(["finder"], files_exports, 1e3, 640);
       reg(["browser", "browser-chrome", "browser-brave", "browser-tor"], browser_exports, 1120, 720);
       reg(["qoder", "jarvis", "copilot", "ai-lab"], jarvis_exports, 860, 680);
+      reg(["flowos", "trinity"], flowos_exports, 980, 680);
       reg(["editor"], editor_exports, 1060, 680);
       reg(["settings", "softwareupdate"], settings_exports, 980, 660);
       reg(["monitor"], monitor_exports, 1e3, 640);
@@ -9135,9 +9306,9 @@ ${ta.value}` }) })),
         appOpen,
         runInTerminal,
         native,
-        version: "3.0.0",
+        version: "4.0.0",
         codename: "Nebula Prime",
-        edition: "Aurora Gate",
+        edition: "Flow Gate",
         controller: "QODER",
         notify: toast
       });
@@ -9918,7 +10089,7 @@ ${ta.value}` }) })),
   init_screenshot();
   init_fusion();
   var BOOT_LINES = [
-    "[    0.000000] THADD OS 3.0 “Nebula Prime” (Aurora Gate) booting…",
+    "[    0.000000] THADD OS 4.0 “Nebula Prime” (Flow Gate) booting…",
     "[    0.041221] Linux version 6.9.7-thadd-hardened (build@thadd) #2 SMP PREEMPT_DYNAMIC",
     "[    0.118004] Command line: BOOT_IMAGE=/boot/vmlinuz-6.9.7-thadd root=UUID=thadd-2.0 quiet splash",
     "[    0.204418] Secure Boot: shim → GRUB → vmlinuz signatures verified ✓",
@@ -9928,11 +10099,11 @@ ${ta.value}` }) })),
     "[    0.911004] ZFS: importing pool 'thadd' — 2 TB mirror, 6 snapshots",
     "[    1.204881] systemd[1]: Reached target multi-user.target",
     "[    1.338012] thadd-shield[412]: strict profile engaged — 47 rules, 3 syscall filters",
-    "[    1.512774] qoder[1201]: QODER 3 main AI controller online — memory + planner + provider routed",
+    "[    1.512774] qoder[1201]: QODER 4 main AI controller online — memory + planner + flows + provider routed",
     "[    1.704112] AppArmor: 18 profiles enforcing (firefox, code, jarvis, vault…)",
     "[    1.884201] nftables: default-deny inbound · geoip block active",
     "[    2.012884] PipeWire 1.2 ready — 64-sample latency · LDAC available",
-    "[    2.240118] THADD Shell 3.0: WacOS Fusion 3 · Liquid Glass · Aurora Live wallpaper",
+    "[    2.240118] THADD Shell 4.0: WacOS Fusion 4 · FLOW OS · Trinity-120 web layers · Aurora Live",
     "[    2.418002] Everything is ready. Welcome, Thadd. 🚀"
   ];
   async function boot() {
@@ -10004,7 +10175,7 @@ ${ta.value}` }) })),
   }
   function welcome() {
     const user = store.get("user", "thadd");
-    toast(`Welcome, ${user}`, "THADD OS 3.0 Aurora Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER, ⌘⇧F for Focus Mode.", { icon: "🚀", ms: 7e3 });
+    toast(`Welcome, ${user}`, "THADD OS 4.0 Flow Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER, ⌘⇧F for Focus Mode.", { icon: "🚀", ms: 7e3 });
     setTimeout(() => launch("guide", { page: "welcome" }), 900);
   }
   function restorePreferences() {
@@ -10012,7 +10183,7 @@ ${ta.value}` }) })),
     setAppearance(mode);
     if (store.get("noGlass", false)) document.body.classList.add("no-glass");
     if (store.get("accent")) document.documentElement.style.setProperty("--accent", store.get("accent"));
-    setWallpaper(store.get("randomWall") || store.get("wallpaper", "goldengate"));
+    setWallpaper(store.get("randomWall") || store.get("wallpaper", "flowgate"));
     if (store.get("shuffleWall", false)) {
       const ids = ["sequoia", "ventura", "monterey", "bloom", "matrix", "void"];
       setWallpaper(ids[Math.floor(Math.random() * ids.length)]);

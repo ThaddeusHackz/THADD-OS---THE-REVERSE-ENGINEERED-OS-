@@ -18,6 +18,7 @@ import { $, $$, el, bus, store, toast } from "./core.js";
 import { windows, focus, minimise } from "./wm.js";
 
 export const FUSION_THEMES = [
+  { id: "flowgate", name: "Flow Gate", desc: "THADD OS 4.0 — flowing gradient glass, FLOW OS surfaces, Trinity layers" },
   { id: "auroragate", name: "Aurora Gate", desc: "THADD OS 3.0 — living aurora glass that breathes with the time of day" },
   { id: "goldengate", name: "Golden Gate", desc: "macOS 27 glass — warm refraction, gold-hour tint" },
   { id: "tahoe", name: "Tahoe Liquid Glass", desc: "Deep blur, chromatic edge, floating surfaces" },
@@ -34,7 +35,7 @@ export function setFusionTheme(id) {
   return t;
 }
 export function fusionTheme() {
-  return document.documentElement.dataset.fusion || store.get("fusionTheme", "auroragate");
+  return document.documentElement.dataset.fusion || store.get("fusionTheme", "flowgate");
 }
 
 /* --------------------------- Dynamic Island ----------------------------- */
@@ -197,7 +198,7 @@ export function installHaptics() {
 
 /* ------------------------------ boot glue ------------------------------- */
 export function initFusion() {
-  document.documentElement.dataset.fusion = store.get("fusionTheme", "auroragate");
+  document.documentElement.dataset.fusion = store.get("fusionTheme", "flowgate");
   buildDynamicIsland();
   buildStageManager();
   installHotCorners();

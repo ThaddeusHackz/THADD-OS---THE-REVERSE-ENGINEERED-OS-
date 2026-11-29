@@ -542,6 +542,26 @@ body.game-mode .win { animation: none; }
 }
 
 /* ═══════════════ WacOS Fusion 3 · Aurora Gate (v3) ═══════════════ */
+/* ============================================================= *
+ * THADD OS 4.0 — WacOS Fusion 4 "Flow Gate"                      *
+ * flowing gradient glass: warm dawn edges, liquid aurora panels *
+ * ============================================================= */
+:root[data-fusion="flowgate"] {
+  --accent: #22d3ee;
+  --wall: radial-gradient(130% 105% at 14% 6%, #f59e0b66 0%, transparent 50%),
+          radial-gradient(120% 120% at 86% 20%, #22d3ee66 0%, transparent 55%),
+          radial-gradient(110% 130% at 55% 105%, #a855f766 0%, transparent 55%),
+          linear-gradient(165deg, #070a14, #101c30 58%, #160a24);
+  --glass-blur: 26px;
+  --glass-saturate: 180%;
+}
+:root[data-fusion="flowgate"] .win {
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.08) 45%, rgba(34,211,238,.10));
+  border-color: rgba(255,255,255,.38);
+  box-shadow: 0 30px 90px rgba(2,6,16,.55), inset 0 1px 0 rgba(255,255,255,.35);
+}
+
 :root[data-fusion="auroragate"] {
   --glass: rgba(16, 26, 40, .50); --glass-strong: rgba(12, 20, 34, .78);
   --glass-menu: rgba(14, 24, 40, .55); --win-bg: rgba(16, 24, 40, .80);

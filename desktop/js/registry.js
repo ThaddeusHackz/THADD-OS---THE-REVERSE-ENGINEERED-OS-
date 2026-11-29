@@ -35,6 +35,10 @@ export const APPS = [
   /* --------------------------------- AI --------------------------------- */
   { id: "qoder", name: "QODER", icon: "◆", cls: "i-ai", cat: "AI", dock: true, key: "⌘J",
     desc: "QODER 3 — main AI controller: memory, planner, 35 tools, drives the whole PC (warm Siri-style panel)" },
+  { id: "flowos", name: "FLOW OS", icon: "🌊", cls: "i-ai", cat: "AI", dock: true, key: "⌘⇧F",
+    desc: "FLOW OS automations — chained routines (Morning, Lab, Deep Work, Audit, Creator) run by one tap or by QODER" },
+  { id: "trinity", name: "Trinity-120", icon: "🔺", cls: "i-ai", cat: "AI",
+    desc: "Website edition: Golden Gate 38 GB + Windows 11 40 GB + Parrot/HackTheBox 42 GB = 120 GB streamed OS surface" },
   { id: "jarvis", name: "JARVIS (legacy)", icon: "✦", cls: "i-ai", cat: "AI",
     desc: "Legacy alias of QODER — same agent, classic name" },
   { id: "ai-lab", name: "AI Lab", icon: "🧠", cls: "i-ai", cat: "AI",
@@ -154,7 +158,7 @@ export const APPS = [
 export const BY_ID = Object.fromEntries(APPS.map((a) => [a.id, a]));
 
 export const DOCK_DEFAULT = [
-  "finder", "launchpad", "browser", "mail", "terminal", "editor", "qoder",
+  "finder", "launchpad", "browser", "mail", "terminal", "editor", "qoder", "flowos",
   "parrot", "store", "settings", "__sep", "music", "photos", "guide",
 ];
 
@@ -170,6 +174,7 @@ export const SEARCH_PLACES = [
 
 export const WALLPAPERS = [
   { id: "auroragate", name: "Aurora Gate (living)", css: "radial-gradient(130% 105% at 16% 8%, #22d3ee55 0%, transparent 52%), radial-gradient(120% 120% at 84% 22%, #a855f755 0%, transparent 55%), radial-gradient(110% 130% at 55% 105%, #34d39944 0%, transparent 55%), linear-gradient(165deg, #05070f, #0d1b2e 58%, #12081f)" },
+  { id: "flowgate", name: "Flow Gate (living)", css: "radial-gradient(130% 105% at 14% 6%, #f59e0b55 0%, transparent 50%), radial-gradient(120% 120% at 86% 20%, #22d3ee55 0%, transparent 55%), radial-gradient(110% 130% at 55% 105%, #a855f755 0%, transparent 55%), linear-gradient(165deg, #070a14, #101c30 58%, #160a24)" },
   { id: "goldengate", name: "Golden Gate", css: "radial-gradient(120% 100% at 18% 12%, #f59e0b66 0%, transparent 52%), radial-gradient(130% 120% at 84% 26%, #b4530966 0%, transparent 55%), linear-gradient(165deg, #17100a, #2b1a10 58%, #0d1526)" },
   { id: "sequoia", name: "Sequoia Aurora", css: "" },
   { id: "ventura", name: "Ventura Swirl", css: "radial-gradient(120% 100% at 20% 20%, #ff7a18 0%, transparent 55%), radial-gradient(120% 120% at 80% 30%, #af002d 0%, transparent 55%), linear-gradient(160deg, #101024, #2b1055)" },

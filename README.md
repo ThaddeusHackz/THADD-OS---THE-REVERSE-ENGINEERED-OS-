@@ -1,14 +1,20 @@
-# THADD OS 3.0 "Nebula Prime" — Aurora Gate Edition
+# THADD OS 4.0 "Nebula Prime" — Flow Gate Edition
 
-**One OS. Every capability. One ISO.**
+**One OS. Every capability. Live on the web — one ISO under 5 GB.**
 
-THADD OS 3.0 is a Debian 12 (bookworm) live desktop that boots on Legacy BIOS
-and UEFI, in VirtualBox, VMware, QEMU/KVM and on bare metal. The **Aurora
-Gate Edition** upgrades everything from 2.0: **QODER 3** becomes a smarter
-main AI controller with memory and a planner, **WacOS Fusion 3** adds Quick
-Look, Focus Mode and a living Aurora wallpaper, the forensic engine publishes
-its third full scan, and the whole system still ships as **one slim ISO —
-never split into parts.**
+THADD OS 4.0 is a Debian 12 (bookworm) live desktop that boots on Legacy BIOS
+and UEFI, in VirtualBox, VMware, QEMU/KVM and on bare metal — and now it also
+**runs live in your browser**. The **Flow Gate Edition** adds **FLOW OS**
+chained automations, **QODER 4** (memory + planner + Flows), **WacOS Fusion 4**,
+and the **Trinity-120 web edition**: Golden Gate (38 GB) + Windows 11 (40 GB) +
+Parrot/HackTheBox (42 GB) layers streamed on the website — ~120 GB of combined
+OS surface with no 120 GB download. The ISO keeps the same shell and AI in
+**one file under 5 GB** (4,480 MiB budget, enforced — never split).
+
+> **Try it now without downloading:** open `site/` (deployed via Vercel) —
+> the full desktop runs in the page, and the ISO is one click away.
+> Trinity-120 layers are original THADD OS apps inspired by those platforms;
+> no macOS, Windows, Parrot or FlowOS code or assets are included.
 
 > Badges, releases and downloads: see the
 > [GitHub repository](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-)
@@ -21,7 +27,16 @@ never split into parts.**
 
 ---
 
-## ✨ What's new in v3.0 "Aurora Gate"
+## ✨ What's new in v4.0 "Flow Gate"
+
+- **🌐 Live website:** the OS runs in-browser (embedded live desktop + full-screen `/live` page); ISO download sits beside it.
+- **🔺 Trinity-120 (web edition):** Golden Gate 38 GB + Windows 11 40 GB + Parrot/HackTheBox 42 GB streamed layers — ~120 GB of OS surface, opened from the **Trinity-120** app.
+- **🌊 FLOW OS:** chained automations (Morning, Lab, Deep Work, Audit, Creator) run by one tap or by asking QODER ("run Lab Flow").
+- **🤖 QODER 4:** main AI controller with local memory, planner, FLOW OS plans and provider routing (selftest 17/17).
+- **💿 ISO < 5 GB:** single-file budget raised to 4,480 MiB for v4 headroom and still enforced — one ISO, never split parts.
+- **Backend (website):** Supabase `thadd_downloads` / `thadd_feedback` tables; launch tracked in Linear (THA-14) and Notion launch notes.
+
+## ✨ What was new in v3.0 "Aurora Gate"
 
 ### ◆ QODER 3 — the main AI controller, upgraded (new in v3)
 - **Memory:** QODER 3 remembers locally (`~/.thadd/qoder-memory.json`, mode
@@ -59,7 +74,7 @@ under a no-reuse licence — **no WacOS code or assets are used**):
   media player (mpv), pruned fonts/docs/themes.
 - Estimated release size **≈1.6–1.75 GB** (estimate until the first tagged
   CI build measures it). Verify the one file:
-  `sha256sum -c THADD-OS-3.0-nebula-prime-amd64.iso.sha256`.
+  `sha256sum -c THADD-OS-4.0-nebula-prime-amd64.iso.sha256`.
 
 ### 🔬 Forensic scan v3 — run and published
 `scripts/forensic-scan.sh` (SHA-256 inventory, entropy, secrets, network
@@ -77,7 +92,7 @@ DFIR engine tests: **45/45**. AI selftest now **15/15** (QODER 3 checks).
 
 1. Download **the one ISO** + `.sha256` from
    [Releases](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/releases).
-2. `sha256sum -c THADD-OS-3.0-nebula-prime-amd64.iso.sha256`
+2. `sha256sum -c THADD-OS-4.0-nebula-prime-amd64.iso.sha256`
 3. Boot it (VirtualBox, EFI):
 
 ```bash
@@ -86,7 +101,7 @@ VBoxManage modifyvm  "THADD OS" --memory 4096 --cpus 2 --vram 128 --graphicscont
 VBoxManage createhd    --filename "$HOME/THADD-OS/disk.vdi" --size 40960
 VBoxManage storagectl  "THADD OS" --name SATA --add sata --controller IntelAhci --portcount 2
 VBoxManage storageattach "THADD OS" --storagectl SATA --port 0 --device 0 --type hdd --medium "$HOME/THADD-OS/disk.vdi"
-VBoxManage storageattach "THADD OS" --storagectl SATA --port 1 --device 0 --type dvddrive --medium "THADD-OS-3.0-nebula-prime-amd64.iso"
+VBoxManage storageattach "THADD OS" --storagectl SATA --port 1 --device 0 --type dvddrive --medium "THADD-OS-4.0-nebula-prime-amd64.iso"
 VBoxManage startvm "THADD OS"
 ```
 
@@ -111,8 +126,8 @@ VBoxManage startvm "THADD OS"
 ## Build the ISO yourself
 
 ```bash
-sudo ./iso/build.sh        # → dist/THADD-OS-3.0-nebula-prime-amd64.iso (single file)
-bash iso/verify.sh dist/THADD-OS-3.0-nebula-prime-amd64.iso
+sudo ./iso/build.sh        # → dist/THADD-OS-4.0-nebula-prime-amd64.iso (single file)
+bash iso/verify.sh dist/THADD-OS-4.0-nebula-prime-amd64.iso
 ```
 
 The build refuses an unverified image and refuses to exceed the single-ISO

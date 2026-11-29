@@ -488,10 +488,14 @@ def cmd_selftest(args, cfg: Config) -> int:
 
     check("system prompt builds", "QODER" in agentmod.system_prompt(cfg))
     from . import qoder as qodermod
-    check("qoder3 planner produces steps", len(qodermod.plan("clean my downloads and scan")) >= 3,
+    check("qoder4 planner produces steps", len(qodermod.plan("clean my downloads and scan")) >= 3,
           f"{len(qodermod.plan('clean my downloads and scan'))} steps")
+    _fp = qodermod.flow_plan("QODER run Lab Flow")
+    check("qoder4 FLOW OS plans a flow", bool(_fp) and len(_fp["steps"]) == 4,
+          str(_fp["flow"]) if _fp else "none")
+    check("qoder4 FLOW OS honest on unknown", qodermod.flow_plan("hello there") is None)
     qodermod.forget(); qodermod.remember("selftest")
-    check("qoder3 memory round-trips locally", any("selftest" in str(i.get("text")) for i in qodermod.recall()),
+    check("qoder4 memory round-trips locally", any("selftest" in str(i.get("text")) for i in qodermod.recall()),
           str(qodermod.memory_path()))
     qodermod.forget()
 

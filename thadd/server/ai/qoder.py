@@ -28,7 +28,7 @@ from pathlib import Path
 from ..config import Config
 
 CONTROLLER_NAME = "QODER"
-CONTROLLER_VERSION = "3"
+CONTROLLER_VERSION = "4"
 LEGACY_ALIAS = "JARVIS"          # old name kept working everywhere
 
 # Tool risk classes -> minimum autonomy required to run WITHOUT a prompt.
@@ -246,3 +246,25 @@ def provider_health(timeout: float = 2.0) -> list[dict]:
         out.append({"name": p.name, "configured": p.has_key,
                     "reachable": reachable, "model": p.model})
     return out
+
+
+# ── QODER 4: FLOW OS ─────────────────────────────────────────────────────────
+FLOWS = {
+    "morning": ["qoder", "calendar", "mail", "weather"],
+    "lab": ["parrot", "packetlab", "terminal", "forensics"],
+    "deep work": ["editor", "notes", "music"],
+    "audit": ["shield", "forensics", "logs", "qoder"],
+    "creator": ["screenrec", "photos", "videos", "presenter"],
+}
+
+def flow_plan(text: str) -> dict | None:
+    low = " " + (text or "").lower() + " "
+    import re as _re
+    m = _re.search(r"\brun\s+(?:the\s+)?([a-z ]+?)\s+flow\b", low)
+    if not m:
+        return None
+    name = m.group(1).strip()
+    apps = FLOWS.get(name) or next((v for k, v in FLOWS.items() if k in name or name in k), None)
+    if not apps:
+        return {"flow": name, "steps": []}
+    return {"flow": name, "steps": [{"do": "open app", "app": a} for a in apps]}

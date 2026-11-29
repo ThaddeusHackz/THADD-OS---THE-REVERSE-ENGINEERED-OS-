@@ -87,7 +87,7 @@ function appearance() {
   card.append(row("Reduce motion", "Stops aurora drift and window spring animations", sw(store.get("reduceMotion", false), (on) => { store.set("reduceMotion", on); })));
   const fusion = el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } });
   for (const th of FUSION_THEMES) {
-    const b = el("button", { class: "chip" + ((store.get("fusionTheme", "goldengate") === th.id) ? " on" : ""), text: th.name, title: th.desc });
+    const b = el("button", { class: "chip" + ((store.get("fusionTheme", "flowgate") === th.id) ? " on" : ""), text: th.name, title: th.desc });
     b.addEventListener("click", () => { setFusionTheme(th.id); fusion.querySelectorAll(".chip").forEach((c) => c.classList.remove("on")); b.classList.add("on"); });
     fusion.append(b);
   }

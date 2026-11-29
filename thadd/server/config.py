@@ -22,10 +22,10 @@ BUILD_INFO = "/etc/thadd/build-info"
 # writes its own identity to /etc/thadd/build-info (version, codename, base,
 # profile, commit).  v2 unifies every surface on 2.0 "Nebula Prime" —
 # Golden Gate Edition (WacOS Fusion + QODER main AI).
-THADD_VERSION = "3.0"
+THADD_VERSION = "4.0"
 THADD_CODENAME = "Nebula Prime"
 THADD_BUILD = "2026.12"
-THADD_EDITION = "Aurora Gate (amd64)"
+THADD_EDITION = "Flow Gate (amd64)"
 
 
 def _identity_from_os() -> tuple[str | None, str | None, str | None]:

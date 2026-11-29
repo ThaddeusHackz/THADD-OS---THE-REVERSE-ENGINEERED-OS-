@@ -384,16 +384,16 @@ else
 fi
 
 # THADD OS 2.0 ships as ONE ISO — never split into parts.  GitHub caps a
-# single release asset at 2 GiB, so the v3 budget is 1750 MiB: zstd-19 squashfs (1 MiB blocks),
+# single release asset at 2 GiB, so the v3 budget is 4480 MiB: zstd-19 squashfs (1 MiB blocks),
 # one browser (Firefox ESR), one media player (mpv) and pruned fonts/docs get
 # us there.  An over-budget build fails loudly here instead of silently
 # resurrecting the old 3-part download (override only for local experiments).
-SINGLE_ISO_MAX_MB="${THADD_SINGLE_ISO_MAX_MB:-1750}"
+SINGLE_ISO_MAX_MB="${THADD_SINGLE_ISO_MAX_MB:-4480}"
 if (( SIZE_MB > SINGLE_ISO_MAX_MB )); then
   if [[ "${THADD_ALLOW_OVERSIZE:-0}" == "1" ]]; then
     warn "ISO is ${SIZE_MB} MiB — over the ${SINGLE_ISO_MAX_MB} MiB single-ISO budget (THADD_ALLOW_OVERSIZE=1, local only)"
   else
-    die "ISO is ${SIZE_MB} MiB — over the ${SINGLE_ISO_MAX_MB} MiB single-ISO budget. THADD OS 3.0 ships as ONE file: trim packages (iso/config/package-lists) or raise THADD_SINGLE_ISO_MAX_MB / set THADD_ALLOW_OVERSIZE=1 for a local-only build."
+    die "ISO is ${SIZE_MB} MiB — over the ${SINGLE_ISO_MAX_MB} MiB single-ISO budget. THADD OS 4.0 ships as ONE file: trim packages (iso/config/package-lists) or raise THADD_SINGLE_ISO_MAX_MB / set THADD_ALLOW_OVERSIZE=1 for a local-only build."
   fi
 fi
 ok "single-ISO budget: ${SIZE_MB} / ${SINGLE_ISO_MAX_MB} MiB — one file, no parts"

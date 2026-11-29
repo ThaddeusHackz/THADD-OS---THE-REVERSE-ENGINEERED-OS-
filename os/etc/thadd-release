@@ -1,7 +1,7 @@
-THADD OS 3.0 (nebula-prime) — Aurora Gate Edition
-Base     : Debian 12 "bookworm" - live/hybrid BIOS+UEFI (single ISO, zstd-19)
-Desktop  : THADD Shell 3.0 Aurora Gate — WacOS Fusion 3 (Liquid Glass, Stage Manager, Dynamic Island, Quick Look, Focus Mode)
-Assist   : QODER 3 (main AI controller, memory + planner) + JARVIS legacy alias + offline agent
+THADD OS 4.0 (nebula-prime) — Flow Gate Edition
+Base     : Debian 12 "bookworm" - live/hybrid BIOS+UEFI (single ISO <5 GB, zstd-19)
+Desktop  : THADD Shell 4.0 Flow Gate — WacOS Fusion 4 + FLOW OS flows + Trinity web layers
+Assist   : QODER 4 (main AI controller, memory + planner + flows) + JARVIS legacy alias
+Web      : Trinity-120 web edition (Golden Gate + Windows 11 + Parrot/HTB layers, streamed)
 Offensive: THADD Security Suite + Parrot/Kali Toolbox (on demand)
-Reverse  : REA (rea-agents) - binaries, Electron, .NET, websites
-Forensics: THADD DFIR engine v3 (WacOS/Qoder-aware triage)
+Forensics: THADD DFIR engine v4
