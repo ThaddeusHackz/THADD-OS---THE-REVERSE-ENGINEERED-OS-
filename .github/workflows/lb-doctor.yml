@@ -5,6 +5,12 @@ name: live-build doctor (diagnose iso/auto/config)
 # docs/reports/lb-doctor.md so the failure is readable without Actions logs.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "iso/auto/config"
+      - "iso/build.sh"
+      - ".github/workflows/lb-doctor.yml"
 
 permissions:
   contents: write
