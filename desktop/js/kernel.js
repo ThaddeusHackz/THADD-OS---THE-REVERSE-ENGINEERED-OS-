@@ -14,10 +14,11 @@ import { createWindow, windows, closeWindow, focus, minimise, restore, zoom, ful
 import { launch, runInTerminal } from "./apps/index.js";
 import { probe as probeNative } from "./native.js";
 import { grab } from "./apps/screenshot.js";
+import { initFusion } from "./fusion.js";
 
 /* ═══════════════════════════ 1 · BOOT SEQUENCE ════════════════════════════ */
 const BOOT_LINES = [
-  "[    0.000000] THADD OS 2.0 “Nebula Prime” booting…",
+  "[    0.000000] THADD OS 4.0 “Nebula Prime” (Flow Gate) booting…",
   "[    0.041221] Linux version 6.9.7-thadd-hardened (build@thadd) #2 SMP PREEMPT_DYNAMIC",
   "[    0.118004] Command line: BOOT_IMAGE=/boot/vmlinuz-6.9.7-thadd root=UUID=thadd-2.0 quiet splash",
   "[    0.204418] Secure Boot: shim → GRUB → vmlinuz signatures verified ✓",
@@ -27,11 +28,11 @@ const BOOT_LINES = [
   "[    0.911004] ZFS: importing pool 'thadd' — 2 TB mirror, 6 snapshots",
   "[    1.204881] systemd[1]: Reached target multi-user.target",
   "[    1.338012] thadd-shield[412]: strict profile engaged — 47 rules, 3 syscall filters",
-  "[    1.512774] thadd-jarvis[1201]: Groq backend online — llama-3.3-70b-versatile",
+  "[    1.512774] qoder[1201]: QODER 4 main AI controller online — memory + planner + flows + provider routed",
   "[    1.704112] AppArmor: 18 profiles enforcing (firefox, code, jarvis, vault…)",
   "[    1.884201] nftables: default-deny inbound · geoip block active",
   "[    2.012884] PipeWire 1.2 ready — 64-sample latency · LDAC available",
-  "[    2.240118] THADD Shell 2.0: compositor up · 60 Hz · Sequoia×Fluent surfaces",
+  "[    2.240118] THADD Shell 4.0: WacOS Fusion 4 · FLOW OS · Trinity-120 web layers · Aurora Live",
   "[    2.418002] Everything is ready. Welcome, Thadd. 🚀",
 ];
 
@@ -65,6 +66,7 @@ function startSession() {
   buildMenuBar();
   buildDock();
   buildDesktopIcons();
+  initFusion();
   installShortcuts();
   /* Is this the live ISO / a native preview? If so, the bridge unlocks real
      applications — probe never blocks the desktop and fails silently. */
@@ -77,7 +79,7 @@ function startSession() {
     $("#onboard").classList.add("open");
     $("#obStart").addEventListener("click", () => {
       const k = $("#obKey").value.trim();
-      if (k) { store.set("ai.groqKey", k); toast("Groq key stored", "JARVIS is now running live models.", { icon: "✦" }); }
+      if (k) { store.set("ai.groqKey", k); toast("Groq key stored", "QODER is now running live models.", { icon: "◆" }); }
       store.set("onboarded", true);
       $("#onboard").classList.remove("open");
       welcome();
@@ -101,7 +103,7 @@ function startSession() {
 
 function welcome() {
   const user = store.get("user", "thadd");
-  toast(`Welcome, ${user}`, "THADD OS 2.0 — Nebula Prime is ready. Press ⌘K for Spotlight, ⌘J for JARVIS.", { icon: "🚀", ms: 7000 });
+  toast(`Welcome, ${user}`, "THADD OS 4.0 Flow Gate is ready. Press ⌘K for Spotlight, ⌘J for QODER, ⌘⇧F for Focus Mode.", { icon: "🚀", ms: 7000 });
   setTimeout(() => launch("guide", { page: "welcome" }), 900);
 }
 
@@ -110,7 +112,7 @@ function restorePreferences() {
   setAppearance(mode);
   if (store.get("noGlass", false)) document.body.classList.add("no-glass");
   if (store.get("accent")) document.documentElement.style.setProperty("--accent", store.get("accent"));
-  setWallpaper(store.get("randomWall") || "sequoia");
+  setWallpaper(store.get("randomWall") || store.get("wallpaper", "flowgate"));
   if (store.get("shuffleWall", false)) {
     const ids = ["sequoia", "ventura", "monterey", "bloom", "matrix", "void"];
     setWallpaper(ids[Math.floor(Math.random() * ids.length)]);
@@ -144,8 +146,11 @@ function installShortcuts() {
 
     if (e.key === "Escape") { closeSpotlight(); $("#mission").classList.remove("open"); $$(".flyout").forEach((f) => f.classList.add("hidden")); return; }
     if (MOD(e) && e.key.toLowerCase() === "k") { e.preventDefault(); openSpotlight(); return; }
-    if (MOD(e) && e.key.toLowerCase() === "j") { e.preventDefault(); launch("jarvis"); return; }
+    if (MOD(e) && e.key.toLowerCase() === "j") { e.preventDefault(); launch("qoder"); return; }
     if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); toggleMission(); return; }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "g") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleGameMode()); return; }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "s") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleStageManager()); return; }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "f") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleFocusMode()); return; }
     if (MOD(e) && e.shiftKey && e.key === "3") { e.preventDefault(); grab("desktop"); return; }
     if (MOD(e) && e.key === ",") { e.preventDefault(); launch("settings"); return; }
     if (MOD(e) && e.key.toLowerCase() === "d" && e.altKey) { e.preventDefault(); $("#dock").classList.toggle("hidden"); return; }
@@ -162,6 +167,9 @@ function installShortcuts() {
     if (e.ctrlKey && e.key === "ArrowLeft") { const w = frontWin(); if (w) snapTo(w, "left"); }
     if (e.ctrlKey && e.key === "ArrowRight") { const w = frontWin(); if (w) snapTo(w, "right"); }
     if (e.ctrlKey && e.key === "ArrowUp") { e.preventDefault(); toggleMission(); }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "w") { e.preventDefault(); import("./fusion.js").then((m) => m.cycleWorld()); }
+    if (MOD(e) && e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); import("./fusion.js").then((m) => m.toggleTinyMode()); }
+    if (e.ctrlKey && e.altKey && ["1","2","3","4"].includes(e.key)) { e.preventDefault(); const w = frontWin(); if (w) snapTo(w, ["tl","tr","bl","br"][+e.key - 1]); }
   });
   const frontWin = () => [...windows.values()].filter((w) => !w._state.min).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
 }

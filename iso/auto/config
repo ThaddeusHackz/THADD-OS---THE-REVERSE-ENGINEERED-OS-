@@ -40,14 +40,15 @@ lb config noauto \
     --apt-options "--yes --no-install-recommends -o Acquire::Retries=5" \
     --debootstrap-options "--variant=minbase --include=ca-certificates,apt-transport-https,gnupg" \
     --firmware-chroot true \
-    --compression xz \
-    --chroot-squashfs-compression-type xz \
+    --compression zstd \
+    --chroot-squashfs-compression-type zstd \
+    --chroot-squashfs-compression-options "-Xcompression-level 19 -b 1048576" \
     --checksums sha256 \
     --bootappend-live "boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE" \
     --bootappend-live-failsafe "boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11" \
     --image-name "THADD-OS-${VERSION}" \
     --iso-application "THADD OS ${VERSION} — One OS. Every Capability." \
-    --iso-publisher "THADD OS Project — https://github.com/ThaddeusHackz/RDP-universal-" \
+    --iso-publisher "THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-" \
     --iso-volume "THADD_OS" \
     --initsystem systemd \
     --iso-preparer "THADD OS build system <noreply@thadd.os>" \

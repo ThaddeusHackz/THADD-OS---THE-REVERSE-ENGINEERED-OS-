@@ -1,9 +1,9 @@
-PRETTY_NAME="THADD OS 2026.10 (aurora)"
+PRETTY_NAME="THADD OS 4.0 (nebula-prime)"
 NAME="THADD OS"
-VERSION="2026.10 (aurora)"
-VERSION_ID="2026.10"
+VERSION="4.0 (nebula-prime)"
+VERSION_ID="4.0"
 ID=thadd
 ID_LIKE="debian ubuntu parrot kali"
-HOME_URL="https://github.com/ThaddeusHackz/RDP-universal-"
+HOME_URL="https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-"
 LOGO=thadd-logo
 ANSI_COLOR="38;2;0;194;255"

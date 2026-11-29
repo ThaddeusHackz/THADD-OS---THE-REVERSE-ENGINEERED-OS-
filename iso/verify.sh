@@ -41,8 +41,8 @@ printf '  workspace: %s\n  disk: %s\n' "$WORK" "$(df -h "$WORK" | tail -1 | tr -
 printf '  %s\n  %s MiB  ·  %s\n' "$ISO_PATH" "$SIZE_MB" "$(sha256sum "$ISO_PATH" | cut -c1-32)…"
 (( SIZE_MB >= 250 )) && pass "size is a plausible full desktop image (${SIZE_MB} MiB)" \
                      || fail "image is suspiciously small (${SIZE_MB} MiB) — packages likely missing"
-(( SIZE_MB <= 4200 )) && pass "fits a DVD / release asset split threshold" \
-                      || warn "very large (${SIZE_MB} MiB) — release will be split into parts"
+(( SIZE_MB <= 4480 )) && pass "single-ISO budget met (${SIZE_MB} MiB ≤ 4480 MiB — one file, no parts)" \
+                      || fail "over the 4480 MiB single-ISO budget (${SIZE_MB} MiB) — THADD OS 4.0 never ships split parts"
 
 # checksum sidecar
 if [[ -f "$ISO_PATH.sha256" ]]; then

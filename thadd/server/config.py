@@ -20,14 +20,12 @@ BUILD_INFO = "/etc/thadd/build-info"
 
 # Source defaults.  A *running* THADD OS is asked what it is, though: the image
 # writes its own identity to /etc/thadd/build-info (version, codename, base,
-# profile, commit), and the Debian-live desktop image identifies as
-# "2026.10 aurora" while these constants said "1.0 Nebula Prime" - so the
-# assistant, the shell's About panel and the settings API all reported a
-# *different* OS than the one they were running in.
-THADD_VERSION = "1.0"
+# profile, commit).  v2 unifies every surface on 2.0 "Nebula Prime" —
+# Golden Gate Edition (WacOS Fusion + QODER main AI).
+THADD_VERSION = "4.0"
 THADD_CODENAME = "Nebula Prime"
-THADD_BUILD = "2026.10"
-THADD_EDITION = "Universal Live (amd64)"
+THADD_BUILD = "2026.12"
+THADD_EDITION = "Flow Gate (amd64)"
 
 
 def _identity_from_os() -> tuple[str | None, str | None, str | None]:
@@ -89,6 +87,7 @@ DEFAULTS: dict[str, Any] = {
         "haptics": False,
     },
     "ai": {
+        "controller": "qoder",        # qoder = main PC controller (v2); jarvis legacy alias
         "provider": "groq",
         "api_key": "",
         "model": "llama-3.3-70b-versatile",

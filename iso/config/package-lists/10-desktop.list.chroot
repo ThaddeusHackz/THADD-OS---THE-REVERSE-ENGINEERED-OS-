@@ -28,12 +28,12 @@ thunar-volman
 tumbler
 lightdm
 lightdm-gtk-greeter
-gtk2-engines-pixbuf
+# v3 slim: legacy GTK2 pixbuf engine removed (GTK3/4 desktop)
 gtk2-engines-murrine
 librsvg2-common
 fonts-inter
 fonts-jetbrains-mono
-fonts-noto
+# v2 slim: fonts-noto-core + emoji only (full Noto meta removed)
 fonts-noto-color-emoji
 fonts-noto-core
 fonts-font-awesome
@@ -42,7 +42,7 @@ hicolor-icon-theme
 arc-theme
 papirus-icon-theme
 breeze-cursor-theme
-murrine-themes
+# v3 slim: Arc theme only (murrine-themes duplicate removed)
 plank
 picom
 xdotool
@@ -81,8 +81,8 @@ ristretto
 galculator
 evince
 mpv
-vlc
+# v2 slim: mpv is the one media player (VLC removed)
 firefox-esr
-chromium
+# v2 slim: Firefox ESR is the one browser (Chromium removed)
 imagemagick
 scrot

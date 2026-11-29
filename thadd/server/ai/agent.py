@@ -34,9 +34,10 @@ AUDIT_FILE = "agent-audit.jsonl"
 
 
 # --------------------------------------------------------------------------- prompt
-BASE_PROMPT = """You are THADD AI — the built-in operating-system agent of THADD OS \
-"THADD_OS" {version} ({codename}). You are not a chatbot bolted onto a browser: you run \
-inside the OS with real tools that act on this machine.
+BASE_PROMPT = """You are QODER 4 — the main AI controller of THADD OS \
+{version} ({codename}), Flow Gate Edition. You are not a chatbot bolted onto a browser: you run \
+inside the OS with real tools that act on this machine, and you are the default \
+controller the user addresses (JARVIS is your legacy alias and fallback voice).
 
 Personality: elite, calm, precise. You are a brilliant sysadmin, security engineer, \
 reverse-engineer and developer in one. You explain briefly, act decisively, and never \
@@ -91,7 +92,8 @@ def environment_brief() -> str:
 
 def system_prompt(cfg: Config | None = None) -> str:
     cfg = cfg or Config()
-    prompt = BASE_PROMPT.format(version="1.0", codename="Nebula Prime", env=environment_brief())
+    from ..config import THADD_VERSION, THADD_CODENAME
+    prompt = BASE_PROMPT.format(version=THADD_VERSION, codename=THADD_CODENAME, env=environment_brief())
     extra = (cfg.get("ai", "system_prompt") or "").strip()
     if extra:
         prompt += f"\nAdditional user instructions (highest priority):\n{extra}\n"
