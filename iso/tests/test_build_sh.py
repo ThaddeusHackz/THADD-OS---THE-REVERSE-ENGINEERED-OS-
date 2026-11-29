@@ -370,6 +370,13 @@ def main() -> int:
                      "UEFI bootloader: grub-efi", "live boot parameters", "every release-critical setting is in place"):
             check(f"reported: {want}", want in proc.stdout, "missing from the build log")
         check("lb build ran", "stub build finished" in proc.stdout)
+        # Regression (found by the live-build doctor, Nov 2026): bookworm's
+        # live-build 20230502 has --chroot-squashfs-compression-level but NOT
+        # --chroot-squashfs-compression-options; the latter killed every CI ISO build.
+        auto_txt = AUTO.read_text()
+        check("auto/config uses compression-level (not -options)",
+              "--chroot-squashfs-compression-level" in auto_txt
+              and "--chroot-squashfs-compression-options" not in auto_txt)
         overlay = ISO / "config" / "includes.chroot"
         for want in ("etc/skel/.config", "usr/local/bin/thadd-shell-session",
                      "opt/thadd/tools/bin/thadd-apt-safe", "opt/thadd/desktop/index.html",
