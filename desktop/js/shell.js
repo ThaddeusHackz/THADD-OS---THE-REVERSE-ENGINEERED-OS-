@@ -9,7 +9,7 @@ import { $, $$, el, bus, store, toast, contextMenu, toggleFlyout, clock, clock12
          shortDate, uptime, fmtDur, copy, vfs } from "./core.js";
 import { APPS, BY_ID, DOCK_DEFAULT } from "./registry.js";
 import { launch, runningApps, appOpen } from "./apps/index.js";
-import { windows, restore, focus, toggleMission, cycleWindows } from "./wm.js";
+import { windows, restore, focus, minimise, toggleMission, cycleWindows } from "./wm.js";
 import { WALLPAPERS } from "./registry.js";
 
 /* ═══════════════════════════════ MENU BAR ═══════════════════════════════ */
@@ -291,6 +291,15 @@ function render() {
   const items = store.get("dock", DOCK_DEFAULT);
   const running = runningApps();
   dock.innerHTML = "";
+  // ── Taskbar (Fusion 4.2): Start + Search pinned left, apps centre-left,
+  //    JARVIS + clock + show-desktop tray pinned right. The #dock element IS
+  //    the bottom taskbar now (see the Taskbar block in base.css).
+  const startBtn = el("button", { class: "tb-btn tb-start", title: "Start — Launchpad" },
+    el("span", { class: "tb-start-glyph", text: "✦" }), el("span", { class: "tb-start-label", text: "Start" }));
+  startBtn.addEventListener("click", () => openLaunchpad());
+  const searchBtn = el("button", { class: "tb-btn tb-search", title: "Search apps, files, actions (⌘K)", text: "⌕ Search" });
+  searchBtn.addEventListener("click", () => openSpotlight());
+  dock.append(startBtn, searchBtn, el("div", { class: "dock-sep" }));
   for (const id of items) {
     if (id === "__sep") { dock.append(el("div", { class: "dock-sep" })); continue; }
     const app = BY_ID[id] || { id, name: id, icon: "▢", cls: "" };
@@ -318,6 +327,17 @@ function render() {
     });
     dock.append(d);
   }
+  dock.append(el("div", { class: "tb-spacer" }));
+  const aiBtn = el("button", { class: "tb-btn tb-ai", title: "JARVIS — Groq AI (gpt-oss-120b)", text: "✦ JARVIS" });
+  aiBtn.addEventListener("click", () => launch("jarvis"));
+  const deskBtn = el("button", { class: "tb-btn tb-desk", title: "Show desktop — minimise all windows", text: "▁" });
+  deskBtn.addEventListener("click", () => [...windows.values()].forEach((w) => { if (!w._state.min) minimise(w); }));
+  const tray = el("div", { class: "tb-tray" }, aiBtn,
+    el("div", { class: "tb-clock", title: longDate(new Date()) },
+      el("span", { class: "tb-time", text: clock12(new Date()) }),
+      el("span", { class: "tb-date", text: shortDate(new Date()) })),
+    deskBtn);
+  dock.append(tray);
 }
 function minimiseOrCycle(wins, front, nxt) { nxt ? focus(nxt) : import("./wm.js").then((m) => m.minimise(front)); }
 
