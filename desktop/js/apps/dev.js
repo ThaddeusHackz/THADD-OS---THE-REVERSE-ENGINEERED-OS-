@@ -100,7 +100,7 @@ function gitConsole() {
         case "add": repo.staged.push(...(rest.includes(".") ? repo.modified.splice(0) : rest)); print(`${repo.staged.length} path(s) staged`); return;
         case "commit": repo.staged = []; print(`[main ${Math.random().toString(16).slice(2, 9)}] ${rest.filter((x) => !x.startsWith("-")).join(" ") || "update"}\n 3 files changed, 214 insertions(+), 18 deletions(-)`); return;
         case "log": print("commit 9f4c2ab (HEAD -> main, origin/main)\nAuthor: Thadd <thadd@thadd.os>\nDate:   " + new Date().toString() + "\n\n    feat(os): THADD OS 2.0 Nebula Prime\n\ncommit 4c1e88f\n    feat(desktop): Sequoia×Fluent shell\n\ncommit eac0929\n    ci: fresh desktop screenshot"); return;
-        case "diff": print("diff --git a/desktop/js/apps/jarvis.js b/desktop/js/apps/jarvis.js\n@@ -12,7 +12,7 @@\n-  const model = \"mixtral-8x7b-32768\"\n+  const model = \"llama-3.3-70b-versatile\"\n+  tools: TOOLS, tool_choice: \"auto\""); return;
+        case "diff": print("diff --git a/desktop/js/apps/jarvis.js b/desktop/js/apps/jarvis.js\n@@ -12,7 +12,7 @@\n-  const model = \"openai/gpt-oss-20b\"\n+  const model = \"openai/gpt-oss-120b\"\n+  tools: TOOLS, tool_choice: \"auto\""); return;
         case "branch": print("* main\n  arena/6e1ad65e-rdp-universal\n  feat/parrot-arsenal\n  release/2.0"); return;
         case "checkout": case "switch": print(`Switched to branch '${rest[1] || rest[0]}'`); return;
         case "merge": print(`Updating eac0929..9f4c2ab\nFast-forward\n desktop/js/apps/jarvis.js | 214 +++++++++++++++++++++\n 3 files changed, 412 insertions(+)`); return;
@@ -161,7 +161,7 @@ function apitester() {
   const url = el("input", { class: "tb-input", value: "https://api.groq.com/openai/v1/models" });
   const method = el("select", { style: { padding: "8px", borderRadius: "8px", background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)" } },
     ...["GET", "POST", "PUT", "PATCH", "DELETE"].map((m) => el("option", { text: m })));
-  const body = el("textarea", { class: "ed-code", style: { height: "130px", marginTop: "10px" }, text: '{\n  "model": "llama-3.3-70b-versatile",\n  "messages": [{"role":"user","content":"ping"}]\n}' });
+  const body = el("textarea", { class: "ed-code", style: { height: "130px", marginTop: "10px" }, text: '{\n  "model": "openai/gpt-oss-120b",\n  "messages": [{"role":"user","content":"ping"}]\n}' });
   const out = el("pre", { class: "sec-out", text: "(response appears here)" });
   const send = el("button", { class: "btn primary", text: "Send →", onclick: async () => {
     out.textContent = "Sending…";
@@ -246,7 +246,7 @@ function consoleApp() {
     ["kernel", "THADD OS 2.0 (Nebula Prime) 6.9.7-thadd-hardened booting — secure boot verified"],
     ["thadd-shield", "strict profile engaged — 47 rules, 3 syscall filters, lockdown=confidentiality"],
     ["systemd", "Reached target multi-user.target"],
-    ["thadd-jarvis", "Groq backend online — llama-3.3-70b-versatile, 16 OS tools armed"],
+    ["thadd-jarvis", "Groq backend online — openai/gpt-oss-120b, 35 OS tools armed"],
     ["xrdp", "RDP server listening on 3389"],
     ["nginx", "/healthz 200 — portal up"],
     ["thadd-vault", "sealed 118 secrets · auto-lock 15m"],

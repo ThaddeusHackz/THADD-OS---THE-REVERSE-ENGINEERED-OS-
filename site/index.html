@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>THADD OS 4.0 — Flow Gate · Run it live in your browser</title>
+<title>THADD OS 4.2 — Flow Gate · Run it live in your browser</title>
 <meta name="description" content="THADD OS 4.0 Flow Gate: run the full OS live in your browser (Trinity-120 web edition — Golden Gate + Windows 11 + Parrot/HackTheBox, ~120 GB of streamed surface) or download the single ISO under 5 GB. QODER 4 AI, FLOW OS automations, WacOS Fusion 4 glass desktop.">
 <style>
   :root{--bg:#070a14;--panel:rgba(255,255,255,.07);--stroke:rgba(255,255,255,.16);--text:#eef3ff;--dim:#a9b6d3;--cyan:#22d3ee;--amber:#f59e0b;--violet:#a855f7;--green:#34d399}
@@ -57,9 +57,9 @@
   </nav>
 
   <section class="hero">
-    <span class="pill">Nebula Prime · “Flow Gate” · v4.0</span>
+    <span class="pill">Nebula Prime · “Flow Gate” · v4.2</span>
     <h1>One OS. <span class="grad">Every capability.</span><br>Live in your browser.</h1>
-    <p class="sub">THADD OS 4.0 fuses a macOS-class creative desktop, a Windows-class productivity &amp; gaming layer, and the Parrot / HackTheBox security arsenal into one glass desktop — run it right here, or download the single ISO (under 5&nbsp;GB).</p>
+    <p class="sub">THADD OS 4.2 fuses a macOS-class creative desktop, a Windows-class productivity &amp; gaming layer, and the Parrot / HackTheBox security arsenal into one glass desktop — run it right here, or download the single ISO (under 5&nbsp;GB).</p>
     <div class="cta">
       <a class="btn primary" href="live.html">▶ &nbsp;Run THADD OS live</a>
       <a class="btn ghost" href="#download">⬇ &nbsp;Download the ISO</a>
@@ -74,10 +74,18 @@
   </div>
 
   <h2 id="live">Run it live — no download</h2>
-  <p class="lead">This is the real THADD OS 4.0 shell, running in your browser: windows, dock, Spotlight (<code>Ctrl/⌘ K</code>), QODER 4 AI (<code>Ctrl/⌘ J</code>), FLOW OS, Trinity-120 layers, the Parrot arsenal and DFIR tools. Nothing is installed and nothing leaves your device.</p>
+  <p class="lead">This is the real THADD OS 4.2 shell, running in your browser: windows, dock, Spotlight (<code>Ctrl/⌘ K</code>), QODER 4 AI (<code>Ctrl/⌘ J</code>), FLOW OS, Trinity-120 layers, the Parrot arsenal and DFIR tools. Nothing is installed and nothing leaves your device.</p>
   <div class="frame">
     <div class="framebar"><span>● ● ● &nbsp;THADD OS 4.0 — live session</span><a href="live.html">Open full screen ⤢</a></div>
     <iframe src="../desktop/index.html" title="THADD OS 4.0 live desktop" loading="lazy"></iframe>
+  </div>
+
+  <h2>What's fixed &amp; new in 4.2</h2>
+  <div class="grid">
+    <div class="card"><h3>🤖 AI models, current</h3><p>QODER now routes to Groq's live lineup — <b>GPT-OSS 120B</b> (default), GPT-OSS 20B, Qwen 3.8 27B, GPT-OSS Safeguard 20B. Groq retired the Llama-3.3/Mixtral-era models in 2026; they're gone from THADD too.</p></div>
+    <div class="card"><h3>🌐 A browser that browses</h3><p>The THADD Browser now really loads pages in a sandboxed frame, with Reader View (readable text extraction) and one-tap open-in-real-tab for sites that block embedding. Try it in the live OS above.</p></div>
+    <div class="card"><h3>💎 Liquid Glass, next level</h3><p>Specular window rims, a travelling sheen across dock and menu bar, deeper blur + saturation, glass cards that lift on hover. Worlds, Tiny Mode and Snap Layouts included.</p></div>
+    <div class="card"><h3>💿 Website inside the ISO</h3><p>The ISO now carries this entire website offline (<code>/usr/share/thadd/website</code>) — landing page and live desktop included — still one file under 5 GB.</p></div>
   </div>
 
   <h2 id="trinity">Trinity-120 — the website edition</h2>
@@ -114,7 +122,7 @@
   <h2 id="download">Download the ISO</h2>
   <p class="lead">Prefer real hardware or a VM? THADD OS 4.0 ships as <b>one ISO file under 5&nbsp;GB</b> (budget enforced at 4,480&nbsp;MiB in the build — it fails loudly rather than ever splitting into parts). Boot it live, try it, install it.</p>
   <div class="grid">
-    <div class="card"><h3>⬇ THADD OS 4.0 ISO</h3><p>Single hybrid BIOS+UEFI image from GitHub Releases.</p><p style="margin-top:10px"><a class="btn primary" href="https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/releases">Get it from GitHub Releases</a></p></div>
+    <div class="card"><h3>⬇ THADD OS 4.0 ISO</h3><p>Single hybrid BIOS+UEFI image from GitHub Releases.</p><p style="margin-top:10px"><a class="btn primary" href="https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/releases">Get 4.2 from GitHub Releases</a></p></div>
     <div class="card"><h3>🧪 Try before you install</h3><p>The live session above <i>is</i> the trial — the ISO boots to the same shell with the same apps and QODER 4.</p><ul class="tight"><li>Live-boot: no changes to your disk</li><li>VM guide: <code>docs/VM-TESTING.md</code> in the repo</li><li>Change the default password after install</li></ul></div>
     <div class="card"><h3>🔐 Verify &amp; source</h3><p>Every release is built in public CI from this repository. Check the forensic scans in <code>docs/reports/</code> and verify the ISO checksum from the release page before flashing.</p></div>
   </div>

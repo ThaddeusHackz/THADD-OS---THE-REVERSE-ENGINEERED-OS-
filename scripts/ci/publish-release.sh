@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  Publish the freshly built THADD OS ISO to a GitHub Release.
-#  THADD OS 4.0 ships as ONE ISO (<=4480 MiB budget in iso/build.sh) —
+#  THADD OS 4.2 ships as ONE ISO (<=4480 MiB budget in iso/build.sh) —
 #  never split into parts (GitHub's per-file cap is 2 GiB).
 #  Safe to re-run: an existing release for the version gets its assets replaced.
 # =============================================================================
@@ -9,7 +9,7 @@ set -Eeuo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DIST="$REPO_ROOT/dist"
-REPO_SLUG="${GH_REPO:-ThaddeusHackz/RDP-universal-}"
+REPO_SLUG="${GH_REPO:-ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-}"
 
 VERSION="$(sed -n 's/^THADD_OS_VERSION=//p' "$REPO_ROOT/iso/config/includes.chroot/etc/thadd/build-info" 2>/dev/null | head -1 || true)"
 : "${VERSION:=$(date -u +%Y.%m.%d)}"

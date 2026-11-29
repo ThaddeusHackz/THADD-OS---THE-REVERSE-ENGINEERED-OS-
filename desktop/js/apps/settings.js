@@ -257,7 +257,7 @@ function ai() {
   const w = el("div", {}, ...H("JARVIS AI", "Groq-backed assistant with full OS control. Bring your own key."));
   const key = el("input", { class: "ob-input", type: "password", value: store.get("ai.groqKey", ""), placeholder: "gsk_…" });
   const model = el("select", { style: { padding: "9px", borderRadius: "9px", background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)" } },
-    ...["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768", "gemma2-9b-it", "deepseek-r1-distill-llama-70b", "qwen-2.5-32b"].map((m) => el("option", { selected: store.get("ai.model", "llama-3.3-70b-versatile") === m, text: m })));
+    ...["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-safeguard-20b"].map((m) => el("option", { selected: store.get("ai.model", "openai/gpt-oss-120b") === m, text: m })));
   w.append(el("div", { class: "st-card" },
     row("Groq API key", "Stored locally. The ISO ships a proxy so the key never hits the page.", key),
     row("Model", "6 models wired; switch anytime", model),

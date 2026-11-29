@@ -1,4 +1,4 @@
-# THADD OS 4.0 "Nebula Prime" — Flow Gate Edition
+# THADD OS 4.2 "Nebula Prime" — Flow Gate Edition
 
 **One OS. Every capability. Live on the web — one ISO under 5 GB.**
 
@@ -26,6 +26,13 @@ OS surface with no 120 GB download. The ISO keeps the same shell and AI in
 > Nothing here claims a VM boot that has not happened.
 
 ---
+
+## ✨ What's new in v4.2
+
+- **AI models current with Groq (Nov 2026):** GPT-OSS 120B default, GPT-OSS 20B, Qwen 3.8 27B, GPT-OSS Safeguard 20B. The Llama-3.3/Mixtral-era models Groq retired are removed everywhere (backend, shell, settings, guide).
+- **Browser that browses:** real sandboxed page loading + Reader View + open-in-real-tab fallback, instead of offline mirrors for everything.
+- **Liquid Glass, next level:** specular rims, travelling sheen, deeper blur/saturate, hover-lift glass cards.
+- **Website inside the ISO:** the full public website ships offline at `/usr/share/thadd/website` (with the live desktop beside it) — still one ISO under 5 GB.
 
 ## ✨ What's new in v4.0 "Flow Gate"
 

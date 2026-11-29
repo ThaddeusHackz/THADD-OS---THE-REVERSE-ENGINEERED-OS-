@@ -20,7 +20,7 @@ export function build(args = {}, win) {
       PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/thadd/bin",
       HOME: "/home/" + store.get("user", "thadd"),
       SHELL: "/bin/zsh", TERM: "xterm-256color", LANG: "en_GH.UTF-8",
-      EDITOR: "code", THADD_SHIELD: "strict", GROQ_MODEL: store.get("ai.model", "llama-3.3-70b-versatile"),
+      EDITOR: "code", THADD_SHIELD: "strict", GROQ_MODEL: store.get("ai.model", "openai/gpt-oss-120b"),
     },
     history: store.get("term.history", ["sudo thadd doctor", "neofetch", "ls -la ~/thadd-os"]),
     histIdx: -1, aliases: { ll: "ls -lah", la: "ls -A", iso: "thadd-iso build --release", please: "sudo" },
@@ -559,7 +559,7 @@ export function build(args = {}, win) {
       "kernel: Spectre/Meltdown mitigations ACTIVE · KPTI on · Retpoline on",
       "thadd-shield[412]: strict profile engaged — 47 hardening rules, 3 syscall filters",
       "kernel: audit: type=1400 apparmor=\"STATUS\" profile=\"thadd-jarvis\"",
-      "thadd-jarvis[1201]: Groq backend online — model llama-3.3-70b-versatile",
+      "thadd-jarvis[1201]: Groq backend online — model openai/gpt-oss-120b",
       "systemd[1]: Started THADD Shield hardening daemon.",
       "NetworkManager[688]: <info> device (eth0): state change: activated (reason 'none')",
       "kernel: eth0: THADD-DNS resolver 1.1.1.1 DoH established",
@@ -800,7 +800,7 @@ export function build(args = {}, win) {
       case "commit": emit(`[main ${Math.random().toString(16).slice(2, 9)}] ${rest.join(" ").replace(/^-m\s*/, "").replace(/^"|"$/g, "") || "update"}\n 3 files changed, 214 insertions(+), 18 deletions(-)`, "t-ok"); return;
       case "push": emit(`Enumerating objects: 12, done.\nCounting objects: 100% (12/12), done.\nDelta compression using up to 8 threads\nWriting objects: 100% (7/7), 2.41 KiB | 2.41 MiB/s, done.\nTo github.com:ThaddeusHackz/RDP-universal-.git\n   eac0929..9f4c2ab  main -> main`, "t-ok"); return;
       case "clone": emit(`Cloning into '${(rest[0] || "repo").split("/").pop().replace(/\.git$/, "")}'...\nremote: Enumerating objects: 1284, done.\nremote: Total 1284 (delta 412), reused 1102\nReceiving objects: 100% (1284/1284), 4.12 MiB | 8.20 MiB/s, done.\nResolving deltas: 100% (412/412), done.`, "t-ok"); return;
-      case "diff": emit(`\u001b[31m-  const model = "mixtral-8x7b-32768"\u001b[0m\n\u001b[32m+  const model = "llama-3.3-70b-versatile"\u001b[0m`); return;
+      case "diff": emit(`\u001b[31m-  const model = "openai/gpt-oss-20b"\u001b[0m\n\u001b[32m+  const model = "openai/gpt-oss-120b"\u001b[0m`); return;
       case "init": emit("Initialized empty Git repository in " + S.cwd + "/.git/", "t-ok"); return;
       case "remote": emit(rest.length ? "origin\thttps://github.com/ThaddeusHackz/RDP-universal-.git (fetch)\norigin\thttps://github.com/ThaddeusHackz/RDP-universal-.git (push)" : "origin"); return;
       default: emit(`usage: git <status|log|branch|add|commit|push|pull|clone|diff|init|remote|stash|rebase|worktree|tag|bisect>`, "t-dim");
@@ -896,7 +896,7 @@ export function build(args = {}, win) {
           ["Package signatures", "PASS", "2,147 packages, 0 unsigned"],
           ["Rootkit scan (rkhunter)", "PASS", "no suspicious files, 0 warnings"],
           ["AIDE file integrity", "PASS", "last run 4h ago, 0 changed binaries"],
-          ["JARVIS AI backend", "PASS", "Groq online · llama-3.3-70b-versatile"],
+          ["JARVIS AI backend", "PASS", "Groq online · openai/gpt-oss-120b"],
           ["Display server", "PASS", "Xvnc + XFCE + THADD shell compositor"],
           ["RDP + web portal", "PASS", "3389/tcp and 8443/tcp healthy"],
           ["Time sync", "PASS", "chrony, offset 0.00041s"],
@@ -976,7 +976,7 @@ export function build(args = {}, win) {
       case "update": { await type(["Rolling release · Nebula Prime (2.0.0 → 2.0.1)", "Fetching 2147 package indices… 100%", "12 upgrades: kernel 6.9.7, firefox 131.0.3, code 1.94.2, groq-cli 0.9.2",
         "Downloading 412.7 MB … 100% (8.2 MB/s)", "Applying, rebuilding initramfs, signing modules", "✔ Upgraded — reboot recommended"], 220); return; }
       case "feedback": { bus.emit("open-app", { app: "browser", args: { url: "https://github.com/ThaddeusHackz/RDP-universal-/issues/new" } }); emit("Opening GitHub issue form…", "t-dim"); return; }
-      case "version": emit(`THADD OS        2.0.0 "Nebula Prime"\nKernel          6.9.7-thadd-hardened (KSPP)\nShell/compositor THADD Shell 2.0 (Sequoia×Fluent)\nAI              JARVIS 2.0 · Groq llama-3.3-70b-versatile\nArsenal         Parrot 6.3 meta + THADD offensive pack\nBase            Debian 12 bookworm + Ubuntu/Debian/macOS/Windows compat layers\nBuild           ${new Date().toISOString()}\nRepo            github.com/ThaddeusHackz/RDP-universal-`); return;
+      case "version": emit(`THADD OS        2.0.0 "Nebula Prime"\nKernel          6.9.7-thadd-hardened (KSPP)\nShell/compositor THADD Shell 2.0 (Sequoia×Fluent)\nAI              JARVIS 2.0 · Groq openai/gpt-oss-120b\nArsenal         Parrot 6.3 meta + THADD offensive pack\nBase            Debian 12 bookworm + Ubuntu/Debian/macOS/Windows compat layers\nBuild           ${new Date().toISOString()}\nRepo            github.com/ThaddeusHackz/RDP-universal-`); return;
       default: emit(`thadd: unknown subcommand '${sub}'. Try \`thadd help\`.`, "t-err");
     }
   });
@@ -993,12 +993,12 @@ export function build(args = {}, win) {
       emit(`\n\u001b[33m(offline reasoning — add a Groq API key in JARVIS for live models)\u001b[0m`, "t-dim");
       return;
     }
-    emit("… contacting Groq (llama-3.3-70b-versatile)", "t-dim");
+    emit("… contacting Groq (openai/gpt-oss-120b)", "t-dim");
     try {
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-        body: JSON.stringify({ model: store.get("ai.model", "llama-3.3-70b-versatile"),
+        body: JSON.stringify({ model: store.get("ai.model", "openai/gpt-oss-120b"),
           messages: [{ role: "system", content: "You are JARVIS, the THADD OS assistant, answering inside a terminal. Be concise, use plain text, no markdown headers." },
                      { role: "user", content: prompt }], temperature: 0.6, max_tokens: 900 }),
       });
@@ -1030,7 +1030,7 @@ export function build(args = {}, win) {
       "run shell commands, launch apps, harden the system, and answer questions. Ask me anything."].join("\n");
     return [`You asked: “${p}”`, "",
       "Offline reasoning engines are limited — plug in your Groq API key (JARVIS window → ⚙) and I will answer with",
-      "llama-3.3-70b-versatile at ~275 tokens/sec, with full access to your files, terminal and OS controls.",
+      "openai/gpt-oss-120b at ~275 tokens/sec, with full access to your files, terminal and OS controls.",
       "", "Meanwhile, useful starting points:", "  thadd doctor     · full system diagnostic", "  thadd scan --full · security audit",
       "  parrot          · the offensive toolkit index", "  help            · all 180+ commands"].join("\n");
   }

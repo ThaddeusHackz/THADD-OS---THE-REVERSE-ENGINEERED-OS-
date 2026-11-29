@@ -187,7 +187,7 @@ class AgentRun:
         self.session = session
         self.cfg = cfg or Config()
         self.client = GroqClient(self.cfg.get("ai", "api_key") or "")
-        self.model = model or self.cfg.get("ai", "model") or "llama-3.3-70b-versatile"
+        self.model = model or self.cfg.get("ai", "model") or "openai/gpt-oss-120b"
         self.stream = stream
         self.ui_hook = ui_hook or (lambda event, data: session.emit(event, data))
         self.messages = messages

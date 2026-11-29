@@ -16,17 +16,17 @@ from typing import Callable, Iterable
 DEFAULT_BASE = "https://api.groq.com/openai/v1"
 
 GROQ_MODELS = [
-    {"id": "llama-3.3-70b-versatile", "label": "Llama 3.3 70B Versatile", "ctx": 131072, "tier": "flagship"},
-    {"id": "llama-3.1-8b-instant", "label": "Llama 3.1 8B Instant", "ctx": 131072, "tier": "fast"},
+    # Groq's live production lineup (checked Nov 2026 against console.groq.com/docs).
+    # Retired on Groq in 2026 and removed here: llama-3.3-70b-versatile,
+    # llama-3.1-8b-instant, llama-4-scout/maverick, qwen3-32b, kimi-k2,
+    # deepseek-r1-distill, gemma2, mixtral — do not re-add them.
     {"id": "openai/gpt-oss-120b", "label": "GPT-OSS 120B (Groq)", "ctx": 131072, "tier": "flagship"},
-    {"id": "openai/gpt-oss-20b", "label": "GPT-OSS 20B (Groq)", "ctx": 131072, "tier": "balanced"},
-    {"id": "moonshotai/kimi-k2-instruct", "label": "Kimi K2 Instruct", "ctx": 131072, "tier": "flagship"},
-    {"id": "deepseek-r1-distill-llama-70b", "label": "DeepSeek R1 Distill 70B", "ctx": 131072, "tier": "reasoning"},
-    {"id": "qwen/qwen3-32b", "label": "Qwen3 32B", "ctx": 131072, "tier": "balanced"},
-    {"id": "meta-llama/llama-4-scout-17b-16e-instruct", "label": "Llama 4 Scout 17B", "ctx": 131072, "tier": "balanced"},
-    {"id": "meta-llama/llama-4-maverick-17b-128e-instruct", "label": "Llama 4 Maverick 17B", "ctx": 131072, "tier": "flagship"},
-    {"id": "gemma2-9b-it", "label": "Gemma 2 9B", "ctx": 8192, "tier": "fast"},
+    {"id": "openai/gpt-oss-20b", "label": "GPT-OSS 20B (Groq)", "ctx": 131072, "tier": "fast"},
+    {"id": "qwen/qwen3.8-27b", "label": "Qwen 3.8 27B (preview)", "ctx": 131072, "tier": "balanced"},
+    {"id": "openai/gpt-oss-safeguard-20b", "label": "GPT-OSS Safeguard 20B", "ctx": 131072, "tier": "safety"},
 ]
+# Speech-to-text on Groq (not chat models; used by voice input).
+GROQ_STT_MODELS = ["whisper-large-v3", "whisper-large-v3-turbo"]
 
 
 class GroqError(Exception):
@@ -97,7 +97,7 @@ class GroqClient:
             return {"ok": False, "error": str(exc), "status": exc.status}
 
     # --------------------------------------------------------------------- chat
-    def chat(self, messages: list[dict], tools: list[dict] | None = None, model: str = "llama-3.3-70b-versatile",
+    def chat(self, messages: list[dict], tools: list[dict] | None = None, model: str = "openai/gpt-oss-120b",
              temperature: float = 0.4, max_tokens: int = 2048, stream: bool = False,
              on_token: Callable[[str], None] | None = None, stop: Callable[[], bool] | None = None) -> dict:
         """Run one chat completion.  Returns the assistant message (dict).

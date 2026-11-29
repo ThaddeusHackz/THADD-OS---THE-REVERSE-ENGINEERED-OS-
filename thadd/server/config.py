@@ -22,7 +22,7 @@ BUILD_INFO = "/etc/thadd/build-info"
 # writes its own identity to /etc/thadd/build-info (version, codename, base,
 # profile, commit).  v2 unifies every surface on 2.0 "Nebula Prime" —
 # Golden Gate Edition (WacOS Fusion + QODER main AI).
-THADD_VERSION = "4.0"
+THADD_VERSION = "4.2"
 THADD_CODENAME = "Nebula Prime"
 THADD_BUILD = "2026.12"
 THADD_EDITION = "Flow Gate (amd64)"
@@ -90,7 +90,7 @@ DEFAULTS: dict[str, Any] = {
         "controller": "qoder",        # qoder = main PC controller (v2); jarvis legacy alias
         "provider": "groq",
         "api_key": "",
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-120b",
         "fallback_model": "llama-3.1-8b-instant",
         "autonomy": "confirm",      # readonly | confirm | autopilot
         "stream": True,

@@ -117,7 +117,7 @@ export function build() {
     t.append(tb);
     table.append(t);
     table.append(el("div", { class: "mute", style: { fontSize: "11.6px", marginTop: "8px" },
-      text: `${proc.length} processes · ${windows.size} windows · ${store.get("ai.model", "llama-3.3-70b-versatile")} loaded in JARVIS` }));
+      text: `${proc.length} processes · ${windows.size} windows · ${store.get("ai.model", "openai/gpt-oss-120b")} loaded in JARVIS` }));
   }
 
   function renderTasks() {

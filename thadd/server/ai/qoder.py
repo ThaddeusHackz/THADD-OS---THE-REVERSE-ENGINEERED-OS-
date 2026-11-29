@@ -79,7 +79,7 @@ class QoderController:
     # ------------------------------------------------------------------ providers
     def providers(self) -> list[Provider]:
         ai = self.cfg.get("ai") or {}
-        model = str(ai.get("model") or "llama-3.3-70b-versatile")
+        model = str(ai.get("model") or "openai/gpt-oss-120b")
         qoder_key = os.environ.get("QODER_API_KEY", "")
         groq_key = os.environ.get("GROQ_API_KEY", "") or str(ai.get("api_key") or "")
         base = os.environ.get("THADD_AI_BASE_URL", "") or str(ai.get("base_url") or "")

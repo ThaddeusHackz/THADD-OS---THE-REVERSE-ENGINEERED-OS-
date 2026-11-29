@@ -43,7 +43,7 @@
       modelSel.innerHTML = "";
       (r.models || []).slice(0, 12).forEach((m) => modelSel.append(h("option", { value: m.id, selected: m.id === r.current }, m.label || m.id)));
     }).catch(() => {
-      ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-120b"].forEach((m) => modelSel.append(h("option", { value: m }, m)));
+      ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"].forEach((m) => modelSel.append(h("option", { value: m }, m)));
     });
 
     THADD.call("ai.presets", {}).then((r) => {
