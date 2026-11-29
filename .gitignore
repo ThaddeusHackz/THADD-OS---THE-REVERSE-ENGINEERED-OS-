@@ -31,3 +31,4 @@ iso/chroot/
 iso/binary/
 iso/.build/
 iso/*.hybrid.iso
+public/

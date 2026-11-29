@@ -1,10 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "rm -rf public && mkdir -p public && cp -r site/. public/ && cp -r desktop public/desktop && ls public",
+  "installCommand": "",
+  "outputDirectory": "public",
   "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/site/index.html" },
-    { "source": "/live", "destination": "/site/live.html" }
-  ],
   "headers": [
     {
       "source": "/(.*)",
