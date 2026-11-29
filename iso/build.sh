@@ -126,6 +126,7 @@ stage os/usr/local usr/local          # thadd-shell-session + /bridge server
 stage cloud/skel  etc/skel            # XFCE fallback profile (panel, dock, prompt)
 stage ai       opt/thadd/ai
 stage desktop  opt/thadd/desktop
+stage site     opt/thadd/website   # the public website, offline inside the ISO
 stage security opt/thadd/security
 stage tools    opt/thadd/tools
 stage reverse-engineering opt/thadd/reverse-engineering
@@ -154,6 +155,8 @@ check_overlay "etc/skel/.config" "the live user's desktop profile"
 check_overlay "usr/local/bin/thadd-shell-session" "the session launcher"
 check_overlay "opt/thadd/tools/bin/thadd-apt-safe" "the tolerant package installer"
 check_overlay "opt/thadd/desktop/index.html" "the desktop shell"
+check_overlay "opt/thadd/website/index.html" "the offline website"
+check_overlay "opt/thadd/website/live.html" "the offline live-OS page"
 # desktop/shell.html loads bundle/thadd-shell.js by name - if that bundle is ever
 # missing (it was dropped once by a snapshot that excludes dist/), the desktop
 # would start to a blank page with no error anywhere.  Fail the build instead.

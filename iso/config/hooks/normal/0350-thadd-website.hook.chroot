@@ -1,0 +1,29 @@
+#!/bin/sh
+# =============================================================================
+#  THADD OS · 0350-thadd-website
+#  Ships the public website inside the ISO: the same pages Vercel/Pages serve
+#  (landing + live OS + download info) work offline from the installed system.
+#  The live page frames ../desktop, so the desktop is linked beside it.
+# =============================================================================
+set -u
+echo "── THADD OS · offline website ──"
+if [ -d /opt/thadd/website ]; then
+    mkdir -p /usr/share/thadd
+    rm -rf /usr/share/thadd/website
+    cp -a /opt/thadd/website /usr/share/thadd/website
+    ln -sfn /opt/thadd/desktop /usr/share/thadd/desktop
+    mkdir -p /usr/share/applications
+    cat > /usr/share/applications/thadd-website.desktop <<'DESK'
+[Desktop Entry]
+Type=Application
+Name=THADD OS Website (offline)
+Comment=The THADD OS website and live desktop, stored on this machine
+Exec=xdg-open file:///usr/share/thadd/website/index.html
+Icon=thadd-logo
+Categories=Network;WebBrowser;
+Terminal=false
+DESK
+    echo "  · website -> /usr/share/thadd/website (offline copy, OS at ../desktop)"
+else
+    echo "  · no website staged, skipping"
+fi

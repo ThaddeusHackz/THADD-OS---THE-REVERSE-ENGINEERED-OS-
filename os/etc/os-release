@@ -1,7 +1,7 @@
-PRETTY_NAME="THADD OS 4.0 (nebula-prime)"
+PRETTY_NAME="THADD OS 4.2 (nebula-prime)"
 NAME="THADD OS"
-VERSION="4.0 (nebula-prime)"
-VERSION_ID="4.0"
+VERSION="4.2 (nebula-prime)"
+VERSION_ID="4.2"
 ID=thadd
 ID_LIKE="debian ubuntu parrot kali"
 HOME_URL="https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-"

@@ -154,7 +154,7 @@ msfconsole -q -x 'use exploit/multi/handler; run'   # catch the shell
     body: `
 ## Bring your Groq key, get an operator
 
-JARVIS is an agent, not a chatbot. It streams from **Groq** (llama-3.3-70b-versatile by default, plus Mixtral, Gemma2, DeepSeek-R1, Qwen 2.5 and Llama 3.1 8B-Instant) and calls **16 real OS tools**:
+JARVIS is an agent, not a chatbot. It streams from **Groq** (GPT-OSS 120B by default, plus GPT-OSS 20B, Qwen 3.8 27B and GPT-OSS Safeguard 20B — Groq retired the Llama/Mixtral-era models in 2026) and calls **16 real OS tools**:
 
 | Tool | What it does |
 |---|---|

@@ -245,7 +245,7 @@ def run_prompt(prompt: str, cfg: Config, history: list[dict] | None = None,
 
 
 def args_model(cfg: Config) -> str:
-    return str(os.environ.get("THADD_AI_MODEL") or cfg.get("ai", "model") or "llama-3.3-70b-versatile")
+    return str(os.environ.get("THADD_AI_MODEL") or cfg.get("ai", "model") or "openai/gpt-oss-120b")
 
 
 # ------------------------------------------------------------------- subcommands

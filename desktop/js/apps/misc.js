@@ -173,7 +173,7 @@ function mail() {
   const msgs = [
     ["GitHub", "Your ISO workflow succeeded", "build-thadd-os #42 completed in 11m 38s — artifact thadd-os-2.0.iso (2.94 GB) uploaded."],
     ["HackTheBox", "New machine: Meta (Linux, Medium)", "Season 7 begins. Note: THADD OS ships the full arsenal — good luck out there."],
-    ["Groq", "You’re on the free tier with 14,400 req/day", "llama-3.3-70b-versatile is ready. Copy your key into JARVIS settings."],
+    ["Groq", "You’re on the free tier with 14,400 req/day", "GPT-OSS 120B is ready. Copy your key into QODER settings."],
     ["Thadd", "Re: VirtualBox performance", "Enable EFI + VMSVGA + 3D accel, 2 CPUs, 4 GB RAM. The shell runs at 60fps then."],
   ];
   for (const [f, s, b] of msgs) main.append(el("div", { class: "mail-item" },
@@ -377,7 +377,7 @@ function about(args, win) {
     ["Kernel", "6.9.7-thadd-hardened (KSPP, lockdown=confidentiality)"],
     ["Desktop", "THADD Shell 2.0 — Sequoia × Fluent hybrid"],
     ["Security", "THADD Shield STRICT · 47 rules · score 98/100 (A+)"],
-    ["AI", "JARVIS 2.0 · Groq · llama-3.3-70b-versatile · 16 OS tools"],
+    ["AI", "QODER 4 · Groq · GPT-OSS 120B · 35 OS tools"],
     ["Arsenal", "Parrot 6.3 meta + THADD offensive pack (600+ tools)"],
     ["Serial", "THADD-2E1A-9C4D-NEBULA-PRIME"],
     ["Repository", "github.com/ThaddeusHackz/RDP-universal-"],

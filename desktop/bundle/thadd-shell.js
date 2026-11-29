@@ -1633,7 +1633,7 @@ alias iso='thadd iso'
         LANG: "en_GH.UTF-8",
         EDITOR: "code",
         THADD_SHIELD: "strict",
-        GROQ_MODEL: store.get("ai.model", "llama-3.3-70b-versatile")
+        GROQ_MODEL: store.get("ai.model", "openai/gpt-oss-120b")
       },
       history: store.get("term.history", ["sudo thadd doctor", "neofetch", "ls -la ~/thadd-os"]),
       histIdx: -1,
@@ -2451,7 +2451,7 @@ xrdp       1402 root  5u    IPv4  28413      0t0  TCP *:3389 (LISTEN)`));
         "kernel: Spectre/Meltdown mitigations ACTIVE · KPTI on · Retpoline on",
         "thadd-shield[412]: strict profile engaged — 47 hardening rules, 3 syscall filters",
         'kernel: audit: type=1400 apparmor="STATUS" profile="thadd-jarvis"',
-        "thadd-jarvis[1201]: Groq backend online — model llama-3.3-70b-versatile",
+        "thadd-jarvis[1201]: Groq backend online — model openai/gpt-oss-120b",
         "systemd[1]: Started THADD Shield hardening daemon.",
         "NetworkManager[688]: <info> device (eth0): state change: activated (reason 'none')",
         "kernel: eth0: THADD-DNS resolver 1.1.1.1 DoH established",
@@ -2991,8 +2991,8 @@ Receiving objects: 100% (1284/1284), 4.12 MiB | 8.20 MiB/s, done.
 Resolving deltas: 100% (412/412), done.`, "t-ok");
           return;
         case "diff":
-          emit2(`\x1B[31m-  const model = "mixtral-8x7b-32768"\x1B[0m
-\x1B[32m+  const model = "llama-3.3-70b-versatile"\x1B[0m`);
+          emit2(`\x1B[31m-  const model = "openai/gpt-oss-20b"\x1B[0m
+\x1B[32m+  const model = "openai/gpt-oss-120b"\x1B[0m`);
           return;
         case "init":
           emit2("Initialized empty Git repository in " + S.cwd + "/.git/", "t-ok");
@@ -3191,7 +3191,7 @@ thadd-jarvis.exe              1201 Console                    1     96,700 K`));
             ["Package signatures", "PASS", "2,147 packages, 0 unsigned"],
             ["Rootkit scan (rkhunter)", "PASS", "no suspicious files, 0 warnings"],
             ["AIDE file integrity", "PASS", "last run 4h ago, 0 changed binaries"],
-            ["JARVIS AI backend", "PASS", "Groq online · llama-3.3-70b-versatile"],
+            ["JARVIS AI backend", "PASS", "Groq online · openai/gpt-oss-120b"],
             ["Display server", "PASS", "Xvnc + XFCE + THADD shell compositor"],
             ["RDP + web portal", "PASS", "3389/tcp and 8443/tcp healthy"],
             ["Time sync", "PASS", "chrony, offset 0.00041s"],
@@ -3341,7 +3341,7 @@ thadd-jarvis.exe              1201 Console                    1     96,700 K`));
           emit2(`THADD OS        2.0.0 "Nebula Prime"
 Kernel          6.9.7-thadd-hardened (KSPP)
 Shell/compositor THADD Shell 2.0 (Sequoia×Fluent)
-AI              JARVIS 2.0 · Groq llama-3.3-70b-versatile
+AI              JARVIS 2.0 · Groq openai/gpt-oss-120b
 Arsenal         Parrot 6.3 meta + THADD offensive pack
 Base            Debian 12 bookworm + Ubuntu/Debian/macOS/Windows compat layers
 Build           ${(/* @__PURE__ */ new Date()).toISOString()}
@@ -3369,13 +3369,13 @@ Repo            github.com/ThaddeusHackz/RDP-universal-`);
 \x1B[33m(offline reasoning — add a Groq API key in JARVIS for live models)\x1B[0m`, "t-dim");
         return;
       }
-      emit2("… contacting Groq (llama-3.3-70b-versatile)", "t-dim");
+      emit2("… contacting Groq (openai/gpt-oss-120b)", "t-dim");
       try {
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
           body: JSON.stringify({
-            model: store.get("ai.model", "llama-3.3-70b-versatile"),
+            model: store.get("ai.model", "openai/gpt-oss-120b"),
             messages: [
               { role: "system", content: "You are JARVIS, the THADD OS assistant, answering inside a terminal. Be concise, use plain text, no markdown headers." },
               { role: "user", content: prompt3 }
@@ -3426,7 +3426,7 @@ Repo            github.com/ThaddeusHackz/RDP-universal-`);
         `You asked: “${p}”`,
         "",
         "Offline reasoning engines are limited — plug in your Groq API key (JARVIS window → ⚙) and I will answer with",
-        "llama-3.3-70b-versatile at ~275 tokens/sec, with full access to your files, terminal and OS controls.",
+        "openai/gpt-oss-120b at ~275 tokens/sec, with full access to your files, terminal and OS controls.",
         "",
         "Meanwhile, useful starting points:",
         "  thadd doctor     · full system diagnostic",
@@ -4013,7 +4013,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
     const S2 = {
       tabs: [{ id: uid(), title: "New Tab", url: "thadd://start", history: [] }],
       active: 0,
-      bookmarks: store.get("bw.bookmarks", ["thadd://start", "https://github.com/ThaddeusHackz/RDP-universal-"])
+      bookmarks: store.get("bw.bookmarks", ["thadd://start", "https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-"])
     };
     const tabsBar = el("div", { class: "bw-tabs" });
     const url = el("input", { spellcheck: "false", placeholder: `Search ${P.name} or enter address` });
@@ -4126,7 +4126,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
       page.className = "bw-page";
       page.innerHTML = "";
       if (u === "thadd://start") return startPage();
-      if (u === "thadd://docs" || u.includes("github.com/ThaddeusHackz/RDP-universal-")) return repoPage();
+      if (u === "thadd://docs" || u.includes("github.com/ThaddeusHackz/THADD-OS")) return repoPage();
       if (u.startsWith("thadd://")) return thaddPage(u.split("://")[1]);
       if (/duckduckgo\.com\/\?q=/.test(u)) return searchPage(decodeURIComponent(u.split("q=")[1] || ""), "DuckDuckGo");
       if (/google\.com\/search/.test(u)) return searchPage(decodeURIComponent(u.split("q=")[1] || ""), "Google");
@@ -4155,7 +4155,7 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
         ["✦", "THADD Docs", "the OS manual", "thadd://docs"],
         ["💿", "Build the ISO", "live-build pipeline", "thadd://iso"],
         ["🛡", "THADD Shield", "security centre", "thadd://shield"],
-        ["🐙", "GitHub repo", "source + releases", "https://github.com/ThaddeusHackz/RDP-universal-"],
+        ["🐙", "GitHub repo", "source + releases", "https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-"],
         ["🎯", "HackTheBox", "lab targets", "https://app.hackthebox.com"],
         ["💥", "Exploit-DB", "CVE → PoC", "https://www.exploit-db.com"],
         ["📚", "Stack Overflow", "ask the hive", "https://stackoverflow.com"],
@@ -4204,10 +4204,10 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
     }
     function repoPage() {
       fakePage(
-        "ThaddeusHackz / RDP-universal-",
+        "ThaddeusHackz / THADD-OS",
         "github.com · cached offline mirror",
         [
-          card2("THADD OS 2.0 “Nebula Prime” — One OS. All the Best.", [
+          card2("THADD OS 4.0 “Flow Gate” — One OS. Every Capability.", [
             "A complete Linux operating system: bootable ISO, live-build pipeline, macOS Sequoia × Windows 11 hybrid shell, Parrot Security arsenal, JARVIS Groq AI, and a cloud edition that runs in Docker.",
             "",
             "★ 1.2k   ⑂ 214   Issues 7   Releases 3   MIT"
@@ -4218,8 +4218,8 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
             "v1.8.0 Parrot Mix — offensive toolchain edition"
           ]),
           card2("Quick start", [
-            "git clone https://github.com/ThaddeusHackz/RDP-universal-.git",
-            "cd RDP-universal- && sudo ./os/tools/install-deps.sh",
+            "git clone https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-.git",
+            "cd THADD-OS---THE-REVERSE-ENGINEERED-OS- && sudo ./iso/build.sh",
             "thadd iso build      # produces the bootable ISO",
             'VBoxManage startvm "THADD OS"'
           ])
@@ -4348,21 +4348,47 @@ devtmpfs on /dev type devtmpfs (rw,nosuid,size=8129M)
           return u;
         }
       })();
-      fakePage(host, "live page · sandboxed", [
-        card2("This site refuses to be embedded in a preview iframe", [
-          `${host} sends X-Frame-Options / CSP frame-ancestors headers, so a browser cannot render it inside the THADD shell in this demo (this is a browser security rule, not an OS limitation).`,
-          "",
-          "Inside the real THADD OS (and the ISO), any site loads natively in Firefox/Chromium/Brave/Tor."
-        ]),
-        card2("Actions", [])
-      ]);
-      const box2 = el(
+      const wrap3 = el("div", { style: { display: "flex", flexDirection: "column", height: "100%" } });
+      const status = el("div", { class: "dim", style: { padding: "6px 12px", fontSize: "12px" }, text: `Loading ${host}…` });
+      const frame = el("iframe", {
+        src: u,
+        title: host,
+        sandbox: "allow-scripts allow-same-origin allow-forms allow-popups",
+        referrerpolicy: "no-referrer",
+        style: { flex: "1", width: "100%", border: "0", background: "#fff", borderRadius: "0 0 10px 10px" }
+      });
+      frame.addEventListener("load", () => {
+        status.textContent = `${host} loaded — if the frame looks blank, the site blocks embedding; use Reader View or Open in real tab.`;
+      });
+      const bar2 = el(
         "div",
-        { style: { display: "flex", gap: "9px", marginTop: "10px" } },
-        el("button", { class: "btn primary", text: "Open in a real browser tab ↗", onclick: () => window.open(u, "_blank", "noopener") }),
-        el("button", { class: "btn", text: "Copy URL", onclick: () => navigator.clipboard?.writeText(u).then(() => toast("URL copied", u)) })
+        { style: { display: "flex", gap: "8px", padding: "8px 12px", flexWrap: "wrap", alignItems: "center" } },
+        status,
+        el("button", { class: "btn mini", text: "📖 Reader View", onclick: () => readerView(u, frame, status) }),
+        el("button", { class: "btn mini", text: "↗ Open in real tab", onclick: () => window.open(u, "_blank", "noopener") }),
+        el("button", { class: "btn mini", text: "Copy URL", onclick: () => navigator.clipboard?.writeText(u).then(() => toast("URL copied", u)) })
       );
-      page.querySelector("div").append(box2);
+      wrap3.append(bar2, frame);
+      page.append(wrap3);
+    }
+    async function readerView(u, frame, status) {
+      status.textContent = "Reader View: fetching readable text…";
+      try {
+        const r = await fetch("https://r.jina.ai/" + u, { headers: { "Accept": "text/plain" } });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const txt = await r.text();
+        frame.removeAttribute("src");
+        frame.srcdoc = "<meta charset=utf-8><style>body{font:16px/1.7 Georgia,serif;max-width:720px;margin:32px auto;padding:0 20px;color:#1c2430}pre{white-space:pre-wrap}</style><pre></pre>";
+        setTimeout(() => {
+          try {
+            frame.contentDocument.querySelector("pre").textContent = txt.slice(0, 6e4);
+          } catch {
+          }
+        }, 60);
+        status.textContent = "Reader View — extracted text (images and scripts stripped).";
+      } catch (e) {
+        status.textContent = "Reader View failed (" + e.message + ") — the page may need JavaScript. Open it in a real tab instead.";
+      }
     }
     function card2(title, lines) {
       const c2 = el("div", { class: "st-card", style: { marginBottom: "14px" } });
@@ -4876,7 +4902,7 @@ ${offlinePlan(S2.history.at(-1)?.content || "")}`);
       if (/file|folder|organis|tidy|download|document|create|write/.test(s)) return "Here's what I can do right now with your files (I have full read/write access):\n\n• ~/Documents — notes, the THADD OS guide\n• ~/Downloads — contains thadd-os-2.0.iso (2.9 GB)\n• ~/thadd-os — the ISO pipeline (tools/build-iso.sh, os/config, Makefile)\n\nAdd your Groq API key (⚙ in the QODER header) and I'll actually execute multi-step file work with live model reasoning instead of this canned plan.";
       if (/iso|virtualbox|vm|boot|install/.test(s)) return "To boot THADD OS in VirtualBox:\n\n1. Build: `thadd iso build` (10 stages, ~12 min) or download from Releases.\n2. New VM → Linux/Debian 64-bit → 2048 MB RAM, 2 CPUs, 25 GB VDI.\n3. Settings → System → enable EFI; Display → VMSVGA, 128 MB VRAM, 3D on.\n4. Attach thadd-os-2.0.iso, boot, pick “THADD OS Live” or “Install”.\n5. Login thadd/thadd, then run `thadd doctor` inside the OS.\n\nWould you like me to open the ISO guide window?";
       if (/hello|hi|hey|jarvis|qoder/.test(s)) return "QODER online. I have full OS access: files, terminal (180+ commands), apps, Shield security, and the Parrot arsenal. Ask me to *do* something rather than describe it — e.g. “create a recon script and run nmap”.";
-      return "I'm in offline reasoning mode (no Groq key set). Add your key via the ⚙ button and I'll answer that with llama-3.3-70b-versatile while using real OS tools.\n\nIn the meantime I can still: run any terminal command, list/read/write files, launch apps, change settings and run security scans — the tool layer works without the model.";
+      return "I'm in offline reasoning mode (no Groq key set). Add your key via the ⚙ button and I'll answer that with GPT-OSS 120B while using real OS tools.\n\nIn the meantime I can still: run any terminal command, list/read/write files, launch apps, change settings and run security scans — the tool layer works without the model.";
     }
     if (args2.prompt) {
       ta.value = args2.prompt;
@@ -4898,12 +4924,10 @@ ${offlinePlan(S2.history.at(-1)?.content || "")}`);
       init_wm();
       GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
       MODELS = [
-        { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B Versatile", tag: "best all-round · tools" },
-        { id: "llama-3.1-8b-instant", name: "Llama 3.1 8B Instant", tag: "fastest · 900 tok/s" },
-        { id: "mixtral-8x7b-32768", name: "Mixtral 8x7B", tag: "long context 32k" },
-        { id: "gemma2-9b-it", name: "Gemma2 9B", tag: "Google · light" },
-        { id: "deepseek-r1-distill-llama-70b", name: "DeepSeek R1 Distill 70B", tag: "reasoning" },
-        { id: "qwen-2.5-32b", name: "Qwen 2.5 32B", tag: "multilingual" }
+        { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Groq)", tag: "flagship · tools · ~500 tok/s" },
+        { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (Groq)", tag: "fastest · ~1000 tok/s" },
+        { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B (preview)", tag: "balanced · multilingual" },
+        { id: "openai/gpt-oss-safeguard-20b", name: "GPT-OSS Safeguard 20B", tag: "safety-tuned" }
       ];
       TOOLS = [
         { type: "function", function: {
@@ -6216,7 +6240,7 @@ Review it, fix bugs, and improve it. If you change it, write the improved versio
     const model = el(
       "select",
       { style: { padding: "9px", borderRadius: "9px", background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)" } },
-      ...["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768", "gemma2-9b-it", "deepseek-r1-distill-llama-70b", "qwen-2.5-32b"].map((m) => el("option", { selected: store.get("ai.model", "llama-3.3-70b-versatile") === m, text: m }))
+      ...["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-safeguard-20b"].map((m) => el("option", { selected: store.get("ai.model", "openai/gpt-oss-120b") === m, text: m }))
     );
     w.append(el(
       "div",
@@ -6551,7 +6575,7 @@ Licence     MIT — One OS. All the Best.`
       table.append(el("div", {
         class: "mute",
         style: { fontSize: "11.6px", marginTop: "8px" },
-        text: `${proc.length} processes · ${windows.size} windows · ${store.get("ai.model", "llama-3.3-70b-versatile")} loaded in JARVIS`
+        text: `${proc.length} processes · ${windows.size} windows · ${store.get("ai.model", "openai/gpt-oss-120b")} loaded in JARVIS`
       }));
     }
     function renderTasks() {
@@ -7581,7 +7605,7 @@ msfconsole -q -x 'use exploit/multi/handler; run'   # catch the shell
           body: `
 ## Bring your Groq key, get an operator
 
-JARVIS is an agent, not a chatbot. It streams from **Groq** (llama-3.3-70b-versatile by default, plus Mixtral, Gemma2, DeepSeek-R1, Qwen 2.5 and Llama 3.1 8B-Instant) and calls **16 real OS tools**:
+JARVIS is an agent, not a chatbot. It streams from **Groq** (GPT-OSS 120B by default, plus GPT-OSS 20B, Qwen 3.8 27B and GPT-OSS Safeguard 20B — Groq retired the Llama/Mixtral-era models in 2026) and calls **16 real OS tools**:
 
 | Tool | What it does |
 |---|---|
@@ -7996,7 +8020,7 @@ ${ta.value.slice(0, 2e3)}` }) }),
     const msgs = [
       ["GitHub", "Your ISO workflow succeeded", "build-thadd-os #42 completed in 11m 38s — artifact thadd-os-2.0.iso (2.94 GB) uploaded."],
       ["HackTheBox", "New machine: Meta (Linux, Medium)", "Season 7 begins. Note: THADD OS ships the full arsenal — good luck out there."],
-      ["Groq", "You’re on the free tier with 14,400 req/day", "llama-3.3-70b-versatile is ready. Copy your key into JARVIS settings."],
+      ["Groq", "You’re on the free tier with 14,400 req/day", "GPT-OSS 120B is ready. Copy your key into QODER settings."],
       ["Thadd", "Re: VirtualBox performance", "Enable EFI + VMSVGA + 3D accel, 2 CPUs, 4 GB RAM. The shell runs at 60fps then."]
     ];
     for (const [f, s, b] of msgs) main.append(el(
@@ -8296,7 +8320,7 @@ ${ta.value.slice(0, 2e3)}` }) }),
       ["Kernel", "6.9.7-thadd-hardened (KSPP, lockdown=confidentiality)"],
       ["Desktop", "THADD Shell 2.0 — Sequoia × Fluent hybrid"],
       ["Security", "THADD Shield STRICT · 47 rules · score 98/100 (A+)"],
-      ["AI", "JARVIS 2.0 · Groq · llama-3.3-70b-versatile · 16 OS tools"],
+      ["AI", "QODER 4 · Groq · GPT-OSS 120B · 35 OS tools"],
       ["Arsenal", "Parrot 6.3 meta + THADD offensive pack (600+ tools)"],
       ["Serial", "THADD-2E1A-9C4D-NEBULA-PRIME"],
       ["Repository", "github.com/ThaddeusHackz/RDP-universal-"],
@@ -8638,7 +8662,7 @@ ${repo.modified.map((f) => "        modified:   " + f).join("\n") || "  (clean)"
             print2("commit 9f4c2ab (HEAD -> main, origin/main)\nAuthor: Thadd <thadd@thadd.os>\nDate:   " + (/* @__PURE__ */ new Date()).toString() + "\n\n    feat(os): THADD OS 2.0 Nebula Prime\n\ncommit 4c1e88f\n    feat(desktop): Sequoia×Fluent shell\n\ncommit eac0929\n    ci: fresh desktop screenshot");
             return;
           case "diff":
-            print2('diff --git a/desktop/js/apps/jarvis.js b/desktop/js/apps/jarvis.js\n@@ -12,7 +12,7 @@\n-  const model = "mixtral-8x7b-32768"\n+  const model = "llama-3.3-70b-versatile"\n+  tools: TOOLS, tool_choice: "auto"');
+            print2('diff --git a/desktop/js/apps/jarvis.js b/desktop/js/apps/jarvis.js\n@@ -12,7 +12,7 @@\n-  const model = "openai/gpt-oss-20b"\n+  const model = "openai/gpt-oss-120b"\n+  tools: TOOLS, tool_choice: "auto"');
             return;
           case "branch":
             print2("* main\n  arena/6e1ad65e-rdp-universal\n  feat/parrot-arsenal\n  release/2.0");
@@ -8751,7 +8775,7 @@ Fast-forward
       { style: { padding: "8px", borderRadius: "8px", background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)" } },
       ...["GET", "POST", "PUT", "PATCH", "DELETE"].map((m) => el("option", { text: m }))
     );
-    const body = el("textarea", { class: "ed-code", style: { height: "130px", marginTop: "10px" }, text: '{\n  "model": "llama-3.3-70b-versatile",\n  "messages": [{"role":"user","content":"ping"}]\n}' });
+    const body = el("textarea", { class: "ed-code", style: { height: "130px", marginTop: "10px" }, text: '{\n  "model": "openai/gpt-oss-120b",\n  "messages": [{"role":"user","content":"ping"}]\n}' });
     const out2 = el("pre", { class: "sec-out", text: "(response appears here)" });
     const send = el("button", { class: "btn primary", text: "Send →", onclick: async () => {
       out2.textContent = "Sending…";
@@ -8867,7 +8891,7 @@ ${ta.value}` }) })),
       ["kernel", "THADD OS 2.0 (Nebula Prime) 6.9.7-thadd-hardened booting — secure boot verified"],
       ["thadd-shield", "strict profile engaged — 47 rules, 3 syscall filters, lockdown=confidentiality"],
       ["systemd", "Reached target multi-user.target"],
-      ["thadd-jarvis", "Groq backend online — llama-3.3-70b-versatile, 16 OS tools armed"],
+      ["thadd-jarvis", "Groq backend online — openai/gpt-oss-120b, 35 OS tools armed"],
       ["xrdp", "RDP server listening on 3389"],
       ["nginx", "/healthz 200 — portal up"],
       ["thadd-vault", "sealed 118 secrets · auto-lock 15m"],

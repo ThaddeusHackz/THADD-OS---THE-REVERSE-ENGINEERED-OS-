@@ -804,7 +804,7 @@ def scene_settings(c: Canvas, page: str = "appearance"):
         c.text((nx + 16, body[1] + 90), "gsk_••••••••••••••••••••••••3f9a", size=13, mono=True, color=DIM)
         c.pill((body[2] - 320, body[1] + 84), "Test connection ✔ 142 ms", fill=(*OK, 70), fg=(170, 240, 190), size=12)
         c.pill((body[2] - 150, body[1] + 84), "Save", fill=(*ACCENT, 200), size=12, bold=True)
-        rows = [("Model", "llama-3.3-70b-versatile", "flagship · 128k context"),
+        rows = [("Model", "openai/gpt-oss-120b", "flagship · 131k context"),
                 ("Autonomy", "confirm", "ask before changing the system"),
                 ("Auto-snapshot before AI writes", "on", "restore points protect your files"),
                 ("Offline fallback", "on", "works without a network"),

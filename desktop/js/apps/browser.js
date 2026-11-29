@@ -19,7 +19,7 @@ export function build(args = {}, win, meta) {
   const P = PROFILE[win._app] || PROFILE.browser;
   const S = {
     tabs: [{ id: uid(), title: "New Tab", url: "thadd://start", history: [] }],
-    active: 0, bookmarks: store.get("bw.bookmarks", ["thadd://start", "https://github.com/ThaddeusHackz/RDP-universal-"]),
+    active: 0, bookmarks: store.get("bw.bookmarks", ["thadd://start", "https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-"]),
   };
 
   const tabsBar = el("div", { class: "bw-tabs" });
@@ -89,7 +89,7 @@ export function build(args = {}, win, meta) {
     page.className = "bw-page";
     page.innerHTML = "";
     if (u === "thadd://start") return startPage();
-    if (u === "thadd://docs" || u.includes("github.com/ThaddeusHackz/RDP-universal-")) return repoPage();
+    if (u === "thadd://docs" || u.includes("github.com/ThaddeusHackz/THADD-OS")) return repoPage();
     if (u.startsWith("thadd://")) return thaddPage(u.split("://")[1]);
     if (/duckduckgo\.com\/\?q=/.test(u)) return searchPage(decodeURIComponent(u.split("q=")[1] || ""), "DuckDuckGo");
     if (/google\.com\/search/.test(u)) return searchPage(decodeURIComponent(u.split("q=")[1] || ""), "Google");
@@ -114,7 +114,7 @@ export function build(args = {}, win, meta) {
       ["✦", "THADD Docs", "the OS manual", "thadd://docs"],
       ["💿", "Build the ISO", "live-build pipeline", "thadd://iso"],
       ["🛡", "THADD Shield", "security centre", "thadd://shield"],
-      ["🐙", "GitHub repo", "source + releases", "https://github.com/ThaddeusHackz/RDP-universal-"],
+      ["🐙", "GitHub repo", "source + releases", "https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-"],
       ["🎯", "HackTheBox", "lab targets", "https://app.hackthebox.com"],
       ["💥", "Exploit-DB", "CVE → PoC", "https://www.exploit-db.com"],
       ["📚", "Stack Overflow", "ask the hive", "https://stackoverflow.com"],
@@ -149,8 +149,8 @@ export function build(args = {}, win, meta) {
   }
 
   function repoPage() {
-    fakePage("ThaddeusHackz / RDP-universal-", "github.com · cached offline mirror",
-      [card("THADD OS 2.0 “Nebula Prime” — One OS. All the Best.", [
+    fakePage("ThaddeusHackz / THADD-OS", "github.com · cached offline mirror",
+      [card("THADD OS 4.0 “Flow Gate” — One OS. Every Capability.", [
         "A complete Linux operating system: bootable ISO, live-build pipeline, macOS Sequoia × Windows 11 hybrid shell, Parrot Security arsenal, JARVIS Groq AI, and a cloud edition that runs in Docker.",
         "",
         "★ 1.2k   ⑂ 214   Issues 7   Releases 3   MIT",
@@ -158,8 +158,8 @@ export function build(args = {}, win, meta) {
       card("Releases", ["v2.0.0 Nebula Prime — thadd-os-2.0-nebula-prime-amd64.iso (2.94 GB, sha256 9f4c2ab4…)",
         "v1.9.0 Cloud Image — Docker/Railway one-click",
         "v1.8.0 Parrot Mix — offensive toolchain edition"]),
-      card("Quick start", ["git clone https://github.com/ThaddeusHackz/RDP-universal-.git",
-        "cd RDP-universal- && sudo ./os/tools/install-deps.sh",
+      card("Quick start", ["git clone https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-.git",
+        "cd THADD-OS---THE-REVERSE-ENGINEERED-OS- && sudo ./iso/build.sh",
         "thadd iso build      # produces the bootable ISO",
         "VBoxManage startvm \"THADD OS\""])]);
   }
@@ -245,19 +245,41 @@ export function build(args = {}, win, meta) {
         "▶ Parrot arsenal on THADD OS: 600 tools (31:07)  63k views"])]);
   }
   function genericPage(u) {
+    // Real browsing: actually load the page in a sandboxed frame.  Sites that
+    // send X-Frame-Options/CSP frame-ancestors will stay blank — that is a web
+    // security rule, so the bar below offers Reader View and a real tab.
     const host = (() => { try { return new URL(u).hostname; } catch { return u; } })();
-    fakePage(host, "live page · sandboxed", [
-      card("This site refuses to be embedded in a preview iframe", [
-        `${host} sends X-Frame-Options / CSP frame-ancestors headers, so a browser cannot render it inside the THADD shell in this demo (this is a browser security rule, not an OS limitation).`,
-        "",
-        "Inside the real THADD OS (and the ISO), any site loads natively in Firefox/Chromium/Brave/Tor.",
-      ]),
-      card("Actions", []),
-    ]);
-    const box = el("div", { style: { display: "flex", gap: "9px", marginTop: "10px" } },
-      el("button", { class: "btn primary", text: "Open in a real browser tab ↗", onclick: () => window.open(u, "_blank", "noopener") }),
-      el("button", { class: "btn", text: "Copy URL", onclick: () => navigator.clipboard?.writeText(u).then(() => toast("URL copied", u)) }));
-    page.querySelector("div").append(box);
+    const wrap = el("div", { style: { display: "flex", flexDirection: "column", height: "100%" } });
+    const status = el("div", { class: "dim", style: { padding: "6px 12px", fontSize: "12px" }, text: `Loading ${host}…` });
+    const frame = el("iframe", {
+      src: u, title: host,
+      sandbox: "allow-scripts allow-same-origin allow-forms allow-popups",
+      referrerpolicy: "no-referrer",
+      style: { flex: "1", width: "100%", border: "0", background: "#fff", borderRadius: "0 0 10px 10px" },
+    });
+    frame.addEventListener("load", () => { status.textContent = `${host} loaded — if the frame looks blank, the site blocks embedding; use Reader View or Open in real tab.`; });
+    const bar = el("div", { style: { display: "flex", gap: "8px", padding: "8px 12px", flexWrap: "wrap", alignItems: "center" } },
+      status,
+      el("button", { class: "btn mini", text: "📖 Reader View", onclick: () => readerView(u, frame, status) }),
+      el("button", { class: "btn mini", text: "↗ Open in real tab", onclick: () => window.open(u, "_blank", "noopener") }),
+      el("button", { class: "btn mini", text: "Copy URL", onclick: () => navigator.clipboard?.writeText(u).then(() => toast("URL copied", u)) }));
+    wrap.append(bar, frame);
+    page.append(wrap);
+  }
+
+  async function readerView(u, frame, status) {
+    status.textContent = "Reader View: fetching readable text…";
+    try {
+      const r = await fetch("https://r.jina.ai/" + u, { headers: { "Accept": "text/plain" } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const txt = await r.text();
+      frame.removeAttribute("src");
+      frame.srcdoc = "<meta charset=utf-8><style>body{font:16px/1.7 Georgia,serif;max-width:720px;margin:32px auto;padding:0 20px;color:#1c2430}pre{white-space:pre-wrap}</style><pre></pre>";
+      setTimeout(() => { try { frame.contentDocument.querySelector("pre").textContent = txt.slice(0, 60000); } catch {} }, 60);
+      status.textContent = "Reader View — extracted text (images and scripts stripped).";
+    } catch (e) {
+      status.textContent = "Reader View failed (" + e.message + ") — the page may need JavaScript. Open it in a real tab instead.";
+    }
   }
 
   function card(title, lines) {

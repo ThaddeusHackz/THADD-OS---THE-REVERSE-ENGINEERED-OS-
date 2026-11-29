@@ -13,12 +13,10 @@ import { windows } from "../wm.js";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MODELS = [
-  { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B Versatile", tag: "best all-round · tools" },
-  { id: "llama-3.1-8b-instant", name: "Llama 3.1 8B Instant", tag: "fastest · 900 tok/s" },
-  { id: "mixtral-8x7b-32768", name: "Mixtral 8x7B", tag: "long context 32k" },
-  { id: "gemma2-9b-it", name: "Gemma2 9B", tag: "Google · light" },
-  { id: "deepseek-r1-distill-llama-70b", name: "DeepSeek R1 Distill 70B", tag: "reasoning" },
-  { id: "qwen-2.5-32b", name: "Qwen 2.5 32B", tag: "multilingual" },
+  { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Groq)", tag: "flagship · tools · ~500 tok/s" },
+  { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (Groq)", tag: "fastest · ~1000 tok/s" },
+  { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B (preview)", tag: "balanced · multilingual" },
+  { id: "openai/gpt-oss-safeguard-20b", name: "GPT-OSS Safeguard 20B", tag: "safety-tuned" },
 ];
 
 /* ═══════════════════════════ THE OS TOOL LAYER ═══════════════════════════ */
@@ -411,7 +409,7 @@ I can read and write files, run anything in the terminal, launch apps, harden th
       "• ~/Documents — notes, the THADD OS guide\n• ~/Downloads — contains thadd-os-2.0.iso (2.9 GB)\n• ~/thadd-os — the ISO pipeline (tools/build-iso.sh, os/config, Makefile)\n\nAdd your Groq API key (⚙ in the QODER header) and I'll actually execute multi-step file work with live model reasoning instead of this canned plan.";
     if (/iso|virtualbox|vm|boot|install/.test(s)) return "To boot THADD OS in VirtualBox:\n\n1. Build: `thadd iso build` (10 stages, ~12 min) or download from Releases.\n2. New VM → Linux/Debian 64-bit → 2048 MB RAM, 2 CPUs, 25 GB VDI.\n3. Settings → System → enable EFI; Display → VMSVGA, 128 MB VRAM, 3D on.\n4. Attach thadd-os-2.0.iso, boot, pick “THADD OS Live” or “Install”.\n5. Login thadd/thadd, then run `thadd doctor` inside the OS.\n\nWould you like me to open the ISO guide window?";
     if (/hello|hi|hey|jarvis|qoder/.test(s)) return "QODER online. I have full OS access: files, terminal (180+ commands), apps, Shield security, and the Parrot arsenal. Ask me to *do* something rather than describe it — e.g. “create a recon script and run nmap”.";
-    return "I'm in offline reasoning mode (no Groq key set). Add your key via the ⚙ button and I'll answer that with llama-3.3-70b-versatile while using real OS tools.\n\nIn the meantime I can still: run any terminal command, list/read/write files, launch apps, change settings and run security scans — the tool layer works without the model.";
+    return "I'm in offline reasoning mode (no Groq key set). Add your key via the ⚙ button and I'll answer that with GPT-OSS 120B while using real OS tools.\n\nIn the meantime I can still: run any terminal command, list/read/write files, launch apps, change settings and run security scans — the tool layer works without the model.";
   }
 
   if (args.prompt) { ta.value = args.prompt; setTimeout(sendMsg, 240); }

@@ -1,4 +1,4 @@
-THADD OS 4.0 (nebula-prime) — Flow Gate Edition
+THADD OS 4.2 (nebula-prime) — Flow Gate Edition
 Base     : Debian 12 "bookworm" - live/hybrid BIOS+UEFI (single ISO <5 GB, zstd-19)
 Desktop  : THADD Shell 4.0 Flow Gate — WacOS Fusion 4 + FLOW OS flows + Trinity web layers
 Assist   : QODER 4 (main AI controller, memory + planner + flows) + JARVIS legacy alias
