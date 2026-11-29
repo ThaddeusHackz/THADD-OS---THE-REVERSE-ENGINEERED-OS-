@@ -1211,7 +1211,7 @@ alias iso='thadd iso'
       win2.classList.remove("max");
     } else {
       s.prev = { left: win2.style.left, top: win2.style.top, width: win2.style.width, height: win2.style.height };
-      Object.assign(win2.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 + "px" });
+      Object.assign(win2.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 - 56 + "px" });
       s.max = true;
       win2.classList.add("max");
     }
@@ -1226,12 +1226,12 @@ alias iso='thadd iso'
       return;
     }
     s.prevFull = { left: win2.style.left, top: win2.style.top, width: win2.style.width, height: win2.style.height };
-    Object.assign(win2.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 + "px" });
+    Object.assign(win2.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 - 56 + "px" });
     win2.classList.add("max");
     s.full = true;
   }
   function snapTo(win2, side) {
-    const top = 30, availH = innerHeight - top;
+    const top = 30, availH = innerHeight - top - 56;
     const full = "0px", hw = innerWidth / 2 + "px";
     const s = win2._state;
     if (!s.max) s.prev = { left: win2.style.left, top: win2.style.top, width: win2.style.width, height: win2.style.height };
@@ -1299,10 +1299,10 @@ alias iso='thadd iso'
       else if (ev.clientY >= innerHeight - SNAP_EDGE) armed = "bottom";
       if (armed) {
         const g = {
-          left: [0, 30, innerWidth / 2, innerHeight - 30],
-          right: [innerWidth / 2, 30, innerWidth / 2, innerHeight - 30],
-          top: [0, 30, innerWidth, innerHeight - 30],
-          bottom: [0, 30, innerWidth, innerHeight - 30]
+          left: [0, 30, innerWidth / 2, innerHeight - 30 - 56],
+          right: [innerWidth / 2, 30, innerWidth / 2, innerHeight - 30 - 56],
+          top: [0, 30, innerWidth, innerHeight - 30 - 56],
+          bottom: [0, 30, innerWidth, innerHeight - 30 - 56]
         }[armed];
         Object.assign(ghost.style, { display: "block", left: g[0] + "px", top: g[1] + "px", width: g[2] + "px", height: g[3] + "px" });
       } else ghost.style.display = "none";
@@ -1399,7 +1399,7 @@ alias iso='thadd iso'
       window.addEventListener("resize", () => {
         for (const w of windows.values()) {
           if (w._state.max || w._state.full) {
-            Object.assign(w.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 + "px" });
+            Object.assign(w.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 - 56 + "px" });
           } else {
             w.style.left = Math.min(parseInt(w.style.left), Math.max(0, innerWidth - 160)) + "px";
             w.style.top = Math.min(parseInt(w.style.top), Math.max(30, innerHeight - 80)) + "px";
@@ -9790,6 +9790,16 @@ ${ta.value}` }) })),
     const items = store.get("dock", DOCK_DEFAULT);
     const running = runningApps();
     dock.innerHTML = "";
+    const startBtn = el(
+      "button",
+      { class: "tb-btn tb-start", title: "Start — Launchpad" },
+      el("span", { class: "tb-start-glyph", text: "✦" }),
+      el("span", { class: "tb-start-label", text: "Start" })
+    );
+    startBtn.addEventListener("click", () => openLaunchpad());
+    const searchBtn = el("button", { class: "tb-btn tb-search", title: "Search apps, files, actions (⌘K)", text: "⌕ Search" });
+    searchBtn.addEventListener("click", () => openSpotlight());
+    dock.append(startBtn, searchBtn, el("div", { class: "dock-sep" }));
     for (const id of items) {
       if (id === "__sep") {
         dock.append(el("div", { class: "dock-sep" }));
@@ -9836,6 +9846,26 @@ ${ta.value}` }) })),
       });
       dock.append(d);
     }
+    dock.append(el("div", { class: "tb-spacer" }));
+    const aiBtn = el("button", { class: "tb-btn tb-ai", title: "JARVIS — Groq AI (gpt-oss-120b)", text: "✦ JARVIS" });
+    aiBtn.addEventListener("click", () => launch("jarvis"));
+    const deskBtn = el("button", { class: "tb-btn tb-desk", title: "Show desktop — minimise all windows", text: "▁" });
+    deskBtn.addEventListener("click", () => [...windows.values()].forEach((w) => {
+      if (!w._state.min) minimise(w);
+    }));
+    const tray = el(
+      "div",
+      { class: "tb-tray" },
+      aiBtn,
+      el(
+        "div",
+        { class: "tb-clock", title: longDate(/* @__PURE__ */ new Date()) },
+        el("span", { class: "tb-time", text: clock12(/* @__PURE__ */ new Date()) }),
+        el("span", { class: "tb-date", text: shortDate(/* @__PURE__ */ new Date()) })
+      ),
+      deskBtn
+    );
+    dock.append(tray);
   }
   function minimiseOrCycle(wins, front, nxt) {
     nxt ? focus(nxt) : Promise.resolve().then(() => (init_wm(), wm_exports)).then((m) => m.minimise(front));

@@ -647,3 +647,44 @@ body.tiny-mode .win, body.tiny-mode #dock, body.tiny-mode #menubar {
 *::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.38); background-clip: content-box; }
 .dock-item { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 18px rgba(0,0,0,.30); }
 @media (prefers-reduced-motion: reduce) { #dock::after, #menubar::after { animation: none; } }
+
+/* ═══════════ Fusion 4.2 · TASKBAR (the dock, fixed DOWN + upgraded) ═══════════
+   #dock is now a true bottom taskbar: pinned to the bottom edge, full width,
+   Start + Search on the left, app icons centre-left with running dots, and a
+   tray (JARVIS · live clock · show-desktop) on the right. Liquid Glass skin. */
+#dock { left: 0; right: 0; bottom: 0; top: auto; transform: none; width: 100%;
+  height: 56px; align-items: center; justify-content: flex-start; gap: 6px;
+  padding: 6px 10px; border-radius: 0; border-left: none; border-right: none; border-bottom: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05) 45%, rgba(0,0,0,.10)), var(--glass-strong);
+  box-shadow: 0 -12px 34px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.28); }
+#dock.smart-hidden { transform: translateY(82%); opacity: .3; }
+#dock.smart-hidden:hover { transform: none; opacity: 1; }
+#dock .dock-item { width: 40px; height: 40px; font-size: 21px; border-radius: 11px; flex: none; }
+#dock:hover .dock-item { transform: none; }
+#dock .dock-item:hover { transform: translateY(-5px) scale(1.13); margin: 0 3px; }
+#dock .dock-item.running { background: rgba(255,255,255,.10); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.dock-item .dot { bottom: 1px; }
+.dock-item.focused-app { background: rgba(255,255,255,.18); }
+.dock-sep { width: 1px; height: 30px; margin: 0 5px; flex: none;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.35), transparent); }
+.tb-spacer { flex: 1 1 auto; min-width: 8px; }
+.tb-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 40px;
+  padding: 0 13px; border-radius: 11px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.08); color: var(--text); font: 600 13px/1 var(--font);
+  cursor: pointer; transition: all .16s var(--ease); white-space: nowrap; }
+.tb-btn:hover { background: rgba(255,255,255,.18); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.tb-btn:active { transform: translateY(0) scale(.97); }
+.tb-start { background: linear-gradient(135deg, var(--accent), #8b5cf6); border-color: rgba(255,255,255,.25);
+  box-shadow: 0 4px 14px rgba(80,120,255,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+.tb-start:hover { background: linear-gradient(135deg, var(--accent), #a78bfa); }
+.tb-start-glyph { font-size: 16px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.tb-ai { color: #d9c8ff; }
+.tb-tray { flex: none; display: flex; align-items: center; gap: 8px; }
+.tb-clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.12;
+  padding: 4px 9px; border-radius: 10px; background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.10); min-width: 86px; }
+.tb-time { font: 700 13px/1.12 var(--font); letter-spacing: .02em; }
+.tb-date { font: 500 10.5px/1.12 var(--font); opacity: .72; }
+.tb-desk { width: 34px; padding: 0; justify-content: center; }
+@media (max-width: 900px) { .tb-start-label, .tb-search, .tb-date { display: none; } .tb-clock { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .tb-btn:hover, #dock .dock-item:hover { transform: none; } }
