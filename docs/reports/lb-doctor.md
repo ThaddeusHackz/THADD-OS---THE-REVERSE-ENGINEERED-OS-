@@ -1,14 +1,14 @@
 # live-build doctor
 
-- run: [46296120873](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46296120873)
-- commit: `91f52d768451a5bc2dceae632ac0d5257a26abe0`
+- run: [46299363802](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46299363802)
+- commit: `c5759e3de192bd23946f4aa6b6e5e3b77f8e3510`
 
 ```
 Unable to find image 'debian:bookworm' locally
 bookworm: Pulling from library/debian
 1e6e7ca511b9: Pulling fs layer
-a7a804e60b84: Download complete
 1e6e7ca511b9: Download complete
+a7a804e60b84: Download complete
 1e6e7ca511b9: Pull complete
 Digest: sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
 Status: Downloaded newer image for debian:bookworm
@@ -130,9 +130,49 @@ live-build: 20230502
 --win32-loader
 --zsync
 ===== ./auto/config =====
-auto/config exit code: 1
-[2026-11-29 18:35:51] lb config noauto --mode debian --distribution bookworm --parent-distribution bookworm --architecture amd64 --linux-flavours amd64 --archive-areas main contrib non-free non-free-firmware --parent-archive-areas main contrib non-free non-free-firmware --mirror-bootstrap http://deb.debian.org/debian/ --mirror-chroot http://deb.debian.org/debian/ --mirror-chroot-security http://security.debian.org/debian-security/ --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ --binary-image iso-hybrid --debian-installer none --memtest none --initramfs live-boot --apt-recommends false --apt-indices false --apt-options --yes --no-install-recommends -o Acquire::Retries=5 --debootstrap-options --variant=minbase --include=ca-certificates,apt-transport-https,gnupg --firmware-chroot true --compression zstd --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 19 --checksums sha256 --bootappend-live boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE --bootappend-live-failsafe boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11 --image-name THADD-OS-2026.11.29 --iso-application THADD OS 2026.11.29 — One OS. Every Capability. --iso-publisher THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS- --iso-volume THADD_OS --initsystem systemd --iso-preparer THADD OS build system <noreply@thadd.os> --uefi-secure-boot disable --bootloaders syslinux,grub-efi --zsync false
-E: You have specified an invalid value for LB_COMPRESSION (--compression).
+auto/config exit code: 0
+[2026-11-29 19:10:32] lb config noauto --mode debian --distribution bookworm --parent-distribution bookworm --architecture amd64 --linux-flavours amd64 --archive-areas main contrib non-free non-free-firmware --parent-archive-areas main contrib non-free non-free-firmware --mirror-bootstrap http://deb.debian.org/debian/ --mirror-chroot http://deb.debian.org/debian/ --mirror-chroot-security http://security.debian.org/debian-security/ --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ --binary-image iso-hybrid --debian-installer none --memtest none --initramfs live-boot --apt-recommends false --apt-indices false --apt-options --yes --no-install-recommends -o Acquire::Retries=5 --debootstrap-options --variant=minbase --include=ca-certificates,apt-transport-https,gnupg --firmware-chroot true --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 19 --checksums sha256 --bootappend-live boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE --bootappend-live-failsafe boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11 --image-name THADD-OS-2026.11.29 --iso-application THADD OS 2026.11.29 — One OS. Every Capability. --iso-publisher THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS- --iso-volume THADD_OS --initsystem systemd --iso-preparer THADD OS build system <noreply@thadd.os> --uefi-secure-boot disable --bootloaders syslinux,grub-efi --zsync false
+P: Updating config tree for a debian/bookworm/amd64 system
+P: Symlinking hooks...
 ===== generated config/common (head) =====
-(none)
+# config/common - common options for live-build(7)
+
+# Version of live-build used to build config (config format version)
+LB_CONFIGURATION_VERSION="20230502"
+
+# Set package manager
+LB_APT="apt"
+
+# Set proxy for HTTP connections
+LB_APT_HTTP_PROXY=""
+
+# Set apt/aptitude pipeline depth
+LB_APT_PIPELINE=""
+
+# Set apt/aptitude recommends
+LB_APT_RECOMMENDS="false"
+
+# Set apt/aptitude security
+LB_APT_SECURE="true"
+
+# Set apt/aptitude source entries in sources.list
+LB_APT_SOURCE_ARCHIVES="true"
+
+# Control cache
+LB_CACHE="true"
+
+# Control if downloaded package indices should be cached
+LB_CACHE_INDICES="false"
+
+# Control if downloaded packages files should be cached
+LB_CACHE_PACKAGES="true"
+
+# Control if completed stages should be cached
+LB_CACHE_STAGES="bootstrap"
+
+# Set debconf(1) frontend to use
+LB_DEBCONF_FRONTEND="noninteractive"
+
+# Set debconf(1) priority to use
+LB_DEBCONF_PRIORITY="critical"
 ```
