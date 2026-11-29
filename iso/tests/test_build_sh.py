@@ -41,7 +41,7 @@ CMD="$1"; shift
 if [ "$CMD" = "config" ]; then
   [ "${1:-}" = "noauto" ] && shift
   DIST=bullseye; PARENT=bullseye; ARCH=amd64; AREAS=main; PARENT_AREAS=main
-  BOOTLOADERS="syslinux"; COMPRESSION=xz; VOLUME=""; IMAGE_NAME=""; INITSYSTEM=sysvinit
+  BOOTLOADERS="syslinux"; COMPRESSION=xz; VOLUME=""; IMAGE_NAME=""; INITSYSTEM=sysvinit; SQTYPE=gzip; SQLEVEL=""
   BOOTAPPEND=""; MBOOT="http://deb.debian.org/debian/"; MCHROOT="$MBOOT"; MBIN="$MBOOT"
   while [ $# -gt 0 ]; do
     case "$1" in
@@ -52,6 +52,8 @@ if [ "$CMD" = "config" ]; then
       --parent-archive-areas) PARENT_AREAS="$2"; shift 2;;
       --bootloaders) BOOTLOADERS="$(printf '%s' "$2" | tr ',' ' ')"; shift 2;;
       --compression) COMPRESSION="$2"; shift 2;;
+      --chroot-squashfs-compression-type) SQTYPE="$2"; shift 2;;
+      --chroot-squashfs-compression-level) SQLEVEL="$2"; shift 2;;
       --iso-volume) VOLUME="$2"; shift 2;;
       --image-name) IMAGE_NAME="$2"; shift 2;;
       --initsystem) INITSYSTEM="$2"; shift 2;;
@@ -69,6 +71,7 @@ if [ "$CMD" = "config" ]; then
   printf 'LB_ARCHITECTURE="%s"\nLB_DISTRIBUTION="%s"\nLB_PARENT_DISTRIBUTION="%s"\nLB_ARCHIVE_AREAS="%s"\nLB_PARENT_ARCHIVE_AREAS="%s"\nLB_MIRROR_BOOTSTRAP="%s"\nLB_MIRROR_CHROOT="%s"\n' \
     "$ARCH" "$DIST" "$PARENT" "$AREAS" "$PARENT_AREAS" "$MBOOT" "$MCHROOT" > config/bootstrap
   printf 'LB_SECURITY="true"\n' > config/chroot
+  printf 'LB_CHROOT_SQUASHFS_COMPRESSION_TYPE="%s"\nLB_CHROOT_SQUASHFS_COMPRESSION_LEVEL="%s"\n' "$SQTYPE" "$SQLEVEL" >> config/chroot
   printf 'LB_IMAGE_TYPE="iso-hybrid"\nLB_BOOTAPPEND_LIVE="%s"\nLB_BOOTLOADERS="%s"\nLB_COMPRESSION="%s"\nLB_ISO_VOLUME="%s"\n' \
     "$BOOTAPPEND" "$BOOTLOADERS" "$COMPRESSION" "$VOLUME" > config/binary
   printf 'LB_SOURCE="false"\n' > config/source
@@ -376,7 +379,8 @@ def main() -> int:
         auto_txt = AUTO.read_text()
         check("auto/config uses compression-level (not -options)",
               "--chroot-squashfs-compression-level" in auto_txt
-              and "--chroot-squashfs-compression-options" not in auto_txt)
+              and "--chroot-squashfs-compression-options" not in auto_txt
+              and "--compression zstd" not in auto_txt)
         overlay = ISO / "config" / "includes.chroot"
         for want in ("etc/skel/.config", "usr/local/bin/thadd-shell-session",
                      "opt/thadd/tools/bin/thadd-apt-safe", "opt/thadd/desktop/index.html",

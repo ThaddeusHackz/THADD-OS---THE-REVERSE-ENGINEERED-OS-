@@ -40,7 +40,6 @@ lb config noauto \
     --apt-options "--yes --no-install-recommends -o Acquire::Retries=5" \
     --debootstrap-options "--variant=minbase --include=ca-certificates,apt-transport-https,gnupg" \
     --firmware-chroot true \
-    --compression zstd \
     --chroot-squashfs-compression-type zstd \
     --chroot-squashfs-compression-level 19 \
     --checksums sha256 \
