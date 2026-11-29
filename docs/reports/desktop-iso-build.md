@@ -1,26 +1,26 @@
 # THADD OS desktop ISO - live-build report
 
-- run: [46295589458](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46295589458)
-- commit: `d8165bbbc29f5925bded82a5090fc0a9bcde2a90`
+- run: [46296094773](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46296094773)
+- commit: `b5b8b1fb8172eb2bd2f1ee66619aac2b9681f8b5`
 - result: **failed**
 - build step: `failure`  ·  verify step: ``
 
 ```
 == ls dist ==
 total 32
-drwxr-xr-x  2 runner runner  4096 Nov 29 18:30 .
-drwxr-xr-x 19 runner runner  4096 Nov 29 18:30 ..
--rw-r--r--  1 runner runner 24419 Nov 29 18:30 desktop-build-trace.log
+drwxr-xr-x  2 runner runner  4096 Nov 29 18:35 .
+drwxr-xr-x 19 runner runner  4096 Nov 29 18:35 ..
+-rw-r--r--  1 runner runner 24336 Nov 29 18:35 desktop-build-trace.log
 == ls iso ==
 total 80
-drwxr-xr-x  5 runner runner  4096 Nov 29 18:30 .
-drwxr-xr-x 19 runner runner  4096 Nov 29 18:30 ..
-drwxr-xr-x  2 runner runner  4096 Nov 29 18:30 auto
--rwxr-xr-x  1 runner runner 25017 Nov 29 18:30 build.sh
-drwxr-xr-x  6 runner runner  4096 Nov 29 18:30 config
-drwxr-xr-x  2 runner runner  4096 Nov 29 18:30 tests
--rwxr-xr-x  1 runner runner 28502 Nov 29 18:30 verify.sh
--rw-r--r--  1 runner runner    79 Nov 29 18:30 version.env
+drwxr-xr-x  5 runner runner  4096 Nov 29 18:35 .
+drwxr-xr-x 19 runner runner  4096 Nov 29 18:35 ..
+drwxr-xr-x  2 runner runner  4096 Nov 29 18:35 auto
+-rwxr-xr-x  1 runner runner 25017 Nov 29 18:35 build.sh
+drwxr-xr-x  6 runner runner  4096 Nov 29 18:35 config
+drwxr-xr-x  2 runner runner  4096 Nov 29 18:35 tests
+-rwxr-xr-x  1 runner runner 28502 Nov 29 18:35 verify.sh
+-rw-r--r--  1 runner runner    79 Nov 29 18:35 version.env
 
 == verification (iso/verify.sh) ==
 (no verify log written)
@@ -43,9 +43,9 @@ LB_SOURCE="false"
 334:+ ./auto/config
 335:+ echo '  --- iso/auto/config output (last 60 lines) ---'
 336:  --- iso/auto/config output (last 60 lines) ---
-342:+ die 'iso/auto/config failed (output above)'
-343:+ printf '%s  ✗ %s%s\n' '[38;5;203m' 'iso/auto/config failed (output above)' '[0m'
-344:[38;5;203m  ✗ iso/auto/config failed (output above)[0m
+340:+ die 'iso/auto/config failed (output above)'
+341:+ printf '%s  ✗ %s%s\n' '[38;5;203m' 'iso/auto/config failed (output above)' '[0m'
+342:[38;5;203m  ✗ iso/auto/config failed (output above)[0m
 == what the staged lists ask for ==
    68 iso/config/package-lists/00-core.list.chroot
    88 iso/config/package-lists/10-desktop.list.chroot
@@ -110,6 +110,8 @@ in-build verification: 1 (1 = the next step verifies instead)
 + for t in lb debootstrap xorriso mksquashfs rsync
 
 ===== dist/desktop-build-trace.log (last 120 lines) =====
++ [[ -e /work/iso/config/includes.chroot/opt/thadd/desktop/thadd-desktop-selftest ]]
++ ok 'overlay: /opt/thadd/desktop/thadd-desktop-selftest'
 + printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'overlay: /opt/thadd/desktop/thadd-desktop-selftest'
 + check_overlay usr/local/bin/thadd-ai 'the AI assistant launcher'
 + [[ -e /work/iso/config/includes.chroot/usr/local/bin/thadd-ai ]]
@@ -175,10 +177,10 @@ in-build verification: 1 (1 = the next step verifies instead)
 ++ wc -l
 + ok 'package sets -> /opt/thadd/iso-packages (7 lists)'
 + printf '%s  ✓%s %s\n' '[38;5;42m' '[0m' 'package sets -> /opt/thadd/iso-packages (7 lists)'
-[38;5;42m  ✓[0m package sets -> /opt/thadd/iso-packages (7 lists)
 + [[ desktop == \m\i\n\i\m\a\l ]]
 + [[ -d /work/iso/config/includes.chroot/opt/thadd/desktop/skel ]]
 + mkdir -p /work/iso/config/includes.chroot/etc/thadd
+[38;5;42m  ✓[0m package sets -> /opt/thadd/iso-packages (7 lists)
 + echo THADD_OS_VERSION=2026.11.29
 + echo THADD_OS_CODENAME=nebula-prime
 + echo THADD_OS_PROFILE=desktop
@@ -186,7 +188,7 @@ in-build verification: 1 (1 = the next step verifies instead)
 ++ echo unknown
 + echo THADD_OS_COMMIT=unknown
 ++ date -u +%Y-%m-%dT%H:%M:%SZ
-+ echo THADD_OS_BUILT=2026-11-29T18:30:44Z
++ echo THADD_OS_BUILT=2026-11-29T18:35:48Z
 + cd /work/iso
 + export THADD_PROFILE=desktop THADD_VERSION=2026.11.29
 + THADD_PROFILE=desktop
@@ -222,10 +224,8 @@ in-build verification: 1 (1 = the next step verifies instead)
 + echo '  --- iso/auto/config output (last 60 lines) ---'
   --- iso/auto/config output (last 60 lines) ---
 + tail -n 60 /tmp/thadd-autoconfig.log
-[2026-11-29 18:30:44] lb config noauto --mode debian --distribution bookworm --parent-distribution bookworm --architecture amd64 --linux-flavours amd64 --archive-areas main contrib non-free non-free-firmware --parent-archive-areas main contrib non-free non-free-firmware --mirror-bootstrap http://deb.debian.org/debian/ --mirror-chroot http://deb.debian.org/debian/ --mirror-chroot-security http://security.debian.org/debian-security/ --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ --binary-image iso-hybrid --debian-installer none --memtest none --initramfs live-boot --apt-recommends false --apt-indices false --apt-options --yes --no-install-recommends -o Acquire::Retries=5 --debootstrap-options --variant=minbase --include=ca-certificates,apt-transport-https,gnupg --firmware-chroot true --compression zstd --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-options -Xcompression-level 19 -b 1048576 --checksums sha256 --bootappend-live boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE --bootappend-live-failsafe boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11 --image-name THADD-OS-2026.11.29 --iso-application THADD OS 2026.11.29 — One OS. Every Capability. --iso-publisher THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS- --iso-volume THADD_OS --initsystem systemd --iso-preparer THADD OS build system <noreply@thadd.os> --uefi-secure-boot disable --bootloaders syslinux,grub-efi --zsync false
-lb config: unrecognized option '--chroot-squashfs-compression-options'
-lb config: invalid option -- 'X'
-E: invalid arguments
+[2026-11-29 18:35:48] lb config noauto --mode debian --distribution bookworm --parent-distribution bookworm --architecture amd64 --linux-flavours amd64 --archive-areas main contrib non-free non-free-firmware --parent-archive-areas main contrib non-free non-free-firmware --mirror-bootstrap http://deb.debian.org/debian/ --mirror-chroot http://deb.debian.org/debian/ --mirror-chroot-security http://security.debian.org/debian-security/ --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ --binary-image iso-hybrid --debian-installer none --memtest none --initramfs live-boot --apt-recommends false --apt-indices false --apt-options --yes --no-install-recommends -o Acquire::Retries=5 --debootstrap-options --variant=minbase --include=ca-certificates,apt-transport-https,gnupg --firmware-chroot true --compression zstd --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 19 --checksums sha256 --bootappend-live boot=live components quiet noswap username=thadd user-fullname=THADD hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC persistence persistence-label=THADD-PERSISTENCE --bootappend-live-failsafe boot=live components username=thadd hostname=thadd-os locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC nox11 --image-name THADD-OS-2026.11.29 --iso-application THADD OS 2026.11.29 — One OS. Every Capability. --iso-publisher THADD OS Project — https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS- --iso-volume THADD_OS --initsystem systemd --iso-preparer THADD OS build system <noreply@thadd.os> --uefi-secure-boot disable --bootloaders syslinux,grub-efi --zsync false
+E: You have specified an invalid value for LB_COMPRESSION (--compression).
 + die 'iso/auto/config failed (output above)'
 + printf '%s  ✗ %s%s\n' '[38;5;203m' 'iso/auto/config failed (output above)' '[0m'
 [38;5;203m  ✗ iso/auto/config failed (output above)[0m
