@@ -5,7 +5,16 @@
 xorg
 xinit
 xserver-xorg
-xserver-xorg-video-all
+xserver-xorg-video-amdgpu
+xserver-xorg-video-ati
+xserver-xorg-video-fbdev
+xserver-xorg-video-intel
+xserver-xorg-video-nouveau
+xserver-xorg-video-qxl
+xserver-xorg-video-radeon
+xserver-xorg-video-vesa
+xserver-xorg-video-vmware
+# v4.2 slim: curated drivers above replace xserver-xorg-video-all
 xserver-xorg-input-all
 xserver-xorg-legacy
 xfce4
@@ -29,7 +38,7 @@ tumbler
 lightdm
 lightdm-gtk-greeter
 # v3 slim: legacy GTK2 pixbuf engine removed (GTK3/4 desktop)
-gtk2-engines-murrine
+# v4.2 slim: gtk2-engines-murrine dropped (GTK3/4 desktop)
 librsvg2-common
 fonts-inter
 fonts-jetbrains-mono
@@ -43,7 +52,7 @@ arc-theme
 papirus-icon-theme
 breeze-cursor-theme
 # v3 slim: Arc theme only (murrine-themes duplicate removed)
-plank
+# v4.2 slim: plank dropped (THADD Shell taskbar replaces it)
 picom
 xdotool
 wmctrl
@@ -64,7 +73,7 @@ acpi-support
 network-manager-openvpn-gnome
 gnome-keyring
 libpam-gnome-keyring
-seahorse
+# v4.2 slim: seahorse dropped (gnome-keyring stays)
 gparted
 gnome-disk-utility
 usbutils

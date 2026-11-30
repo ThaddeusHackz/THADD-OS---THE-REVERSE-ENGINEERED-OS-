@@ -56,6 +56,12 @@ lb config noauto \
     --zsync false \
     "${@}"
 
+# 1 MiB squashfs blocks (better zstd ratio) when this live-build supports
+# the variable; a no-op where it does not.
+if grep -rqs "LB_CHROOT_SQUASHFS_COMPRESSION_OPTIONS" /usr/lib/live-build /usr/share/live-build 2>/dev/null; then
+    printf 'LB_CHROOT_SQUASHFS_COMPRESSION_OPTIONS="-b 1048576"\n' >> config/chroot
+fi
+
 # Profile-specific package list selection
 if [ "$PROFILE" = "minimal" ]; then
     rm -f config/package-lists/20-desktop.list.chroot \

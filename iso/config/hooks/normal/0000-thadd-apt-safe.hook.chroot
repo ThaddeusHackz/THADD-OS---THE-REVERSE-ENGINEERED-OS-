@@ -29,18 +29,33 @@ cp -f /opt/thadd/iso-packages/*.txt /usr/share/thadd/packages/ 2>/dev/null || tr
 # firmware, dev, security, forensics and desktop packages were skipped while the
 # hook still printed "✓ optional sets processed".  A set that cannot be found is
 # now reported loudly instead of being skipped in silence.
+# v4.2 slim (user decision, Nov 2026): the ISO must fit GitHub's 2 GiB release
+# asset cap as ONE file, so only the firmware set is baked into the image.
+# Every other set ships as a list at /usr/share/thadd/packages/ and installs
+# on demand with one command on the running system, e.g.:
+#     thadd-toolbox install security
+# The report below accounts for all seven sets either way, which is what
+# iso/verify.sh checks.
 PROCESSED=0
 MISSING=""
+ONDEMAND=""
 for set in optional-firmware optional-extras optional-dev optional-security optional-forensics optional-desktop optional-browsers; do
     src="/usr/share/thadd/packages/${set}.txt"
     if [ ! -f "$src" ]; then
         MISSING="${MISSING} ${set}"
         continue
     fi
-    echo "» set: $set ($(grep -cvE '^[[:space:]]*(#|$)' "$src") packages)"
-    /usr/local/sbin/thadd-apt-safe "$src" || true
+    npkgs="$(grep -cvE '^[[:space:]]*(#|$)' "$src")"
+    if [ "$set" = "optional-firmware" ]; then
+        echo "» set: $set ($npkgs packages) — installing in image"
+        /usr/local/sbin/thadd-apt-safe "$src" || true
+        printf 'set %s: installed-in-image (%s packages listed)\n' "$set" "$npkgs" >> /usr/share/thadd/apt-safe-sets.txt
+    else
+        echo "» set: $set ($npkgs packages) — on-demand via thadd-toolbox"
+        printf 'set %s: on-demand (%s packages listed)\n' "$set" "$npkgs" >> /usr/share/thadd/apt-safe-sets.txt
+        ONDEMAND="${ONDEMAND} $set"
+    fi
     PROCESSED=$((PROCESSED + 1))
-    # keep the image from ballooning: drop downloaded debs between sets
     apt-get clean >/dev/null 2>&1 || true
 done
 
@@ -57,6 +72,8 @@ mkdir -p /usr/share/thadd
         echo "--- $f ---"
         cat "/var/log/thadd/$f"
     done
+    echo "--- set summary ---"
+    cat /usr/share/thadd/apt-safe-sets.txt 2>/dev/null || true
 } > /usr/share/thadd/apt-safe-report.txt 2>/dev/null || true
 
 echo "—— optional sets: ${PROCESSED} processed${MISSING:+ · MISSING:${MISSING}}"
