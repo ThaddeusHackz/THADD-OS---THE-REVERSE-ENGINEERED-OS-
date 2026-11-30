@@ -41,8 +41,8 @@ printf '  workspace: %s\n  disk: %s\n' "$WORK" "$(df -h "$WORK" | tail -1 | tr -
 printf '  %s\n  %s MiB  ·  %s\n' "$ISO_PATH" "$SIZE_MB" "$(sha256sum "$ISO_PATH" | cut -c1-32)…"
 (( SIZE_MB >= 250 )) && pass "size is a plausible full desktop image (${SIZE_MB} MiB)" \
                      || fail "image is suspiciously small (${SIZE_MB} MiB) — packages likely missing"
-(( SIZE_MB <= 4480 )) && pass "single-ISO budget met (${SIZE_MB} MiB ≤ 4480 MiB — one file, no parts)" \
-                      || fail "over the 4480 MiB single-ISO budget (${SIZE_MB} MiB) — THADD OS 4.0 never ships split parts"
+(( SIZE_MB <= 2000 )) && pass "single-ISO budget met (${SIZE_MB} MiB ≤ 2000 MiB — one file, fits GitHub's 2 GiB release-asset cap)" \
+                      || fail "over the 2000 MiB single-ISO budget (${SIZE_MB} MiB) — THADD OS 4.2 never ships split parts"
 
 # checksum sidecar
 if [[ -f "$ISO_PATH.sha256" ]]; then
@@ -411,12 +411,14 @@ if [[ -z "$SETS_LOG" ]]; then
   done
 else
   SETS_RUN="$(grep -c 'thadd-apt-safe: .* resolvable' <<<"$SETS_LOG" || true)"
-  if (( SETS_RUN >= EXPECTED_SETS )); then
-    pass "installer ran $SETS_RUN optional set(s)"
-  elif (( SETS_RUN >= 4 )); then
-    warn "installer ran only $SETS_RUN of $EXPECTED_SETS optional sets — some packages are missing"
+  SETS_ONDEMAND="$(grep -cE '^set .*: on-demand' <<<"$SETS_LOG" || true)"
+  SETS_TOTAL=$(( SETS_RUN + SETS_ONDEMAND ))
+  if (( SETS_TOTAL >= EXPECTED_SETS )); then
+    pass "installer ran $SETS_TOTAL optional set(s) — $SETS_RUN installed in image, $SETS_ONDEMAND on-demand (thadd-toolbox)"
+  elif (( SETS_TOTAL >= 4 )); then
+    warn "installer accounted for only $SETS_TOTAL of $EXPECTED_SETS optional sets — some tool groups are missing"
   else
-    fail "installer ran only ${SETS_RUN:-0} of $EXPECTED_SETS optional sets — the image is missing whole tool groups"
+    fail "installer accounted for only ${SETS_TOTAL:-0} of $EXPECTED_SETS optional sets — the image is missing whole tool groups"
   fi
   while IFS= read -r line; do pass "$line"; done \
     < <(grep 'thadd-apt-safe: .* resolvable' <<<"$SETS_LOG" | sed 's/^ *//' | head -12)

@@ -28,6 +28,13 @@ say() { printf '%s\n' "$*" | tee -a "$LOG" >&2; }
 APT_OPTS="-y --no-install-recommends -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
 RESULTS=""
 
+# v4.2 slim (user decision, Nov 2026): nothing third-party is baked into the
+# ISO any more — together these tools cost ~900 MB and the single ISO must
+# fit GitHub's 2 GiB release-asset cap. Vendor repositories are still
+# configured, so each tool is one `sudo apt install <pkg>` away at runtime.
+# Set THADD_THIRD_PARTY_EXTRA=1 at build time to bake them in anyway.
+EXTRA_THIRD_PARTY="${THADD_THIRD_PARTY_EXTRA:-0}"
+
 # ---- fetch: curl, wget or python3, whichever exists -------------------------
 fetch() { # fetch <url> <dest>
     if command -v curl >/dev/null 2>&1; then
@@ -60,7 +67,10 @@ esac
 if fetch "$MS_DEB" /tmp/packages-microsoft-prod.deb; then
     if dpkg -i /tmp/packages-microsoft-prod.deb >>"$LOG" 2>&1; then
         say "  repository added"
-        if apt-get update -qq -o Acquire::Retries=3 >>"$LOG" 2>&1; then
+        if [ "$EXTRA_THIRD_PARTY" != "1" ]; then
+            say "  · powershell: repository configured, install on demand (v4.2 slim)"
+            RESULTS="${RESULTS}powershell=on-demand\n"
+        elif apt-get update -qq -o Acquire::Retries=3 >>"$LOG" 2>&1; then
             if apt-get install $APT_OPTS powershell >>"$LOG" 2>&1; then
                 say "  ✓ powershell installed"
                 RESULTS="${RESULTS}powershell=installed\n"
@@ -88,7 +98,10 @@ if fetch "https://apt.metasploit.com/metasploit-framework.gpg.key" /tmp/msf.key;
     if command -v gpg >/dev/null 2>&1 && gpg --dearmor </tmp/msf.key >/usr/share/keyrings/metasploit-framework.gpg 2>>"$LOG"; then
         printf 'deb [signed-by=/usr/share/keyrings/metasploit-framework.gpg] https://apt.metasploit.com/ lucid main\n' \
             > /etc/apt/sources.list.d/metasploit-framework.list
-        if apt-get update -qq >>"$LOG" 2>&1; then
+        if [ "$EXTRA_THIRD_PARTY" != "1" ]; then
+            say "  · metasploit: repository configured, install on demand (v4.2 slim)"
+            RESULTS="${RESULTS}metasploit=on-demand\n"
+        elif apt-get update -qq >>"$LOG" 2>&1; then
             if apt-get install $APT_OPTS metasploit-framework >>"$LOG" 2>&1; then
                 say "  ✓ metasploit-framework installed"
                 RESULTS="${RESULTS}metasploit=installed\n"
@@ -141,11 +154,20 @@ if [ -s /usr/share/keyrings/microsoft.gpg ]; then
 else
     say "  ✗ could not install Microsoft's signing key"
 fi
-try_pkg code                  "VS Code"
-try_pkg microsoft-edge-stable "Microsoft Edge"
+if [ "$EXTRA_THIRD_PARTY" = "1" ]; then
+    try_pkg code                  "VS Code"
+    try_pkg microsoft-edge-stable "Microsoft Edge"
+else
+    say "  · VS Code + Edge: repositories configured, install on demand (v4.2 slim)"
+    RESULTS="${RESULTS}code=on-demand\n"
+    RESULTS="${RESULTS}microsoft-edge-stable=on-demand\n"
+fi
 
 say "» Google Chrome (vendor .deb)"
-if fetch "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" /tmp/chrome.deb; then
+if [ "$EXTRA_THIRD_PARTY" != "1" ]; then
+    say "  · Chrome: install on demand (v4.2 slim) — vendor .deb via thadd-toolbox"
+    RESULTS="${RESULTS}google-chrome-stable=on-demand\n"
+elif fetch "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" /tmp/chrome.deb; then
     if apt-get install $APT_OPTS /tmp/chrome.deb >>"$LOG" 2>&1; then
         say "  ✓ google-chrome-stable installed"
         RESULTS="${RESULTS}google-chrome-stable=installed\n"
@@ -165,7 +187,7 @@ if fetch "https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-k
     printf 'deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main\n' \
         > /etc/apt/sources.list.d/brave-browser-release.list
     if apt-get update -qq >>"$LOG" 2>&1; then
-        try_pkg brave-browser "Brave"
+        if [ "$EXTRA_THIRD_PARTY" = "1" ]; then try_pkg brave-browser "Brave"; else say "  · Brave: repository configured, install on demand (v4.2 slim)"; RESULTS="${RESULTS}brave-browser=on-demand\n"; fi
     else
         say "  ✗ apt-get update failed after adding Brave's repository"
         RESULTS="${RESULTS}brave-browser=update-failed\n"
