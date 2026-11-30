@@ -1,8 +1,8 @@
 # THADD OS desktop ISO - verification report
 
-- run: [46300737673](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46300737673)
-- commit: `9e24dea30fe60c5017d6413b1b1b094bf74d949c`
-- verify step: **failure**
+- run: [46539343423](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46539343423)
+- commit: `3a7d5424005bb8a3ac564209b2a746b37089b29d`
+- verify step: **success**
 - full log: artifact `THADD-OS-desktop-verify-log` (30 days) and `dist/verify.log`
 
 `iso/verify.sh` read the built ISO back: boot records, ISO layout, and the contents
@@ -11,12 +11,12 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
 ```
 
 ── artefact ──
-  workspace: /tmp/thadd-verify.l2RsrS
-  disk: /dev/mapper/cow-root 145G 61G 85G 42% /
-  /home/runner/work/THADD-OS---THE-REVERSE-ENGINEERED-OS-/THADD-OS---THE-REVERSE-ENGINEERED-OS-/dist/THADD-OS-2026.11.29-nebula-prime-amd64.iso
-  5947 MiB  ·  7155423ded57afd1d6aff718c260e263…
-  ✓ PASS size is a plausible full desktop image (5947 MiB)
-  ✗ FAIL over the 4480 MiB single-ISO budget (5947 MiB) — THADD OS 4.0 never ships split parts
+  workspace: /tmp/thadd-verify.bVzKKU
+  disk: /dev/root 145G 60G 86G 42% /
+  /home/runner/work/THADD-OS---THE-REVERSE-ENGINEERED-OS-/THADD-OS---THE-REVERSE-ENGINEERED-OS-/dist/THADD-OS-2026.11.30-nebula-prime-amd64.iso
+  1511 MiB  ·  47a555a86e68eea02f86398f11695a95…
+  ✓ PASS size is a plausible full desktop image (1511 MiB)
+  ✓ PASS single-ISO budget met (1511 MiB ≤ 2000 MiB — one file, fits GitHub's 2 GiB release-asset cap)
   ✓ PASS sha256 sidecar verifies
 
 ── boot records (hybrid BIOS + UEFI) ──
@@ -29,7 +29,7 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
 ── image layout ──
   554 file(s) listed on the ISO
   ✓ PASS live/vmlinuz present (8247232 bytes)
-  ✓ PASS live/initrd.img present (62675495 bytes)
+  ✓ PASS live/initrd.img present (60822890 bytes)
   ✓ PASS isolinux/isolinux.bin present (legacy BIOS boot)
   ✓ PASS isolinux/isolinux.cfg present (BIOS boot menu)
   ✓ PASS UEFI boot image present: /boot/grub/efi.img (917504 bytes)
@@ -45,8 +45,8 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
   ✓ PASS the UEFI/GRUB menu carries the live parameters too
 
 ── ship contents (deeper look inside the squashfs) ──
-  ✓ PASS live/filesystem.squashfs present and extractable (5.8G)
-  ✓ PASS squashfs inventory: 580880 entries
+  ✓ PASS live/filesystem.squashfs present and extractable (1.4G)
+  ✓ PASS squashfs inventory: 212813 entries
   ✓ PASS THADD identity  (etc/os-release)
   ✓ PASS LSB identity  (etc/lsb-release)
   ✓ PASS build fingerprint  (etc/thadd/build-info)
@@ -75,7 +75,7 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
   ✓ PASS REA implementation (as staged)  (opt/thadd/reverse-engineering/rea)
   ✓ PASS os-release brands the system THADD OS
   ✓ PASS ID=thadd
-  ✓ PASS in-image self-test: 53 passed · 0 failed · 4 warned
+  ✓ PASS in-image self-test: 49 passed · 0 failed · 8 warned
 
 ── the login banner vs the image ──
   ✓ PASS the banner advertises rea, and it is in the image
@@ -102,72 +102,65 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
   ✓ PASS documentation: REA.md  (usr/share/doc/thadd/REA.md)
 
 ── optional package sets (what the tolerant installer did) ──
-  ✓ PASS installer ran 7 optional set(s)
+  ✓ PASS installer ran 7 optional set(s) — 1 installed in image, 6 on-demand (thadd-toolbox)
   ✓ PASS thadd-apt-safe: 10 resolvable / 10 requested
-  ✓ PASS thadd-apt-safe: 83 resolvable / 89 requested
-  ✓ PASS thadd-apt-safe: 183 resolvable / 202 requested
-  ✓ PASS thadd-apt-safe: 95 resolvable / 159 requested
-  ✓ PASS thadd-apt-safe: 121 resolvable / 174 requested
-  ✓ PASS thadd-apt-safe: 58 resolvable / 64 requested
-  ✓ PASS thadd-apt-safe: 10 resolvable / 10 requested
-  ✓ PASS at least one set installed in a single batch (7 of 7)
-  ! WARN 148 requested package(s) are not in this release's repos: cmusphinx-en-us python3-sounddevice python3-speechrecognition virtualbox-guest-utils virtualbox-guest-x11 xserver-xorg-input-vmmouse chezmoi gir1.2-appindicator
+  ✓ PASS at least one set installed in a single batch (1 of 1)
   ! WARN third-party: ==============================
-  ✓ PASS third-party: powershell=installed
-  ✓ PASS third-party: metasploit=installed
-  ✓ PASS third-party: code=installed
-  ✓ PASS third-party: microsoft-edge-stable=installed
-  ✓ PASS third-party: google-chrome-stable=installed
-  ✓ PASS third-party: brave-browser=installed
+  ! WARN third-party: powershell=on-demand
+  ! WARN third-party: metasploit=on-demand
+  ! WARN third-party: code=on-demand
+  ! WARN third-party: microsoft-edge-stable=on-demand
+  ! WARN third-party: google-chrome-stable=on-demand
+  ! WARN third-party: brave-browser=on-demand
   ! WARN third-party: radare2=not-packaged (not in Debian, not installed)
 
 ── toolkit the user was promised ──
-  ✓ PASS Metasploit (msfconsole/msfvenom)  (usr/bin/msfconsole)
-  ✓ PASS impacket-scripts  (usr/share/impacket)
+  ! WARN Metasploit (msfconsole/msfvenom) missing (looked in: usr/bin/msfconsole usr/bin/msfvenom)
+  ! WARN impacket-scripts missing (looked in: usr/bin/impacket-scripts usr/share/impacket)
   ! WARN CrackMapExec missing (looked in: usr/bin/crackmapexec usr/bin/cme)
-  ✓ PASS bettercap  (usr/bin/bettercap)
-  ✓ PASS mitmproxy  (usr/bin/mitmproxy)
-  ✓ PASS Wireshark/tshark  (usr/bin/tshark)
+  ! WARN bettercap missing (looked in: usr/bin/bettercap)
+  ! WARN mitmproxy missing (looked in: usr/bin/mitmproxy usr/bin/mitmweb)
+  ! WARN Wireshark/tshark missing (usr/bin/tshark)
   ! WARN radare2 / rizin missing (looked in: usr/bin/radare2 usr/bin/r2 usr/bin/rizin)
-  ✓ PASS John the Ripper  (usr/sbin/john)
-  ✓ PASS nikto  (usr/bin/nikto)
-  ✓ PASS whatweb  (usr/bin/whatweb)
-  ✓ PASS dirb  (usr/bin/dirb)
+  ! WARN John the Ripper missing (looked in: usr/bin/john usr/sbin/john)
+  ! WARN nikto missing (usr/bin/nikto)
+  ! WARN whatweb missing (usr/bin/whatweb)
+  ! WARN dirb missing (usr/bin/dirb)
   ! WARN Ghidra missing (usr/bin/ghidra)
-  ✓ PASS hashcat  (usr/bin/hashcat)
-  ✓ PASS sqlmap  (usr/bin/sqlmap)
-  ✓ PASS wfuzz  (usr/bin/wfuzz)
-  ✓ PASS binwalk  (usr/bin/binwalk)
-  ✓ PASS sleuthkit (fls)  (usr/bin/fls)
-  ✓ PASS hydra  (usr/bin/hydra)
-  ✓ PASS aircrack-ng  (usr/bin/aircrack-ng)
-  ✓ PASS gobuster  (usr/bin/gobuster)
-  ✓ PASS gdb  (usr/bin/gdb)
-  ✓ PASS strace  (usr/bin/strace)
-  ✓ PASS tcpdump  (usr/bin/tcpdump)
-  ✓ PASS gcc (C toolchain)  (usr/bin/gcc)
+  ! WARN hashcat missing (usr/bin/hashcat)
+  ! WARN sqlmap missing (usr/bin/sqlmap)
+  ! WARN wfuzz missing (usr/bin/wfuzz)
+  ! WARN binwalk missing (usr/bin/binwalk)
+  ! WARN sleuthkit (fls) missing (usr/bin/fls)
+  ! WARN hydra missing (usr/bin/hydra)
+  ! WARN aircrack-ng missing (usr/bin/aircrack-ng)
+  ! WARN gobuster missing (usr/bin/gobuster)
+  ! WARN gdb missing (usr/bin/gdb)
+  ! WARN strace missing (usr/bin/strace)
+  ! WARN tcpdump missing (usr/bin/tcpdump)
+  ! WARN gcc (C toolchain) missing (usr/bin/gcc)
   ✓ PASS node  (usr/bin/node)
-  ✓ PASS ffmpeg  (usr/bin/ffmpeg)
-  ✓ PASS nmap (security suite)  (usr/bin/nmap)
+  ! WARN ffmpeg missing (usr/bin/ffmpeg)
+  ! WARN nmap (security suite) missing (usr/bin/nmap)
   ✓ PASS git  (usr/bin/git)
   ✓ PASS python3  (usr/bin/python3)
-  ✓ PASS PowerShell 7  (opt/microsoft/powershell/7/pwsh)
-  ✓ PASS VS Code  (usr/bin/code)
-  ✓ PASS Google Chrome  (opt/google/chrome/chrome)
-  ✓ PASS Microsoft Edge  (opt/microsoft/msedge/msedge)
-  ✓ PASS Brave  (usr/bin/brave-browser)
-  ✓ PASS Epiphany browser  (usr/bin/epiphany)
-  ✓ PASS qutebrowser  (usr/bin/qutebrowser)
-  ✓ PASS Falkon browser  (usr/bin/falkon)
-  ✓ PASS w3m (text browser)  (usr/bin/w3m)
-  ✓ PASS lynx (text browser)  (usr/bin/lynx)
-  ✓ PASS Tor Browser launcher  (usr/bin/torbrowser-launcher)
+  ! WARN PowerShell 7 missing (looked in: opt/microsoft/powershell/7/pwsh usr/bin/pwsh)
+  ! WARN VS Code missing (looked in: usr/bin/code usr/share/code/code)
+  ! WARN Google Chrome missing (looked in: opt/google/chrome/chrome)
+  ! WARN Microsoft Edge missing (looked in: opt/microsoft/msedge/msedge)
+  ! WARN Brave missing (looked in: usr/bin/brave-browser opt/brave.com/brave/brave-browser)
+  ! WARN Epiphany browser missing (usr/bin/epiphany)
+  ! WARN qutebrowser missing (usr/bin/qutebrowser)
+  ! WARN Falkon browser missing (usr/bin/falkon)
+  ! WARN w3m (text browser) missing (usr/bin/w3m)
+  ! WARN lynx (text browser) missing (usr/bin/lynx)
+  ! WARN Tor Browser launcher missing (usr/bin/torbrowser-launcher)
   ✓ PASS Firefox ESR  (usr/share/applications/firefox-esr.desktop)
 
 ── kernel + initramfs ──
   ✓ PASS kernel present: boot/firmware/vmlinuz-6.1.0-57-amd64
   ✓ PASS initramfs present: boot/firmware/initrd.img-6.1.0-57-amd64
 
-═══ verification: 1 failure(s), 7 warning(s) ═══
-  RESULT: NOT SHIPPABLE
+═══ verification: 0 failure(s), 46 warning(s) ═══
+  RESULT: SHIPPABLE
 ```
