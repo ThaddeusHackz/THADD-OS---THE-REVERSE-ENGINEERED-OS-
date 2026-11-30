@@ -103,7 +103,7 @@ function vault() {
   const KEY = "vault.items";
   const items = store.get(KEY, [
     { t: "GitHub (ThaddeusHackz)", u: "thadd@thadd.os", p: "ghp_••••••••••••••••", note: "repo: RDP-universal-" },
-    { t: "Groq API", u: "console.groq.com", p: "gsk_••••••••••••", note: "llama-3.3-70b" },
+    { t: "OpenRouter API", u: "openrouter.ai", p: "sk-or-••••••••••••", note: "free tool-capable models" },
     { t: "HackTheBox", u: "thadd", p: "••••••••••", note: "VIP · season 7" },
     { t: "WireGuard lab key", u: "thadd0", p: "•••••••••••••••", note: "10.10.14.7" },
   ]);

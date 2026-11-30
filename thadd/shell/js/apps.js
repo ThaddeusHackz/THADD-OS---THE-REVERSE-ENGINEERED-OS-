@@ -39,11 +39,19 @@
     }
     bubble("ai", "**THADD AI online.** I can read and write files, run commands, manage packages and services, scan and harden this machine, take screenshots and drive the GUI, and analyse disks.\n\nTry: *“what is using my disk?”*, *“harden this system”*, *“analyse /dev/sdb and tell me which OS it was”*.");
 
-    THADD.call("ai.models", {}).then((r) => {
+    THADD.call("ai.models", {}).then((result) => {
       modelSel.innerHTML = "";
-      (r.models || []).slice(0, 12).forEach((m) => modelSel.append(h("option", { value: m.id, selected: m.id === r.current }, m.label || m.id)));
+      const models = result.models || [];
+      if (!models.length) {
+        modelSel.append(h("option", { value: "", selected: true, disabled: true }, "No current free tool-capable models available"));
+        return;
+      }
+      models.slice(0, 40).forEach((model) => modelSel.append(h("option", {
+        value: model.id, selected: model.id === result.current,
+      }, `${model.label || model.id} · FREE · tools`)));
     }).catch(() => {
-      ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"].forEach((m) => modelSel.append(h("option", { value: m }, m)));
+      modelSel.innerHTML = "";
+      modelSel.append(h("option", { value: "", selected: true, disabled: true }, "OpenRouter catalogue unavailable"));
     });
 
     THADD.call("ai.presets", {}).then((r) => {
@@ -100,7 +108,7 @@
         });
         currentStream = res.streamId;
       } catch (err) {
-        ai.innerHTML = THADD.md(`**Could not reach the AI service:** ${esc(err.message || err)}\n\nThe offline assistant is still available — try the buttons below or check Settings → AI for your Groq key.`);
+        ai.innerHTML = THADD.md(`**Could not reach the AI service:** ${esc(err.message || err)}\n\nThe offline assistant is still available — try the buttons below or check Settings → AI for an OpenRouter key.`);
         const localBtn = btn("Use offline assistant", async () => {
           const r = await THADD.call("ai.local", { prompt });
           bubble("ai", r.text);
@@ -692,24 +700,26 @@
             h("label", {}, "Font scale "),
             (() => { const r = h("input", { type: "range", min: 0.85, max: 1.35, step: 0.05, value: cfg.appearance.font_scale || 1 }); r.onchange = () => apply({ appearance: { font_scale: parseFloat(r.value) } }); return r; })())));
       } else if (page === "ai") {
-        const keyInput = h("input", { type: "password", placeholder: "gsk_… (stored 0600 locally)", style: { padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--stroke)", background: "var(--panel-2)", width: "420px" } });
+        const keyInput = h("input", { type: "password", placeholder: "OpenRouter API key (stored 0600 locally)", style: { padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--stroke)", background: "var(--panel-2)", width: "420px" } });
         const out = h("div", { class: "sub", style: { marginTop: "10px" } }, cfg.ai.has_key ? `Key saved (${cfg.ai.key_hint})` : "No key yet — offline assistant is active");
         const models = await THADD.call("ai.models", {}).catch(() => ({ models: [] }));
-        const modelSel = h("select", { class: "btn", style: { padding: "8px" } }, ...(models.models || []).map((m) => h("option", { value: m.id, selected: m.id === cfg.ai.model }, m.label || m.id)));
+        const modelOptions = (models.models || []).map((m) => h("option", { value: m.id, selected: m.id === cfg.ai.model }, `${m.label || m.id} · FREE · tools`));
+        if (!modelOptions.length) modelOptions.push(h("option", { value: "", selected: true, disabled: true }, "No current free tool-capable models available"));
+        const modelSel = h("select", { class: "btn", style: { padding: "8px" } }, ...modelOptions);
         modelSel.onchange = () => apply({ ai: { model: modelSel.value } });
         const autoSel = h("select", { class: "btn", style: { padding: "8px" } }, ...[["readonly", "Read-only (no changes)"], ["confirm", "Confirm (recommended)"], ["autopilot", "Autopilot (full automation)"]].map(([v, l]) => h("option", { value: v, selected: cfg.ai.autonomy === v }, l)));
         autoSel.onchange = () => apply({ ai: { autonomy: autoSel.value } });
         main.append(pad(
-          h("h4", {}, "Groq API key"),
+          h("h4", {}, "OpenRouter API key"),
           h("div", { style: { display: "flex", gap: "10px", alignItems: "center" } }, keyInput,
             btn("Save & test", async () => {
               const r = await THADD.call("settings.ai_key", { api_key: keyInput.value });
               out.textContent = r.valid ? `Key valid ✔ (${r.probe.latency_ms} ms, ${r.probe.models} models)` : `Saved, but the test failed: ${r.probe?.error || "unknown"}`;
-              THADD.toast("API key", r.valid ? "Groq connection established" : "Saved with warnings", r.valid ? "success" : "warning");
+              THADD.toast("API key", r.valid ? "OpenRouter connection established" : "Saved with warnings", r.valid ? "success" : "warning");
             }, "primary"),
             btn("Clear", async () => { await THADD.call("settings.ai_key", { api_key: "" }); out.textContent = "Key cleared — offline mode"; })),
           out,
-          h("h4", { style: { marginTop: "20px" } }, "Model"),
+          h("h4", { style: { marginTop: "20px" } }, "Current free model · tool-calling capable"),
           h("div", { style: { display: "flex", gap: "10px" } }, modelSel, btn("Test round-trip", async () => {
             const r = await THADD.call("settings.ai_test", {});
             THADD.toast(r.ok ? "AI replied" : "AI error", r.ok ? `“${r.reply}” (${r.latency_ms} ms)` : r.error, r.ok ? "success" : "error");
@@ -1034,7 +1044,7 @@
         btn("Run a security scan", () => THADD.apps.open("security", { section: "scans" })),
         btn("Browse files", () => THADD.apps.open("files")),
         btn("Read the manual", () => THADD.apps.open("help")),
-        btn("Add Groq API key", () => THADD.apps.open("settings"))),
+        btn("Add OpenRouter API key", () => THADD.apps.open("settings"))),
       h("div", { class: "sub", style: { marginTop: "16px" } }, "Shortcuts: ⌘K AI · ⌘Space launcher · ⌘T terminal · ⌘E files · ⌘L lock · ⌘W close window"));
     return THADD.wm.open({ app: "welcome", title: "Welcome to THADD OS", icon: "ⓘ", width: 940, height: 640, body });
   };

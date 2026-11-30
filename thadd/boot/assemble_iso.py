@@ -49,7 +49,7 @@ This disc boots a complete THADD OS live system on any 64-bit UEFI machine
   * the desktop : text desktop on tty1, shells on tty2 and ttyS0 (115200)
   * the service : http://127.0.0.1:8080 - full GUI, 105 RPC methods
   * toolbox     : run `thadd` in any shell for the command list
-  * assistant   : `thadd-ai "..."` (set a Groq key in Settings -> AI)
+  * assistant   : `thadd-ai "..."` (set an OpenRouter key in Settings -> AI)
 
 Files on this disc
   /ELF/BOOT/BOOTX64.EFI   THADD UEFI loader

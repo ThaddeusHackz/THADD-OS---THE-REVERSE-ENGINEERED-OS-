@@ -2,7 +2,7 @@
 
 All settings are stored in the THADD config document, applied live through the
 event bus, and (where the OS allows) pushed down to the real system: hostname,
-wallpaper, themes, DNS, timezone and the Groq API key.
+wallpaper, themes, DNS, timezone and the OpenRouter API key.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from ..config import Config, THADD_BUILD, THADD_CODENAME, THADD_EDITION, THADD_VERSION, data_dir, os_pretty_name
 from ..core import BUS, RpcError
-from ..ai import groq
+from ..ai.openrouter import OpenRouterClient, OpenRouterError
 
 WALLPAPER_DIRS = [Path(os.path.expanduser("~/.local/share/thadd/wallpapers")),
                   Path("/usr/share/thadd/wallpapers"), Path("/usr/share/backgrounds")]
@@ -117,51 +117,58 @@ def cmd_theme_import(session=None, name: str = "", colors: dict | None = None, *
 
 
 def cmd_ai_key(session=None, api_key: str = "", **_):
-    """Store the Groq API key securely (0600) and validate it."""
+    """Store an OpenRouter API key securely (0600) and validate it."""
     cfg = Config()
     key = (api_key or "").strip()
     if key:
-        if not re.match(r"^gsk_[A-Za-z0-9_\-]{20,}$", key):
-            # still allow non-standard keys (proxies/self-hosted gateways)
-            if len(key) < 20:
-                raise RpcError("that does not look like an API key", "bad_value")
+        if len(key) < 20 or key.lower().startswith("gsk_"):
+            raise RpcError("enter a valid OpenRouter-issued API key; keys from other providers are not compatible", "bad_value")
         cfg.set("ai", "api_key", key)
-        os.environ["GROQ_API_KEY"] = key
-        client = groq.GroqClient(key)
-        probe = client.ping()
+        cfg.set("ai", "provider", "openrouter")
+        os.environ["OPENROUTER_API_KEY"] = key
+        probe = OpenRouterClient(key).ping()
         return {"saved": True, "valid": probe.get("ok", False), "probe": probe,
                 "key_hint": cfg.public()["ai"]["key_hint"]}
     cfg.set("ai", "api_key", "")
+    os.environ.pop("OPENROUTER_API_KEY", None)
     return {"saved": True, "cleared": True}
 
 
 def cmd_ai_test(session=None, prompt: str = "Reply with the single word: ready", model: str = "", **_):
-    """Round-trip test against the Groq API (used by Settings → AI → Test)."""
+    """Round-trip test on a verified free, tool-capable OpenRouter model."""
     cfg = Config()
-    key = cfg.get("ai", "api_key") or os.environ.get("GROQ_API_KEY", "")
+    key = cfg.get("ai", "api_key") or os.environ.get("OPENROUTER_API_KEY", "")
     if not key:
-        return {"ok": False, "error": "no API key configured", "offline_available": True}
-    client = groq.GroqClient(key)
+        return {"ok": False, "error": "no OpenRouter API key configured", "offline_available": True}
+    client = OpenRouterClient(key)
     started = time.time()
     try:
-        msg = client.chat([{"role": "user", "content": prompt}], model=model or cfg.get("ai", "model"),
+        models = client.models(require_tools=True)
+        available = {item["id"] for item in models}
+        preferred = model or cfg.get("ai", "model") or ""
+        if model and model not in available:
+            raise OpenRouterError("selected model is not currently listed as free with tool-calling support", 400)
+        selected = preferred if preferred in available else models[0]["id"]
+        msg = client.chat([{"role": "user", "content": prompt}], model=selected,
                           max_tokens=64, temperature=0.0)
         return {"ok": True, "latency_ms": int((time.time() - started) * 1000),
                 "reply": (msg.get("content") or "").strip()[:400], "model": msg.get("_model"),
                 "usage": msg.get("_usage", {})}
-    except groq.GroqError as exc:
+    except OpenRouterError as exc:
         return {"ok": False, "error": str(exc), "status": exc.status}
 
 
 def cmd_ai_models(session=None, **_):
-    """Available models for the configured provider."""
+    """Return the live OpenRouter catalogue filtered to free tool-capable models."""
     cfg = Config()
-    key = cfg.get("ai", "api_key") or os.environ.get("GROQ_API_KEY", "")
-    if not key:
-        return {"models": groq.GROQ_MODELS, "source": "built-in list (no API key)",
+    key = cfg.get("ai", "api_key") or os.environ.get("OPENROUTER_API_KEY", "")
+    try:
+        models = OpenRouterClient(key).models(require_tools=True)
+        return {"models": models, "source": "live OpenRouter catalogue · free · tools supported",
                 "current": cfg.get("ai", "model")}
-    models = groq.GroqClient(key).models()
-    return {"models": models, "source": "live from Groq /v1/models", "current": cfg.get("ai", "model")}
+    except OpenRouterError as exc:
+        return {"models": [], "source": "OpenRouter catalogue unavailable", "error": str(exc),
+                "current": cfg.get("ai", "model")}
 
 
 def cmd_reset(session=None, section: str = "", **_):
@@ -221,7 +228,7 @@ def cmd_about(session=None, **_):
         "memory_gb": round(info["memory"]["total"] / 1e9, 1),
         "features": {
             "shell": "Nebula Prime (Windows 11 + macOS Sequoia hybrid)",
-            "ai": "THADD AI agent (Groq) with real OS tools + offline fallback",
+            "ai": "THADD AI agent (OpenRouter free tool-capable models) with real OS tools + offline fallback",
             "security": "Security Center: posture, scans, forensics, reverse engineering",
             "forensics": "Native NTFS / ext4 / HFS+ / APFS / FAT / registry readers",
             "snapshots": "Restore points with automatic pre-AI-edit capture",
@@ -231,7 +238,7 @@ def cmd_about(session=None, **_):
         },
         "credits": [
             "Shell, AI agent, GUI, forensics engine: THADD OS project",
-            "AI inference: Groq (OpenAI-compatible chat completions API)",
+            "AI inference: OpenRouter (live free model catalogue, OpenAI-compatible chat API)",
             "Inspiration for an OS-embedded agent: JARVIS-style assistants (OpenJarvis et al.)",
             "Live-boot technique: squashfs + initramfs, in the tradition of Debian live-build",
         ],

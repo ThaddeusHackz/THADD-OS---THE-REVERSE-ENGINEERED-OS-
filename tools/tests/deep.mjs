@@ -4,12 +4,12 @@ import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const sh = (p) => readFileSync(ROOT + p, 'utf8');
-/* THADD OS deep test: sweep every terminal command + JARVIS tool-calling (mocked Groq). */
+/* THADD OS deep test: sweep terminal commands + verify free-only OpenRouter tool calling. */
 const html = sh('/desktop/index.html').replace('<script type="module" src="js/kernel.js"></script>', '');
 const bundle = sh('/tools/tests/bundle.js');
 const errors = [];
 const vc = new VirtualConsole();
-vc.on('jsdomError', (e) => { const m = e.detail?.message || e.message; if (!/navigation to another Document/.test(m)) errors.push('jsdomError: ' + m); });
+vc.on('jsdomError', (e) => { const m = e.detail?.message || e.message; if (!/navigation to another Document|Not implemented: navigation \(except hash changes\)/i.test(m)) errors.push('jsdomError: ' + m); });
 vc.on('error', (...a) => errors.push('console.error: ' + a.map(String).join(' ')));
 const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://thadd.test/', virtualConsole: vc });
 const { window } = dom;
@@ -18,24 +18,51 @@ window.HTMLCanvasElement.prototype.getContext = function () { const noop = () =>
 window.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,AAAA';
 window.speechSynthesis = { getVoices: () => [], speak: () => {}, cancel: () => {} };
 window.SpeechSynthesisUtterance = class {};
+window.TextDecoder = TextDecoder;
 window.localStorage.setItem('thadd.onboarded', 'true');
+window.localStorage.setItem('thadd.ai.groqKey', JSON.stringify('gsk_legacy_discard_me'));
 
-/* ---- mock Groq: first response asks for two tool calls, second answers ---- */
-let call = 0;
+/* ---- mock the live free-model catalogue and OpenRouter tool-call stream ---- */
 const seen = [];
-window.fetch = async (url, opts) => {
-  seen.push({ url, body: JSON.parse(opts.body || '{}') });
-  call++;
+window.fetch = async (url, opts = {}) => {
+  if (String(url).endsWith("/models")) return {
+    ok: true, status: 200,
+    json: async () => ({ data: [
+      {
+        id: "openai/test-agent:free", name: "Test Free Agent", context_length: 32768,
+        pricing: { prompt: "0", completion: "0", request: "0" },
+        supported_parameters: ["tools", "tool_choice"],
+      },
+      {
+        id: "vendor/free-text-only:free", name: "Text Only", context_length: 16384,
+        pricing: { prompt: "0", completion: "0" }, supported_parameters: ["temperature"],
+      },
+      {
+        id: "vendor/paid-agent:free", name: "Paid Agent", context_length: 65536,
+        pricing: { prompt: "0", completion: "0.000001" }, supported_parameters: ["tools"],
+      },
+      {
+        id: "vendor/request-priced:free", name: "Request Priced", context_length: 65536,
+        pricing: { prompt: "0", completion: "0", request: "0.01" }, supported_parameters: ["tools"],
+      },
+    ] }),
+  };
+  const body = JSON.parse(opts.body || '{}');
+  seen.push({ url: String(url), body });
+  const isReconPrompt = body.messages?.some((message) => message.role === "user" && /Write a recon script/.test(message.content || ""));
+  const hasToolResults = body.messages?.some((message) => message.role === "tool");
   const enc = new TextEncoder();
   let chunks;
-  if (call === 1) {
+  if (isReconPrompt && !hasToolResults) {
     chunks = [
       { choices: [{ delta: { content: 'On it — creating the script and scanning.' } }] },
       { choices: [{ delta: { tool_calls: [{ index: 0, id: 'c1', function: { name: 'write_file', arguments: '{"path":"~/thadd-os/recon.sh","content":"#!/usr/bin/env bash\\nnmap -sV $1\\n"}' } }] } }] },
       { choices: [{ delta: { tool_calls: [{ index: 1, id: 'c2', function: { name: 'run_command', arguments: '{"command":"nmap -sV 10.10.10.5"}' } }] } }] },
     ];
-  } else {
+  } else if (isReconPrompt) {
     chunks = [{ choices: [{ delta: { content: 'Done: recon.sh written and nmap found 22/80/443 open on 10.10.10.5.' } }] }];
+  } else {
+    chunks = [{ choices: [{ delta: { content: 'Mock OpenRouter reply.' } }] }];
   }
   const sse = chunks.map((c) => 'data: ' + JSON.stringify(c) + '\n\n').join('') + 'data: [DONE]\n\n';
   return { ok: true, status: 200, body: { getReader: () => { let done = false; return { read: async () => done ? { done: true } : (done = true, { done: false, value: enc.encode(sse) }) }; } } };
@@ -44,10 +71,11 @@ window.fetch = async (url, opts) => {
 const s = window.document.createElement('script'); s.textContent = bundle; window.document.body.append(s);
 await new Promise((r) => setTimeout(r, 5000));
 const T = window.THADD;
-window.localStorage.setItem('thadd.ai.groqKey', '"gsk_test"');
+window.localStorage.setItem('thadd.ai.openrouterKey', '"sk-or-v1-test-key-12345678901234567890"');
 
 const report = [];
 const check = (n, c, x = '') => report.push(`${c ? '✅' : '❌'} ${n}${x ? ' — ' + x : ''}`);
+check('legacy browser Groq key removed', window.localStorage.getItem('thadd.ai.groqKey') === null);
 
 /* ---------- 1. sweep every terminal command ---------- */
 const CMDS = [
@@ -63,7 +91,7 @@ const CMDS = [
  'dir','powershell Get-Process','Get-Process','Get-Service','Get-ChildItem','tasklist','winget install firefox','where python','brew install wget','brew list','defaults write com.thadd os x','open https://thadd.os','say hello','pbcopy hi','sw_vers',
  'thadd','thadd doctor','thadd scan --full','thadd iso build','thadd iso test','thadd shield strict','thadd shield status','thadd ai what is THADD OS','thadd vpn up','thadd theme Nebula-Prime-Dark','thadd packages','thadd bench','thadd version','thadd update','thadd help',
  'apt update','apt install nmap','apt list','apt upgrade','snap list','ufw status verbose','iptables -L','fail2ban-client status','lynis audit system','rkhunter --check','clamav','aide --check','openssl rand -hex 16','gpg --list-keys','cowsay hi','figlet THADD','fortune','cmatrix','lolcat hi','hollywood',
- 'screenshot','record','flash','nmcli','xrandr','wall','theme Parrot-Green','window list','passwd','mount','crontab -l','nano ~/x.md','tldr nmap','thadd-iso build','thadd-shield status','groq hello','date-iso','uptime-info','neofetch','fastfetch',
+ 'screenshot','record','flash','nmcli','xrandr','wall','theme Parrot-Green','window list','passwd','mount','crontab -l','nano ~/x.md','tldr nmap','thadd-iso build','thadd-shield status','ai hello','date-iso','uptime-info','neofetch','fastfetch',
  'ls ~/thadd-os | grep README','cat /etc/os-release','cat ~/thadd-os/tools/build-iso.sh','df -h | grep sda',
 ];
 const term = T.launch('terminal', { forceNew: true });
@@ -75,27 +103,37 @@ for (const c of CMDS) {
 }
 check('terminal command sweep', cmdFail.length === 0, cmdFail.length ? cmdFail.slice(0, 5).join(' | ') : `${CMDS.length} commands ran, ${empty} silent`);
 
-/* ---------- 2. JARVIS agent with mocked Groq ---------- */
+/* ---------- 2. JARVIS/QODER agent with mocked OpenRouter ---------- */
 const jw = T.launch('jarvis', { forceNew: true });
 await new Promise((r) => setTimeout(r, 400));
 /* the window this test opened — terminal commands in the sweep above also open
    JARVIS surfaces, so assertions must look at OUR transcript, not all of them. */
 const jarvisWins = [...T.windows.values()].filter((w) => w._app === 'jarvis');
 const myWin = jarvisWins[jarvisWins.length - 1];
-const myBody = () => (myWin?.el || window.document).querySelector('#aiBody')?.textContent || '';
-const ta = window.document.querySelector('#aiInput');
-const sendBtn = window.document.querySelector('#aiSend');
-window.localStorage.setItem('thadd.ai.groqKey', JSON.stringify('gsk_test'));
+const myRoot = myWin || window.document;
+const myBody = () => myRoot.querySelector('#aiBody')?.textContent || '';
+const ta = myRoot.querySelector('#aiInput');
+const sendBtn = myRoot.querySelector('#aiSend');
+window.localStorage.setItem('thadd.ai.openrouterKey', JSON.stringify('sk-or-v1-test-key-12345678901234567890'));
 ta.value = 'Write a recon script and scan 10.10.10.5';
 sendBtn.click();
 await new Promise((r) => setTimeout(r, 3000));
 const wrote = T.vfs.read('/home/thadd/thadd-os/recon.sh');
 check('JARVIS tool: write_file', !!wrote && wrote.includes('nmap'), wrote ? JSON.stringify(wrote.slice(0, 40)) : 'file missing');
-check('JARVIS tool: run_command', seen.length >= 2, seen.length + ' Groq calls');
+const reconCalls = seen.filter((request) => request.body.messages?.some((message) => message.role === "user" && /Write a recon script/.test(message.content || "")));
+const firstRecon = reconCalls[0]?.body;
+check('QODER uses a live free tool-capable model', firstRecon?.model === "openai/test-agent:free" && firstRecon.tools?.length > 0 && firstRecon.tool_choice === "auto");
+check('JARVIS tool: run_command', reconCalls.length >= 2, reconCalls.length + ' OpenRouter calls');
 let streamed = '';
 for (let i = 0; i < 24; i++) { streamed = myBody(); if (/recon\.sh written/.test(streamed)) break; await new Promise((r) => setTimeout(r, 250)); }
 check('JARVIS streamed answer', /recon\.sh written/.test(streamed) && /22\/80\/443/.test(streamed),
   /recon\.sh written/.test(streamed) ? 'answer rendered in the transcript this test opened' : JSON.stringify(streamed.slice(-160)));
+
+T.launch('settings', { forceNew: true, pane: 'ai' });
+await new Promise((r) => setTimeout(r, 250));
+const aiSettingsWin = [...T.windows.values()].filter((w) => w._app === 'settings').at(-1);
+const aiModelSelect = aiSettingsWin?.querySelector('.st-main select');
+check('Settings lists only live free tool-capable models', aiModelSelect?.value === 'openai/test-agent:free' && aiModelSelect.options.length === 1);
 
 /* ---------- 3. shell interactions ---------- */
 T.launch('settings', { forceNew: true, pane: 'shield' });

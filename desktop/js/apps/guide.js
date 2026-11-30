@@ -11,7 +11,7 @@ const PAGES = {
     body: `
 ## One OS. All the Best.
 
-THADD OS 2.0 “Nebula Prime” is a hybrid desktop operating system: a **macOS Sequoia** surface (menu bar, Spotlight, Mission Control, dock magnification, traffic lights) married to **Windows 11 Fluent** ergonomics (snap layouts, Mica translucency, centred task ergonomics) on top of a **hardened Debian 12** core with the **full Parrot Security arsenal** and **JARVIS**, a Groq-powered AI agent that can actually operate the machine.
+THADD OS 2.0 “Nebula Prime” is a hybrid desktop operating system: a **macOS Sequoia** surface (menu bar, Spotlight, Mission Control, floating Dock, traffic lights) married to **Windows 11 Fluent** ergonomics (snap layouts, Mica translucency, centred task ergonomics) on top of a **hardened Debian 12** core with the **full Parrot Security arsenal** and **QODER**, an AI agent that can operate the machine using OpenRouter's current free tool-capable models.
 
 ### Three ways to run it
 
@@ -24,7 +24,7 @@ THADD OS 2.0 “Nebula Prime” is a hybrid desktop operating system: a **macOS 
 | Layer | What you get |
 |---|---|
 | Shell | THADD Shell 2.0 — Sequoia × Fluent, 60 fps compositor, glass, shadows, snap layouts |
-| AI | JARVIS 2.0 on Groq (llama-3.3-70b, Mixtral, Gemma2, DeepSeek-R1, Qwen) with 16 OS tools + voice |
+| AI | QODER/JARVIS on OpenRouter: live catalogue, only zero-priced free routes with advertised tool-call support, OS tools + voice |
 | Security | THADD Shield — 98/100 hardening, LUKS2+TPM2, AppArmor, nftables, YARA/ClamAV, vault |
 | Arsenal | 600+ offensive tools: nmap, Metasploit, sqlmap, hydra, hashcat, aircrack-ng, Ghidra… |
 | Dev | Code Studio, git, Docker/Podman, Jupyter, DB Browser, API Tester, PowerShell 7, 12 languages |
@@ -60,7 +60,7 @@ thadd iso test       # boots the ISO in QEMU headless + screenshots the desktop
 * Optional **LUKS2 full-disk encryption** sealed to TPM2 (argon2id)
 * ZFS or ext4 root + automatic swap sizing
 * Detects and chain-loads other OSes: **Windows 11, macOS (OpenCore), Ubuntu, Debian, Parrot**
-* First-boot wizard: user creation, shield profile, JARVIS Groq key, wallpaper pack
+* First-boot wizard: user creation, shield profile, OpenRouter key (optional), wallpaper pack
 
 ### Verify what you built
 
@@ -152,9 +152,9 @@ msfconsole -q -x 'use exploit/multi/handler; run'   # catch the shell
   jarvis: {
     title: "JARVIS — the AI that runs your OS",
     body: `
-## Bring your Groq key, get an operator
+## Bring an OpenRouter key, get an operator
 
-JARVIS is an agent, not a chatbot. It streams from **Groq** (GPT-OSS 120B by default, plus GPT-OSS 20B, Qwen 3.8 27B and GPT-OSS Safeguard 20B — Groq retired the Llama/Mixtral-era models in 2026) and calls **16 real OS tools**:
+QODER (also available as JARVIS) is an agent, not just a chatbot. It loads OpenRouter's live model catalogue and allows only currently listed free routes with zero prompt/completion pricing and advertised tool support. The model IDs are not hard-coded, and paid/custom-provider fallbacks are disabled. With a key, it streams responses and calls **16 real OS tools**:
 
 | Tool | What it does |
 |---|---|
@@ -225,7 +225,7 @@ Expected result: **98/100 hardening (A+), 1,238/1,241 CIS controls, 0 critical C
 | Java | OpenJDK 21 |
 | Containers | Docker 27, Podman 5, compose v2, buildx, k3s-ready |
 | Databases | PostgreSQL 16, MySQL 8, SQLite 3.46, Redis 7, Neo4j (BloodHound) |
-| AI | Groq SDK, ollama, whisper.cpp, ComfyUI, LM Studio |
+| AI | OpenRouter API (free tool-capable models), ollama, whisper.cpp, ComfyUI, LM Studio |
 | Editors | Code Studio (VS Code-compatible), Neovim, Jupyter Lab |
 | VCS | git 2.46 + gh CLI (authenticated), worktrees, rebase, bisect |
 
@@ -278,11 +278,11 @@ Yes — the ISO is a genuine bootable Debian-based Linux distribution with a cus
 **Can it really run Windows 11 / macOS / Ubuntu / Debian / Parrot?**
 It chain-loads them from one GRUB menu (Boot Manager app) and provides compatibility layers: Wine/Proton + PowerShell for Windows software, \`brew\`/\`defaults\`/\`say\` shims + HFS/APFS read for macOS data, and full dpkg/apt/Parrot package compatibility. It does not literally contain their kernels — that would be a licence and kernel-architecture impossibility — but your *workflows and files* move across seamlessly.
 
-**Do I need the Groq key?**
-Only for live model answers. Files, terminal, apps, security scans and screenshots all work without it, and JARVIS gives useful offline plans.
+**Do I need an OpenRouter key?**
+Only for live model answers. Files, terminal, apps, security scans and screenshots still have local/offline paths. The model list is limited to current free routes with tool support; OpenRouter may apply free-tier rate limits.
 
-**Is my key safe?**
-It is stored in this browser's local storage by default. In the ISO/cloud edition, keys live in the zero-trust vault (AES-256-GCM, TPM2-sealed) and requests go through a local proxy so the page never sees the secret.
+**Where does my key and prompt go?**
+The browser shell stores the key in local storage and sends it directly to OpenRouter when you use QODER. Prompts and tool results can include sensitive file contents, so review what you ask before sending. The Python service stores its configured key in the THADD config file with restrictive permissions; it does not make browser requests use a secret proxy.
 
 **Nothing happens when I press a shortcut.**
 Click once on the desktop first — keyboard events need the shell focused (this is an iframe in the preview).

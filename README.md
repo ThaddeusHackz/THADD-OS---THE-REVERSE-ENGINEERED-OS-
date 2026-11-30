@@ -29,7 +29,7 @@ OS surface with no 120 GB download. The ISO keeps the same shell and AI in
 
 ## ✨ What's new in v4.2
 
-- **AI models current with Groq (Nov 2026):** GPT-OSS 120B default, GPT-OSS 20B, Qwen 3.8 27B, GPT-OSS Safeguard 20B. The Llama-3.3/Mixtral-era models Groq retired are removed everywhere (backend, shell, settings, guide).
+- **OpenRouter free-only AI:** QODER loads the live OpenRouter catalogue and exposes only `:free` models with zero prompt/completion pricing and advertised tool support. No model IDs are hard-coded; the selection tracks the current catalogue.
 - **Browser that browses:** real sandboxed page loading + Reader View + open-in-real-tab fallback, instead of offline mirrors for everything.
 - **Liquid Glass, next level:** specular rims, travelling sheen, deeper blur/saturate, hover-lift glass cards.
 - **Website inside the ISO:** the full public website ships offline at `/usr/share/thadd/website` (with the live desktop beside it) — still one ISO under 5 GB.
@@ -50,9 +50,9 @@ OS surface with no 120 GB download. The ISO keeps the same shell and AI in
   0600, capped, wipeable with `qoder memory clear`) — nothing leaves the PC.
 - **Planner:** multi-step requests get a plan first (inspect → snapshot →
   smallest safe change → verify), then tools act under the autonomy dial.
-- **Provider health + routing:** QODER cloud key → Groq → any
-  OpenAI-compatible endpoint → fully offline local agent; `qoder qoder`
-  reports which brain is live. JARVIS remains a legacy alias everywhere.
+- **Provider health + routing:** OpenRouter (current free tool-capable models) →
+  fully offline local agent; `qoder qoder` reports which mode is active. JARVIS
+  remains a legacy desktop alias for QODER.
 - **35 real tools**, every action audit-logged, destructive actions always
   ask (`readonly` / `confirm` / `autopilot`).
 - Reach it via: menu-bar ◆ QODER, `⌘J`, Spotlight `⌘⏎`, Dynamic Island,

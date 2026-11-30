@@ -142,8 +142,8 @@ cmd_doctor() {
                                                  || warn "no installer report — the optional sets may never have run"
 
     printf '\n  %sassistant%s\n' "$B" "$N"
-    if [ -n "${GROQ_API_KEY:-}" ]; then ok "Groq API key present in the environment"
-    else warn "no GROQ_API_KEY — the assistant runs offline (set it in Settings → AI, or export it)"; fi
+    if [ -n "${OPENROUTER_API_KEY:-}" ]; then ok "OpenRouter API key present in the environment"
+    else warn "no OPENROUTER_API_KEY — the assistant runs offline (set it in Settings → AI, or export it)"; fi
     if have thadd-ai; then
         thadd-ai selftest --quiet >/dev/null 2>&1 && ok "thadd-ai selftest passes" || warn "thadd-ai selftest reported a problem (run: thadd-ai selftest)"
     else

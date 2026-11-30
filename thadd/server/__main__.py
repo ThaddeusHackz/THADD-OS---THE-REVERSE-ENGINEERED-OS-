@@ -167,7 +167,7 @@ def ai_cmd_status(session=None, **_):
     from .ai import tools as toolmod
 
     cfg = cfgmod.Config()
-    key = cfg.get("ai", "api_key") or os.environ.get("GROQ_API_KEY", "")
+    key = cfg.get("ai", "api_key") or os.environ.get("OPENROUTER_API_KEY", "")
     return {"configured": bool(key), "model": cfg.get("ai", "model"),
             "autonomy": cfg.get("ai", "autonomy"), "stream": cfg.get("ai", "stream"),
             "offline_available": True, "tools": len(toolmod.TOOL_SCHEMAS),

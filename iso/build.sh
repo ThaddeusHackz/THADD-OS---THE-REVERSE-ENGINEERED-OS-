@@ -456,7 +456,7 @@ Boot it (VirtualBox, EFI)
 
 Inside
   thadd                  the control centre (doctor, security, status, scan, dfir, ai, toolbox)
-  thadd ai               the assistant; add a Groq key for cloud reasoning, it works offline too
+  thadd ai               the assistant; add an OpenRouter key for free cloud models, it works offline too
   thadd rea <file>       reverse-engineer one artefact: identify, unpack, strings, report
   rea --help             the same tool directly
   /usr/share/doc/thadd/  QUICKSTART · SECURITY · AI · FORENSIC_SCAN · REA

@@ -147,7 +147,7 @@ function music() {
   }
   const list = el("div", { class: "pad" });
   list.append(el("h3", { style: { fontSize: "14px", marginBottom: "8px" }, text: "Library (FLAC · 1,284 tracks indexed)" }));
-  for (const [n, a, d] of [["THADD Anthem", "Nebula Prime", "3:42"], ["Parrot Glitch", "0xThadd", "4:11"], ["Sequoia Drift", "Fluent", "2:58"], ["Kernel Panic Blues", "tty0", "5:06"], ["Groq Speed", "llama3", "3:19"]])
+  for (const [n, a, d] of [["THADD Anthem", "Nebula Prime", "3:42"], ["Parrot Glitch", "0xThadd", "4:11"], ["Sequoia Drift", "Fluent", "2:58"], ["Kernel Panic Blues", "tty0", "5:06"], ["OpenRouter Drift", "QODER", "3:19"]])
     list.append(el("div", { class: "vrow" }, el("span", { text: "🎵" }), el("div", { class: "t", text: n }), el("div", { class: "u", text: a }), el("div", { class: "p", text: d })));
   return el("div", { class: "media" }, stage, list);
 }
@@ -157,7 +157,7 @@ function videos() {
   const w = el("div", { class: "pad" });
   w.append(el("div", { class: "st-h", text: "Videos" }), el("div", { class: "st-sub", text: "MPV 0.39 · hardware decode · 4K60 · subtitles · chapter skip" }));
   const g = el("div", { class: "pkg-grid" });
-  for (const [n, d, dur] of [["THADD OS tour", "Screen recording of the Nebula Prime shell", "14:02"], ["ISO build timelapse", "live-build, 10 stages, sped up", "3:41"], ["JARVIS demo", "Groq agent driving the OS", "11:18"], ["Parrot arsenal", "600 tools walkthrough", "31:07"]])
+  for (const [n, d, dur] of [["THADD OS tour", "Screen recording of the Nebula Prime shell", "14:02"], ["ISO build timelapse", "live-build, 10 stages, sped up", "3:41"], ["QODER demo", "OpenRouter free models with OS tool calls", "11:18"], ["Parrot arsenal", "600 tools walkthrough", "31:07"]])
     g.append(el("div", { class: "pkg" }, el("div", { class: "top" }, el("div", { class: "ico", text: "🎬" }), el("div", {}, el("div", { class: "nm", text: n }), el("div", { class: "dl", text: dur }))),
       el("div", { class: "ds", text: d }),
       el("div", { class: "btns" }, el("button", { class: "btn primary", text: "▶ Play", onclick: () => toast("Playing", n + " — MPV hardware decode", { icon: "▶" }) }), el("button", { class: "btn", text: "Open folder", onclick: () => window.THADD.launch("finder", { path: vfs.home() + "/Videos" }) }))));
@@ -173,7 +173,7 @@ function mail() {
   const msgs = [
     ["GitHub", "Your ISO workflow succeeded", "build-thadd-os #42 completed in 11m 38s — artifact thadd-os-2.0.iso (2.94 GB) uploaded."],
     ["HackTheBox", "New machine: Meta (Linux, Medium)", "Season 7 begins. Note: THADD OS ships the full arsenal — good luck out there."],
-    ["Groq", "You’re on the free tier with 14,400 req/day", "GPT-OSS 120B is ready. Copy your key into QODER settings."],
+    ["OpenRouter", "Free model catalogue available", "Choose a current free tool-capable model in QODER Settings."],
     ["Thadd", "Re: VirtualBox performance", "Enable EFI + VMSVGA + 3D accel, 2 CPUs, 4 GB RAM. The shell runs at 60fps then."],
   ];
   for (const [f, s, b] of msgs) main.append(el("div", { class: "mail-item" },
@@ -282,7 +282,7 @@ function office() {
   const page = el("div", { class: "st-card", style: { background: "#fff", color: "#111", fontFamily: "Georgia, serif", lineHeight: "1.7", padding: "34px 38px" } });
   page.append(el("h2", { style: { fontFamily: "inherit", marginBottom: "12px" }, text: "THADD OS 2.0 — Release Notes" }),
     el("p", { text: "Nebula Prime unifies a macOS Sequoia surface, Windows 11 Fluent ergonomics and a hardened Debian core with the full Parrot offensive toolkit." }),
-    el("p", { text: "Key deliverables: bootable ISO (live + installer), JARVIS Groq agent with 16 OS tools, THADD Shield hardening at 98/100, and a cloud edition in Docker." }),
+    el("p", { text: "Key deliverables: bootable ISO (live + installer), QODER on OpenRouter free tool-capable models with 16 OS tools, THADD Shield hardening at 98/100, and a cloud edition in Docker." }),
     el("p", { style: { opacity: ".6", fontSize: "12px" }, text: "— Thadd, Accra, Ghana" }));
   w.append(page);
   return w;
@@ -377,7 +377,7 @@ function about(args, win) {
     ["Kernel", "6.9.7-thadd-hardened (KSPP, lockdown=confidentiality)"],
     ["Desktop", "THADD Shell 2.0 — Sequoia × Fluent hybrid"],
     ["Security", "THADD Shield STRICT · 47 rules · score 98/100 (A+)"],
-    ["AI", "QODER 4 · Groq · GPT-OSS 120B · 35 OS tools"],
+    ["AI", "QODER · OpenRouter free tool-capable models · 35 OS tools"],
     ["Arsenal", "Parrot 6.3 meta + THADD offensive pack (600+ tools)"],
     ["Serial", "THADD-2E1A-9C4D-NEBULA-PRIME"],
     ["Repository", "github.com/ThaddeusHackz/RDP-universal-"],
@@ -416,7 +416,7 @@ function draw() {
 }
 function presenter() {
   const w = el("div", { class: "pad" });
-  const slides = [["THADD OS 2.0", "One OS. All the Best."], ["Hybrid shell", "Sequoia × Fluent, 60fps"], ["Security", "Shield 98/100 + Parrot arsenal"], ["AI", "JARVIS on Groq, 16 OS tools"], ["Ship it", "ISO in Releases + cloud edition"]];
+  const slides = [["THADD OS 2.0", "One OS. All the Best."], ["Hybrid shell", "Sequoia × Fluent, 60fps"], ["Security", "Shield 98/100 + Parrot arsenal"], ["AI", "QODER on OpenRouter free models · 16 OS tools"], ["Ship it", "ISO in Releases + cloud edition"]];
   let i = 0;
   const view = el("div", { class: "st-card", style: { height: "300px", display: "grid", placeItems: "center", textAlign: "center" } });
   const paint = () => (view.innerHTML = `<div><div style="font-size:28px;font-weight:760">${slides[i][0]}</div><div class="mute" style="margin-top:8px">${slides[i][1]}</div></div>`);

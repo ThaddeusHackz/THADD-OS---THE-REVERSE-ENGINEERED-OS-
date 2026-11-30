@@ -291,9 +291,8 @@ function render() {
   const items = store.get("dock", DOCK_DEFAULT);
   const running = runningApps();
   dock.innerHTML = "";
-  // ── Taskbar (Fusion 4.2): Start + Search pinned left, apps centre-left,
-  //    JARVIS + clock + show-desktop tray pinned right. The #dock element IS
-  //    the bottom taskbar now (see the Taskbar block in base.css).
+  // ── Fusion 4.2 keeps one dock for every world: it is a centred macOS-style
+  //    Dock by default; the Fluent world reveals Start/Search and the system tray.
   const startBtn = el("button", { class: "tb-btn tb-start", title: "Start — Launchpad" },
     el("span", { class: "tb-start-glyph", text: "✦" }), el("span", { class: "tb-start-label", text: "Start" }));
   startBtn.addEventListener("click", () => openLaunchpad());
@@ -328,7 +327,7 @@ function render() {
     dock.append(d);
   }
   dock.append(el("div", { class: "tb-spacer" }));
-  const aiBtn = el("button", { class: "tb-btn tb-ai", title: "JARVIS — Groq AI (gpt-oss-120b)", text: "✦ JARVIS" });
+  const aiBtn = el("button", { class: "tb-btn tb-ai", title: "QODER — OpenRouter free-model AI", text: "✦ QODER" });
   aiBtn.addEventListener("click", () => launch("jarvis"));
   const deskBtn = el("button", { class: "tb-btn tb-desk", title: "Show desktop — minimise all windows", text: "▁" });
   deskBtn.addEventListener("click", () => [...windows.values()].forEach((w) => { if (!w._state.min) minimise(w); }));

@@ -62,6 +62,9 @@ async function boot() {
 
 /* ═══════════════════════════ 2 · SESSION START ════════════════════════════ */
 function startSession() {
+  // Old browser-stored Groq credentials are not compatible with OpenRouter;
+  // remove them rather than leave an unused secret behind in localStorage.
+  store.del("ai.groqKey");
   restorePreferences();
   buildMenuBar();
   buildDock();
@@ -79,7 +82,11 @@ function startSession() {
     $("#onboard").classList.add("open");
     $("#obStart").addEventListener("click", () => {
       const k = $("#obKey").value.trim();
-      if (k) { store.set("ai.groqKey", k); toast("Groq key stored", "QODER is now running live models.", { icon: "◆" }); }
+      if (k.toLowerCase().startsWith("gsk_")) {
+        toast("Wrong provider key", "Create an OpenRouter key instead; Groq keys cannot be used here.", { icon: "⚠" });
+        return;
+      }
+      if (k) { store.set("ai.openrouterKey", k); toast("OpenRouter key stored", "QODER will use live free tool-capable models.", { icon: "◆" }); }
       store.set("onboarded", true);
       $("#onboard").classList.remove("open");
       welcome();

@@ -26,7 +26,7 @@ from pathlib import Path
 
 from ..config import Config, data_dir, os_pretty_name
 from ..core import BUS, Stream
-from .groq import GROQ_MODELS, GroqClient, GroqError
+from .openrouter import OpenRouterClient, OpenRouterError
 from . import tools as toolmod
 
 MAX_STEPS = 8
@@ -186,8 +186,8 @@ class AgentRun:
                  stream: Stream | None = None, ui_hook=None):
         self.session = session
         self.cfg = cfg or Config()
-        self.client = GroqClient(self.cfg.get("ai", "api_key") or "")
-        self.model = model or self.cfg.get("ai", "model") or "openai/gpt-oss-120b"
+        self.client = OpenRouterClient(self.cfg.get("ai", "api_key") or "")
+        self.model = model or self.cfg.get("ai", "model") or ""
         self.stream = stream
         self.ui_hook = ui_hook or (lambda event, data: session.emit(event, data))
         self.messages = messages
@@ -259,6 +259,9 @@ class AgentRun:
         temperature = float(cfg.get("ai", "temperature", 0.4))
         max_tokens = int(cfg.get("ai", "max_tokens", 2048))
         try:
+            # A saved preference may be retired or non-free. Resolve it against
+            # the live catalogue before any prompt or tool context is sent.
+            self.model = self.client.resolve_model(self.model, require_tools=True)
             for step in range(max_steps):
                 self.steps = step + 1
                 self._emit({"type": "step", "step": self.steps, "model": self.model})
@@ -302,7 +305,7 @@ class AgentRun:
             self._emit({"type": "done", "model": self.model, "usage": self.usage_total, "steps": self.steps})
             return {"model": self.model, "steps": self.steps, "usage": self.usage_total,
                     "messages": self.messages, "ok": True}
-        except GroqError as exc:
+        except OpenRouterError as exc:
             self._emit({"type": "error", "message": str(exc), "status": exc.status})
             return {"ok": False, "error": str(exc), "status": exc.status, "model": self.model}
         except Exception as exc:  # pragma: no cover

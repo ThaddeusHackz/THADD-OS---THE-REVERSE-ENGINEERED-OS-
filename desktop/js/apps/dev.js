@@ -6,6 +6,7 @@
  * ========================================================================== */
 
 import { $, el, esc, store, vfs, toast, sleep, contextMenu, copy } from "../core.js";
+import { OPENROUTER_MODELS_URL, OPENROUTER_CHAT_URL, fetchFreeModels, openRouterHeaders } from "../ai-provider.js";
 
 export function build(args = {}, win, meta) {
   const id = win._app;
@@ -57,12 +58,12 @@ function powershell() {
         return;
       }
       if (/Get-Process/.test(c)) { p(" NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName\n ------    -----      -----     ------      --  -- -----------");
-        for (const [n, id2, m] of [["code", 1042, 142.9], ["firefox", 901, 468.3], ["thadd-shield", 412, 55.1], ["thadd-jarvis", 1201, 102.4], ["xrdp", 1402, 28.2]])
+        for (const [n, id2, m] of [["code", 1042, 142.9], ["firefox", 901, 468.3], ["thadd-shield", 412, 55.1], ["thadd-qoder", 1201, 102.4], ["xrdp", 1402, 28.2]])
           p(`${String(12 + Math.floor(Math.random() * 40)).padStart(6)} ${String((m / 4).toFixed(1)).padStart(8)} ${String(m.toFixed(1)).padStart(10)} ${String((Math.random() * 8).toFixed(2)).padStart(10)} ${String(id2).padStart(7)}   1 ${n}`); return; }
       if (/Get-Service/.test(c)) { p("Status   Name           DisplayName\n------   ----           -----------");
-        for (const r of [["Running", "thadd-shield", "THADD Shield hardening daemon"], ["Running", "thadd-jarvis", "JARVIS AI assistant"], ["Running", "xrdp", "Remote Desktop Protocol server"], ["Stopped", "cups", "Printing Service"]]) p(`${r[0].padEnd(9)}${r[1].padEnd(15)}${r[2]}`); return; }
+        for (const r of [["Running", "thadd-shield", "THADD Shield hardening daemon"], ["Running", "thadd-qoder", "QODER AI assistant"], ["Running", "xrdp", "Remote Desktop Protocol server"], ["Stopped", "cups", "Printing Service"]]) p(`${r[0].padEnd(9)}${r[1].padEnd(15)}${r[2]}`); return; }
       if (/Get-Volume/.test(c)) { p("DriveLetter FriendlyName FileSystemType SizeRemaining Size\n------------ ------------ -------------- ------------- ----\nC            THADD-OS     NTFS                 448 GB  511 GB\nD            DATA         NTFS                 1.9 TB  2.0 TB"); return; }
-      if (/Get-ThaddInfo/.test(c)) { p("OS         : THADD OS 2.0 (Nebula Prime)\nKernel     : 6.9.7-thadd-hardened\nShield     : STRICT (98/100)\nAI         : JARVIS on Groq\nArsenal    : 600+ tools\nRepo       : github.com/ThaddeusHackz/RDP-universal-"); return; }
+      if (/Get-ThaddInfo/.test(c)) { p("OS         : THADD OS 2.0 (Nebula Prime)\nKernel     : 6.9.7-thadd-hardened\nShield     : STRICT (98/100)\nAI         : QODER on OpenRouter free tool-capable models\nArsenal    : 600+ tools\nRepo       : github.com/ThaddeusHackz/RDP-universal-"); return; }
       if (/Invoke-ThaddScan/.test(c)) { await sleep(600); p("Running CIS + CVE + YARA audit…\n  1241 controls: 1238 pass · 0 critical CVE · hardening 98/100 (A+)", ""); return; }
       if (/Start-THDIsoBuild/.test(c)) { await sleep(800); p("live-build: 10 stages\n  [10/10] → thadd-os-2.0-nebula-prime-amd64.iso (2.94 GB)\nSHA256 9f4c2ab4d1e0c7b8f3a91d6e2c48b70a5f1d3e8c9a2b4f6e0d7c1a3b5e9f2c4d"); return; }
       if (/^cd /.test(c)) { ps.cwd = rest[0] === ".." ? "C:\\Users" : rest.join(" "); return; }
@@ -100,7 +101,7 @@ function gitConsole() {
         case "add": repo.staged.push(...(rest.includes(".") ? repo.modified.splice(0) : rest)); print(`${repo.staged.length} path(s) staged`); return;
         case "commit": repo.staged = []; print(`[main ${Math.random().toString(16).slice(2, 9)}] ${rest.filter((x) => !x.startsWith("-")).join(" ") || "update"}\n 3 files changed, 214 insertions(+), 18 deletions(-)`); return;
         case "log": print("commit 9f4c2ab (HEAD -> main, origin/main)\nAuthor: Thadd <thadd@thadd.os>\nDate:   " + new Date().toString() + "\n\n    feat(os): THADD OS 2.0 Nebula Prime\n\ncommit 4c1e88f\n    feat(desktop): Sequoia×Fluent shell\n\ncommit eac0929\n    ci: fresh desktop screenshot"); return;
-        case "diff": print("diff --git a/desktop/js/apps/jarvis.js b/desktop/js/apps/jarvis.js\n@@ -12,7 +12,7 @@\n-  const model = \"openai/gpt-oss-20b\"\n+  const model = \"openai/gpt-oss-120b\"\n+  tools: TOOLS, tool_choice: \"auto\""); return;
+        case "diff": print("diff --git a/desktop/js/apps/jarvis.js b/desktop/js/apps/jarvis.js\n@@ -12,7 +12,7 @@\n-  const model = configuredModel\n+  const model = verifiedFreeModel.id\n+  tools: TOOLS, tool_choice: \"auto\""); return;
         case "branch": print("* main\n  arena/6e1ad65e-rdp-universal\n  feat/parrot-arsenal\n  release/2.0"); return;
         case "checkout": case "switch": print(`Switched to branch '${rest[1] || rest[0]}'`); return;
         case "merge": print(`Updating eac0929..9f4c2ab\nFast-forward\n desktop/js/apps/jarvis.js | 214 +++++++++++++++++++++\n 3 files changed, 412 insertions(+)`); return;
@@ -158,23 +159,40 @@ function debuggerApp() {
 /* ------------------------------- API Tester -------------------------------- */
 function apitester() {
   const w = el("div", { class: "pad" });
-  const url = el("input", { class: "tb-input", value: "https://api.groq.com/openai/v1/models" });
+  const url = el("input", { class: "tb-input", value: OPENROUTER_MODELS_URL });
   const method = el("select", { style: { padding: "8px", borderRadius: "8px", background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)" } },
-    ...["GET", "POST", "PUT", "PATCH", "DELETE"].map((m) => el("option", { text: m })));
-  const body = el("textarea", { class: "ed-code", style: { height: "130px", marginTop: "10px" }, text: '{\n  "model": "openai/gpt-oss-120b",\n  "messages": [{"role":"user","content":"ping"}]\n}' });
+    ...["GET", "POST", "PUT", "PATCH", "DELETE"].map((verb) => el("option", { text: verb })));
+  const body = el("textarea", { class: "ed-code", style: { height: "130px", marginTop: "10px" }, text: '{\n  "model": "<current-free-model-id>",\n  "messages": [{"role":"user","content":"ping"}]\n}' });
   const out = el("pre", { class: "sec-out", text: "(response appears here)" });
   const send = el("button", { class: "btn primary", text: "Send →", onclick: async () => {
     out.textContent = "Sending…";
-    const key = store.get("ai.groqKey", "");
-    if (!key) { out.textContent = `HTTP/1.1 401 Unauthorized\n\n{\n  "error": {\n    "message": "No Groq API key set. Open JARVIS → ⚙ and paste your key to make live calls.",\n    "type": "invalid_request_error"\n  }\n}\n\nTip: THADD OS's API Tester signs requests with your vault key automatically when set.`; return; }
     try {
-      const t0 = performance.now();
-      const r = await fetch(url.value, { method: method.value, headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: method.value === "GET" ? undefined : body.value });
-      const txt = await r.text();
-      out.textContent = `HTTP/1.1 ${r.status} ${r.statusText}  ·  ${(performance.now() - t0).toFixed(0)} ms\n\n${txt.slice(0, 4000)}`;
-    } catch (e) { out.textContent = "Request failed: " + e.message; }
+      const target = new URL(url.value);
+      const officialOpenRouter = target.protocol === "https:" && target.hostname === "openrouter.ai" && target.pathname.startsWith("/api/v1/");
+      const key = store.get("ai.openrouterKey", "");
+      const pathname = target.pathname.endsWith("/") ? target.pathname.slice(0, -1) : target.pathname;
+      if (officialOpenRouter && pathname === new URL(OPENROUTER_CHAT_URL).pathname && method.value !== "GET") {
+        let payload;
+        try { payload = JSON.parse(body.value); } catch { throw new Error("Request body must be valid JSON."); }
+        const freeModels = await fetchFreeModels({ refresh: true });
+        if (!freeModels.some((model) => model.id === payload.model)) {
+          throw new Error("Blocked: choose a model in the current free OpenRouter catalogue with tool-calling support.");
+        }
+        if (!key) throw new Error("Add an OpenRouter key in Settings → AI before testing chat completions.");
+      }
+      const headers = officialOpenRouter && key
+        ? openRouterHeaders(key)
+        : { "Content-Type": "application/json" };
+      const started = performance.now();
+      const response = await fetch(target.href, {
+        method: method.value, headers,
+        body: method.value === "GET" ? undefined : body.value,
+      });
+      const text = await response.text();
+      out.textContent = `HTTP/1.1 ${response.status} ${response.statusText}  ·  ${(performance.now() - started).toFixed(0)} ms\n\n${text.slice(0, 4000)}`;
+    } catch (error) { out.textContent = "Request failed: " + error.message; }
   } });
-  w.append(el("div", { class: "st-h", text: "API Tester" }), el("div", { class: "st-sub", text: "REST + GraphQL · env vars · collections · live Groq calls supported" }),
+  w.append(el("div", { class: "st-h", text: "API Tester" }), el("div", { class: "st-sub", text: "REST + GraphQL · OpenRouter chat is restricted to live free, tool-capable models; stored key is sent only to the official OpenRouter API" }),
     el("div", { style: { display: "flex", gap: "8px" } }, method, url, send), body, out);
   return w;
 }
@@ -229,7 +247,7 @@ function automation() {
     el("tbody", {}, ...[["0 3 * * *", "thadd scan --full --quiet", "03:00 today", "✔ ok (412 ms)"],
       ["*/15 * * * *", "thadd-shield heartbeat", "09:30 today", "✔ ok"],
       ["0 4 * * 0", "apt-get upgrade -y", "Sun 04:00", "✔ 12 upgrades"],
-      ["@reboot", "thadd-jarvis --daemon --groq", "boot+2s", "✔ ok"],
+      ["@reboot", "thadd-qoder --daemon --openrouter", "boot+2s", "✔ ok"],
       ["daily 23:00", "zfs snapshot thadd/home@daily", "23:00 yesterday", "✔ 21.4 GiB"]].map((r) => el("tr", {}, ...r.map((c) => el("td", { text: c }))))));
   w.append(tbl, el("div", { class: "toolbar", style: { marginTop: "12px" } },
     el("button", { class: "chip", text: "＋ New flow", onclick: () => toast("THADD Flow", "Trigger: file saved in ~/Downloads → Action: ask JARVIS to sort it", { icon: "⚡" }) }),
@@ -246,7 +264,7 @@ function consoleApp() {
     ["kernel", "THADD OS 2.0 (Nebula Prime) 6.9.7-thadd-hardened booting — secure boot verified"],
     ["thadd-shield", "strict profile engaged — 47 rules, 3 syscall filters, lockdown=confidentiality"],
     ["systemd", "Reached target multi-user.target"],
-    ["thadd-jarvis", "Groq backend online — openai/gpt-oss-120b, 35 OS tools armed"],
+    ["thadd-qoder", "OpenRouter catalogue loaded — free tool-capable model, 35 OS tools armed"],
     ["xrdp", "RDP server listening on 3389"],
     ["nginx", "/healthz 200 — portal up"],
     ["thadd-vault", "sealed 118 secrets · auto-lock 15m"],

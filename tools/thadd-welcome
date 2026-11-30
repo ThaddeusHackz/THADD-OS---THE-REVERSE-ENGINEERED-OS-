@@ -36,7 +36,7 @@ cat <<'NEXT'
   Start here
     thadd                 status at a glance (doctor, security, ai, scan, toolbox)
     thadd doctor          verify the whole OS (services, desktop, network, toolbox)
-    thadd ai              JARVIS in the terminal — set GROQ_API_KEY first
+    thadd ai              QODER in the terminal — set OPENROUTER_API_KEY for free models
     thadd toolbox         install the offensive/RE tool sets on demand
     thadd help            every command, grouped
 

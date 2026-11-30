@@ -11,7 +11,7 @@ the live ISO, where the only dependency is python3 itself).
     thadd-ai ask "why is /var full?"  # one-shot (alias still works)
     thadd-ai qoder                    # controller / provider / policy report
     thadd-ai doctor                   # environment / key / tool report
-    thadd-ai models                   # models this build knows about
+    thadd-ai models                   # live free/tool-capable OpenRouter catalogue
     thadd-ai selftest                 # offline proof that the agent works
 
 What it can actually do is decided by ``ai/tools.py``: read, write, edit and
@@ -186,9 +186,7 @@ def _make_config(args) -> Config:
     if getattr(args, "model", None):
         os.environ["THADD_AI_MODEL"] = args.model
     if getattr(args, "key", None):
-        os.environ["GROQ_API_KEY"] = args.key
-    if getattr(args, "base_url", None):
-        os.environ["THADD_AI_BASE_URL"] = args.base_url
+        os.environ["OPENROUTER_API_KEY"] = args.key
     cfg = Config()
     if getattr(args, "key", None):
         cfg.data["ai"]["api_key"] = args.key
@@ -225,8 +223,8 @@ def run_prompt(prompt: str, cfg: Config, history: list[dict] | None = None,
     if not key:
         # No key (or an offline machine): the local assistant still answers with
         # real information pulled through the same tools.
-        sink._line(f"{DIM}no Groq API key — answering with the offline assistant "
-                   f"(set GROQ_API_KEY or run: thadd-ai key <your-key>){RESET}")
+        sink._line(f"{DIM}no OpenRouter API key — answering with the offline assistant "
+                   f"(set OPENROUTER_API_KEY or save a key in Settings → AI){RESET}")
         text, actions = local_reply(prompt, session)
         if not sink.quiet:
             sys.stdout.write(text + "\n")
@@ -245,21 +243,21 @@ def run_prompt(prompt: str, cfg: Config, history: list[dict] | None = None,
 
 
 def args_model(cfg: Config) -> str:
-    return str(os.environ.get("THADD_AI_MODEL") or cfg.get("ai", "model") or "openai/gpt-oss-120b")
+    return str(os.environ.get("THADD_AI_MODEL") or cfg.get("ai", "model") or "")
 
 
 # ------------------------------------------------------------------- subcommands
 def cmd_chat(args, cfg: Config) -> int:
     from . import agent as agentmod
-    from .groq import GROQ_MODELS
 
     interactive = sys.stdin.isatty() and not args.prompt
     colour = interactive
     if interactive and not args.quiet:
         print(_colour(colour, CYAN) + BANNER + _colour(colour, RESET))
         print(f"  THADD AI {THADD_VERSION} “{THADD_CODENAME}” · {os_pretty_name()}")
-        print(f"  model {_colour(colour, BOLD)}{args_model(cfg)}{_colour(colour, RESET)}"
-              f" · autonomy {cfg.get('ai', 'autonomy')} · {len(GROQ_MODELS)} known models")
+        selected = args_model(cfg) or "auto (live free tool-capable model)"
+        print(f"  model {_colour(colour, BOLD)}{selected}{_colour(colour, RESET)}"
+              f" · OpenRouter free catalogue · autonomy {cfg.get('ai', 'autonomy')}")
         key_state = "key loaded" if (cfg.get("ai", "api_key") or "").strip() else "no key → offline mode"
         print(f"  {DIM}{key_state} · type /help for commands, /exit to leave{RESET}\n")
 
@@ -301,10 +299,20 @@ def cmd_chat(args, cfg: Config) -> int:
                 continue
             if verb == "model":
                 if rest:
-                    cfg.set("ai", "model", rest)
-                    print(f"  model → {rest}")
+                    from .openrouter import OpenRouterClient, OpenRouterError
+                    try:
+                        available = {item["id"] for item in OpenRouterClient(
+                            cfg.get("ai", "api_key") or "").models(require_tools=True)}
+                        if rest not in available:
+                            print("  rejected: choose a model currently listed as free with tool-calling support")
+                        else:
+                            cfg.set("ai", "model", rest)
+                            os.environ["THADD_AI_MODEL"] = rest
+                            print(f"  model → {rest} · free · tools")
+                    except OpenRouterError as exc:
+                        print(f"  could not verify the live free-model catalogue: {exc}")
                 else:
-                    print(f"  model: {args_model(cfg)}")
+                    print(f"  model: {args_model(cfg) or 'auto (live free tool-capable model)'}")
                 continue
             if verb == "autonomy":
                 if rest in ("readonly", "confirm", "autopilot"):
@@ -400,13 +408,19 @@ def cmd_memory(args, cfg: Config) -> int:
 
 
 def cmd_models(args, cfg: Config) -> int:
-    from .groq import GROQ_MODELS
+    from .openrouter import OpenRouterClient, OpenRouterError
 
     current = args_model(cfg)
-    for model in GROQ_MODELS:
+    try:
+        models = OpenRouterClient(cfg.get("ai", "api_key") or "").models(require_tools=True, refresh=True)
+    except OpenRouterError as exc:
+        print(f"  OpenRouter free-model catalogue unavailable: {exc}")
+        return 1
+    for model in models:
         mark = "*" if model["id"] == current else " "
-        print(f" {mark} {model['id']:<44} {model['label']}  ({model['tier']}, {model['ctx']} ctx)")
-    print(f"\n  switch with: thadd-ai --model <id> \"...\"   or   /model <id> in a session")
+        print(f" {mark} {model['id']:<64} {model['label']}  ({model['ctx']} ctx · FREE · tools)")
+    print(f"\n  only current zero-priced :free routes with tool-calling support are listed")
+    print(f"  switch with: thadd-ai --model <id> \"...\"   or   /model <id> in a session")
     return 0
 
 
@@ -418,10 +432,10 @@ def cmd_doctor(args, cfg: Config) -> int:
     print(f"  config        : {cfg.path}")
     print(f"  data dir      : {data_dir()}")
     key = (cfg.get("ai", "api_key") or "").strip()
-    print(f"  groq api key  : {'set (' + key[:6] + '…' + key[-4:] + ')' if len(key) > 12 else ('set' if key else 'not set')}")
+    print(f"  OpenRouter key: {'set (' + key[:6] + '…' + key[-4:] + ')' if len(key) > 12 else ('set' if key else 'not set')}")
     if not key:
-        print("                  export GROQ_API_KEY=…  (offline local assistant is used without it)")
-    print(f"  model         : {args_model(cfg)}")
+        print("                  export OPENROUTER_API_KEY=…  (offline local assistant is used without it)")
+    print(f"  model         : {args_model(cfg) or 'auto (live free tool-capable model)'}")
     print(f"  autonomy      : {cfg.get('ai', 'autonomy')}  (readonly | confirm | autopilot)")
     print(f"  tools         : {len(toolmod.TOOL_FUNCS)} available, "
           f"{len(toolmod.destructive_tools())} ask for approval")
@@ -520,11 +534,10 @@ def build_parser() -> argparse.ArgumentParser:
     # classified after parsing instead of being rejected by argparse.
     ap.add_argument("command", nargs="?", default="chat")
     ap.add_argument("prompt", nargs="*", help="what you want done (or the question to ask)")
-    ap.add_argument("--model", "-m", help="model id (default: the one in config.json)")
+    ap.add_argument("--model", "-m", help="current free OpenRouter model id (must support tools)")
     ap.add_argument("--autonomy", choices=["readonly", "confirm", "autopilot"],
                     help="how much the agent may do without asking")
-    ap.add_argument("--key", help="Groq API key for this run (or set GROQ_API_KEY)")
-    ap.add_argument("--base-url", dest="base_url", help="OpenAI-compatible endpoint override")
+    ap.add_argument("--key", help="OpenRouter API key for this run (or set OPENROUTER_API_KEY)")
     ap.add_argument("--mode", choices=["chat", "plan"], default="chat")
     ap.add_argument("--no-stream", action="store_true", help="print the answer once, not token by token")
     ap.add_argument("--json", action="store_true", help="machine-readable result (one-shot only)")

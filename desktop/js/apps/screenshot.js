@@ -71,7 +71,7 @@ export async function grab(mode = "desktop") {
     x.font = "12px Inter, system-ui, sans-serif";
     x.fillStyle = light ? "rgba(16,19,28,.7)" : "rgba(238,241,248,.62)";
     // a plausible content hint per app
-    const hint = { terminal: "$ thadd doctor — 20 checks passed ✔   groq online · llama-3.3-70b", jarvis: "✦ JARVIS: I read ~/thadd-os, ran the tests and hardened the firewall.", browser: "THADD Start — Firefox 131 · uBlock · DoH 1.1.1.1", parrot: "nmap 7.95 — 22/80/443 open · searchsploit → EDB-50383", monitory: "" }[w._app] || `${w._app} · live`;
+    const hint = { terminal: "$ thadd doctor — 20 checks passed ✔   OpenRouter · current free tool model", jarvis: "✦ QODER: I read ~/thadd-os, ran the tests and hardened the firewall.", browser: "THADD Start — Firefox 131 · uBlock · DoH 1.1.1.1", parrot: "nmap 7.95 — 22/80/443 open · searchsploit → EDB-50383", monitory: "" }[w._app] || `${w._app} · live`;
     x.fillText(hint.slice(0, 92), l + 20, t + 76);
     for (let i = 0; i < 5; i++) {
       x.fillStyle = light ? `rgba(10,20,40,${0.06 - i * 0.008})` : `rgba(255,255,255,${0.06 - i * 0.008})`;

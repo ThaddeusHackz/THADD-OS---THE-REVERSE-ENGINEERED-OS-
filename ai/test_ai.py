@@ -47,7 +47,7 @@ def check(what: str, ok: bool, detail: str = "") -> None:
 
 def run(args: list[str], env: dict | None = None, cwd: str | None = None, timeout: int = 120):
     merged = dict(os.environ)
-    merged.pop("GROQ_API_KEY", None)          # the offline path is what a live ISO has
+    merged.pop("OPENROUTER_API_KEY", None)    # the offline path is what a live ISO has
     merged["PYTHONPATH"] = str(REPO)
     if env:
         merged.update(env)

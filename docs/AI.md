@@ -7,38 +7,39 @@
 ```bash
 thadd-ai                         # interactive
 thadd-ai doctor
-thadd-ai models                   # configured catalog, not a live availability guarantee
+thadd-ai models                   # live free/tool-capable OpenRouter catalogue
 thadd-ai tools
 thadd-ai selftest
 thadd-ai --autonomy readonly ask "list files in /tmp"
 thadd-ai --autonomy confirm ask "run printf 'hello THADD\\n'"
 ```
 
-Options include `--model`, `--base-url`, `--mode {chat,plan}`, `--no-stream`, `--json`, `--quiet` and `--autonomy {readonly,confirm,autopilot}`. A plan request is not itself a sandbox. Avoid `--key` because command arguments can expose secrets. Interactive commands include `/model`, `/autonomy`, `/tools`, `/clear`, `/doctor`, `/exit`.
+Options include `--model`, `--mode {chat,plan}`, `--no-stream`, `--json`, `--quiet` and `--autonomy {readonly,confirm,autopilot}`. A plan request is not itself a sandbox. Avoid `--key` because command arguments can expose secrets. Interactive commands include `/model`, `/autonomy`, `/tools`, `/clear`, `/doctor`, `/exit`.
 
-## Groq / endpoint configuration
+## OpenRouter and free model selection
 
-With no configured key, the agent selects the deterministic offline helper. A Groq key enables cloud reasoning; model access, quotas and network availability must be checked for your account. Default source model names are configuration choices, not proof the provider still offers them. Other OpenAI-compatible endpoints can be selected with `--base-url`/`--model`, but their authentication/streaming compatibility must be tested. A no-key local endpoint may still select the offline path; do not advertise automatic local-LLM integration.
+With no configured key, the agent selects the deterministic offline helper. With an OpenRouter key, the agent fetches OpenRouter's live `/models` catalogue and permits only model IDs ending in `:free` whose prompt and completion prices are zero. Agent model lists further require OpenRouter to advertise `tools` support. The current selection is resolved from that live list at runtime; there are no hard-coded model IDs, paid-model fallback, or custom endpoint override. Catalogue changes, provider availability and free-tier rate limits can still affect a request.
 
-Enter the key in Settings → AI privately, or in Bash:
+Create a key in Settings → AI, or set it privately in Bash:
 
 ```bash
-read -rsp 'Groq API key: ' GROQ_API_KEY; echo
-export GROQ_API_KEY
+read -rsp 'OpenRouter API key: ' OPENROUTER_API_KEY; echo
+export OPENROUTER_API_KEY
 thadd-ai doctor
+thadd-ai models
 thadd-ai --autonomy readonly ask "What is using memory?"
-unset GROQ_API_KEY
+unset OPENROUTER_API_KEY
 ```
 
-Do not record key setup or dump configuration/environment into public reports. Settings may store a key in plaintext JSON. Protect its file permissions; unset does not remove settings-persisted secrets. Cloud requests can transmit prompts and tool results, including file contents, to the configured provider. Never submit private evidence without authorization.
+Do not record key setup or dump configuration/environment into public reports. Settings may store a key in plaintext JSON; protect its file permissions. Unsetting the environment variable does not remove a settings-persisted key. Cloud requests send prompts and tool results, which may include file contents, to OpenRouter. Never submit private evidence without authorization. Existing Groq keys are not compatible: saved Groq credentials are ignored/cleared during config migration and must be replaced with an OpenRouter key.
 
-Configuration: `~/.config/thadd/config.json`, or `/etc/thadd/config.json` for root when that directory exists. Overrides: `THADD_CONFIG`, `GROQ_API_KEY`, `THADD_AI_MODEL`, `THADD_AI_AUTONOMY`. Example non-secret fields:
+Configuration: `~/.config/thadd/config.json`, or `/etc/thadd/config.json` for root when that directory exists. Overrides: `THADD_CONFIG`, `OPENROUTER_API_KEY`, `THADD_AI_MODEL`, `THADD_AI_AUTONOMY`. Example non-secret fields:
 
 ```json
-{"ai":{"provider":"groq","model":"llama-3.3-70b-versatile","autonomy":"confirm","stream":true,"offline_fallback":true},"snapshots":{"auto_before_ai_write":true,"retention":24}}
+{"ai":{"provider":"openrouter","model":"","autonomy":"confirm","stream":true,"offline_fallback":true},"snapshots":{"auto_before_ai_write":true,"retention":24}}
 ```
 
-The fallback setting must not be interpreted as a guarantee of seamless recovery from every provider/network failure.
+A model preference is accepted only while it remains in OpenRouter's current free, tool-capable catalogue. The offline helper is not a cloud fallback guarantee; it runs only when no key is configured or when explicitly selected by the offline path.
 
 ## Offline capability
 
@@ -67,13 +68,13 @@ Review logs privately; arguments, paths and command text can disclose secrets. T
 
 ## Disposable demonstration
 
-Use a fixed, isolated config with no key, not just `unset GROQ_API_KEY` (a key may remain in settings):
+Use a fixed, isolated config with no key, not just `unset OPENROUTER_API_KEY` (a key may remain in settings):
 
 ```bash
 test_dir=$(mktemp -d /tmp/thadd-ai-test.XXXXXX)
 printf '{"ai":{"api_key":"","autonomy":"readonly"}}\n' > "$test_dir/config.json"
 export THADD_CONFIG="$test_dir/config.json" THADD_DATA="$test_dir/data"
-unset GROQ_API_KEY
+unset OPENROUTER_API_KEY
 printf 'harmless fixture\n' > "$test_dir/fixture.txt"
 thadd-ai --autonomy readonly ask "read $test_dir/fixture.txt"
 thadd-ai --autonomy readonly ask "hash $test_dir/fixture.txt"

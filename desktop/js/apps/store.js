@@ -7,8 +7,8 @@
 import { $, el, store as S, toast, sleep, vfs, bus } from "../core.js";
 
 const PKGS = [
-  ["thadd-ai", "JARVIS AI Suite", "🧠", "AI", "Groq + local models, OCR, speech, vision and the OS tool layer.", "installed", 412],
-  ["groq-cli", "Groq CLI", "⚡", "AI", "llama-3.3-70b, Mixtral, Gemma2, DeepSeek-R1 at 275+ tok/s from the terminal.", "installed", 8],
+  ["thadd-ai", "QODER AI Suite", "🧠", "AI", "OpenRouter live free-model catalogue, local mode and OS tool calling.", "installed", 412],
+  ["thadd-ai-cli", "THADD AI CLI", "⚡", "AI", "Terminal interface to current free OpenRouter models and the offline assistant.", "installed", 8],
   ["parrot-tools", "Parrot Meta Arsenal", "🦜", "Security", "600+ offensive tools: nmap, Metasploit, sqlmap, hydra, hashcat, aircrack.", "installed", 2140],
   ["thadd-shield", "THADD Shield", "🛡", "Security", "Kernel hardening, nftables, YARA/ClamAV, AIDE, vault. Score 98/100.", "installed", 96],
   ["burpsuite-community", "Burp Suite CE", "🕷", "Security", "Web proxy, repeater, intruder, scanner.", "", 128],
@@ -83,7 +83,7 @@ export function build(args = {}, win) {
       const btn = el("button", { class: "btn" + (installedNow ? "" : " primary"), text: installedNow ? "Open" : (status === "installed" ? "Reinstall" : "Install") });
       btn.addEventListener("click", async () => {
         if (S2.installed.has(id) && status === "installed") {
-          const kind = { "thadd-ai": "jarvis", "groq-cli": "terminal", "parrot-tools": "parrot", "thadd-shield": "shield", "code-oss": "editor",
+          const kind = { "thadd-ai": "qoder", "thadd-ai-cli": "terminal", "parrot-tools": "parrot", "thadd-shield": "shield", "code-oss": "editor",
             "git": "git", "docker-ce": "docker", "jupyterlab": "jupyter", "postman-alt": "apiweb", "python-sci": "jupyter",
             "firefox-esr": "browser", "chromium": "browser-chrome", "tor-browser": "browser-tor", "thunderbird": "mail",
             "mpv": "videos", "obs-studio": "screenrec", "libreoffice": "office", "thunderbird-cal": "calendar",

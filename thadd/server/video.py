@@ -482,7 +482,7 @@ def scene_ai_chat(c: Canvas, step: int = 0):
     c.text((cx + 18, body[3] - 52), "Ask THADD to do something on this machine…", size=14, color=DIM)
     c.text((cx + 668, body[3] - 52), "⌘⏎", size=12, color=DIM, anchor="ra")
     c.pill((cx + 720, body[3] - 62), "Autonomy: confirm", fill=(*WARN, 60), fg=(255, 220, 160), size=12)
-    c.pill((cx + 720, body[3] - 32), "Model: llama-3.3-70b (Groq)", fill=(255, 255, 255, 24), fg=DIM, size=12)
+    c.pill((cx + 720, body[3] - 32), "Model: current free OpenRouter tool model", fill=(255, 255, 255, 24), fg=DIM, size=12)
 
 
 def scene_terminal(c: Canvas, lines=None, title="thadd@thadd-os: ~", powershell=False):
@@ -508,7 +508,7 @@ def scene_terminal(c: Canvas, lines=None, title="thadd@thadd-os: ~", powershell=
             "      █████▀  ▄▄▄▄  ▀█████  Kernel:  6.12-thadd",
             "      █████  ██████  █████  Shell:   bash 5.2 / zsh 5.9 / pwsh 7.4",
             "       ▀████▄  ▀▀▀▀  ▄████  WM:      THADD Shell (Win11 + macOS hybrid)",
-            "         ▀█████████████▀    AI:      THADD AI (Groq llama-3.3-70b)",
+            "         ▀█████████████▀    AI:      QODER (OpenRouter free tool models)",
             "            ▀▀▀▀▀▀▀▀        Security: 94/100 (grade A) · firewall active",
             "",
             "$ thadd tools --group security",
@@ -550,7 +550,7 @@ def scene_files(c: Canvas):
         ry += 44
     c.rect([nx, body[3] - 92, body[2] - 16, body[3] - 16], radius=12, fill=(18, 21, 36, 220))
     c.text((nx + 16, body[3] - 80), "thadd-os/README.md · 320 lines", size=12, color=DIM)
-    for i, line in enumerate(["# THADD OS", "", "A bootable operating system: hybrid Win11/macOS shell,", "a Groq-powered OS agent with real tools, and native", "NTFS/ext4/APFS forensics."]):
+    for i, line in enumerate(["# THADD OS", "", "A bootable operating system: hybrid Win11/macOS shell,", "an OpenRouter free-model agent with real tools, and native", "NTFS/ext4/APFS forensics."]):
         c.text((nx + 16, body[3] - 58 + i * 15), line, size=11, mono=True, color=(190, 210, 240))
 
 
@@ -800,11 +800,11 @@ def scene_settings(c: Canvas, page: str = "appearance"):
     else:
         c.text((nx, body[1] + 14), "AI & Agent", size=18, bold=True)
         c.rect([nx, body[1] + 52, body[2] - 20, body[1] + 130], radius=14, fill=(20, 24, 42, 235), outline=(*ACCENT, 120))
-        c.text((nx + 16, body[1] + 66), "Groq API key", size=13, bold=True)
-        c.text((nx + 16, body[1] + 90), "gsk_••••••••••••••••••••••••3f9a", size=13, mono=True, color=DIM)
+        c.text((nx + 16, body[1] + 66), "OpenRouter API key", size=13, bold=True)
+        c.text((nx + 16, body[1] + 90), "sk-or-v1-••••••••••••••••••••••••", size=13, mono=True, color=DIM)
         c.pill((body[2] - 320, body[1] + 84), "Test connection ✔ 142 ms", fill=(*OK, 70), fg=(170, 240, 190), size=12)
         c.pill((body[2] - 150, body[1] + 84), "Save", fill=(*ACCENT, 200), size=12, bold=True)
-        rows = [("Model", "openai/gpt-oss-120b", "flagship · 131k context"),
+        rows = [("Model", "live free model selection", "tool-calling capable · zero-priced"),
                 ("Autonomy", "confirm", "ask before changing the system"),
                 ("Auto-snapshot before AI writes", "on", "restore points protect your files"),
                 ("Offline fallback", "on", "works without a network"),
@@ -989,7 +989,7 @@ def scene_productivity(c: Canvas):
     c.menubar()
     c.window("Notes", 90, 70, 520, 420, glyph="≡")
     c.rect([110, 120, 590, 470], radius=12, fill=(20, 24, 42, 240))
-    lines = ["# THADD OS checklist", "", "✔ Groq key added", "✔ posture 94/100", "☐ build the ISO with --release",
+    lines = ["# THADD OS checklist", "", "✔ OpenRouter key added", "✔ posture 94/100", "☐ build the ISO with --release",
              "☐ test in VirtualBox (UEFI, 4 GB RAM)", "☐ write the release notes"]
     for i, line in enumerate(lines):
         c.text((126, 138 + i * 26), line, size=13, mono=True,
@@ -1048,7 +1048,7 @@ def scene_endcard(c: Canvas):
     c.text((c.w / 2, c.h * 0.40), "THADD OS", size=72, bold=True, anchor="mm")
     c.text((c.w / 2, c.h * 0.40 + 66), "One OS. All the Best.", size=24, color=DIM, anchor="mm")
     items = ["Bootable live ISO (BIOS + UEFI, VirtualBox ready)", "Hybrid Windows 11 + macOS Sequoia shell",
-             "Groq-powered OS agent with real tools and approvals", "Native NTFS / ext4 / HFS+ / APFS forensics",
+             "OpenRouter free-model OS agent with real tools and approvals", "Native NTFS / ext4 / HFS+ / APFS forensics",
              "Firefox, Chromium, Brave + full dev toolchain", "Parrot/BlackArch-style security toolkit"]
     for i, item in enumerate(items):
         c.text((c.w / 2, c.h * 0.58 + i * 30), "◆  " + item, size=15, color=TEXT, anchor="mm")

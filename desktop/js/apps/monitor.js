@@ -38,7 +38,7 @@ export function build() {
     { pid: 901, user: "thadd", cpu: 3.8, mem: 3.1, name: "firefox-esr", cmd: "firefox-esr --new-window" },
     { pid: 1042, user: "thadd", cpu: 12.4, mem: 4.2, name: "code", cmd: "code --unity-launch /home/thadd/thadd-os" },
     { pid: 1180, user: "thadd", cpu: 0.9, mem: 0.7, name: "zsh", cmd: "-zsh" },
-    { pid: 1201, user: "thadd", cpu: 2.2, mem: 1.1, name: "thadd-jarvis", cmd: "thadd-jarvis --daemon --groq" },
+    { pid: 1201, user: "thadd", cpu: 2.2, mem: 1.1, name: "thadd-qoder", cmd: "thadd-qoder --daemon --openrouter" },
     { pid: 1310, user: "thadd", cpu: 0.3, mem: 0.4, name: "conky", cmd: "conky -c /etc/conky/thadd.conf" },
     { pid: 1402, user: "root", cpu: 0.2, mem: 0.2, name: "xrdp", cmd: "/usr/sbin/xrdp --nodaemon" },
     { pid: 1455, user: "thadd", cpu: 0.4, mem: 0.5, name: "websockify", cmd: "websockify :6080 localhost:5901" },
@@ -117,7 +117,7 @@ export function build() {
     t.append(tb);
     table.append(t);
     table.append(el("div", { class: "mute", style: { fontSize: "11.6px", marginTop: "8px" },
-      text: `${proc.length} processes · ${windows.size} windows · ${store.get("ai.model", "openai/gpt-oss-120b")} loaded in JARVIS` }));
+      text: `${proc.length} processes · ${windows.size} windows · ${store.get("ai.model", "auto free OpenRouter model")} selected in QODER` }));
   }
 
   function renderTasks() {
