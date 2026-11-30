@@ -15,6 +15,10 @@ let cascade = 0;
 
 const MIN_W = 360, MIN_H = 220;
 const SNAP_EDGE = 22;                       // px from edge to arm snapping
+function dockInset() {
+  const inset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-inset"));
+  return Number.isFinite(inset) ? inset : 56;
+}
 
 function geometryFor(app, w, h) {
   const saved = store.get("geom." + app, null);
@@ -154,7 +158,7 @@ export function zoom(win) {
     s.max = false; win.classList.remove("max");
   } else {
     s.prev = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
-    Object.assign(win.style, { left: "0px", top: "30px", width: innerWidth + "px", height: (innerHeight - 30 - 56) + "px" });
+    Object.assign(win.style, { left: "0px", top: "30px", width: innerWidth + "px", height: (innerHeight - 30 - dockInset()) + "px" });
     s.max = true; win.classList.add("max");
   }
   win.dispatchEvent(new CustomEvent("thadd-resize"));
@@ -164,13 +168,13 @@ export function fullscreen(win) {
   const s = win._state;
   if (s.full) { win.classList.remove("full"); s.full = false; Object.assign(win.style, s.prevFull); return; }
   s.prevFull = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
-  Object.assign(win.style, { left: "0px", top: "30px", width: innerWidth + "px", height: (innerHeight - 30 - 56) + "px" });
+  Object.assign(win.style, { left: "0px", top: "30px", width: innerWidth + "px", height: (innerHeight - 30 - dockInset()) + "px" });
   win.classList.add("max");
   s.full = true;
 }
 
 export function snapTo(win, side) {
-  const top = 30, availH = innerHeight - top - 56; // 56 = bottom taskbar
+  const top = 30, availH = innerHeight - top - dockInset(); // reserve the floating Dock or Fluent taskbar
   const full = "0px", hw = innerWidth / 2 + "px";
   const s = win._state;
   if (!s.max) s.prev = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
@@ -236,8 +240,9 @@ function startDrag(win, e) {
     else if (ev.clientY <= 34) armed = "top";
     else if (ev.clientY >= innerHeight - SNAP_EDGE) armed = "bottom";
     if (armed) {
-      const g = { left: [0, 30, innerWidth / 2, innerHeight - 30 - 56], right: [innerWidth / 2, 30, innerWidth / 2, innerHeight - 30 - 56],
-        top: [0, 30, innerWidth, innerHeight - 30 - 56], bottom: [0, 30, innerWidth, innerHeight - 30 - 56] }[armed];
+      const availableHeight = innerHeight - 30 - dockInset();
+      const g = { left: [0, 30, innerWidth / 2, availableHeight], right: [innerWidth / 2, 30, innerWidth / 2, availableHeight],
+        top: [0, 30, innerWidth, availableHeight], bottom: [0, 30, innerWidth, availableHeight] }[armed];
       Object.assign(ghost.style, { display: "block", left: g[0] + "px", top: g[1] + "px", width: g[2] + "px", height: g[3] + "px" });
     } else ghost.style.display = "none";
   };
@@ -311,7 +316,7 @@ export function cycleWindows(dir = 1) {
 window.addEventListener("resize", () => {
   for (const w of windows.values()) {
     if (w._state.max || w._state.full) {
-      Object.assign(w.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 - 56 + "px" });
+      Object.assign(w.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 - dockInset() + "px" });
     } else {
       w.style.left = Math.min(parseInt(w.style.left), Math.max(0, innerWidth - 160)) + "px";
       w.style.top = Math.min(parseInt(w.style.top), Math.max(30, innerHeight - 80)) + "px";

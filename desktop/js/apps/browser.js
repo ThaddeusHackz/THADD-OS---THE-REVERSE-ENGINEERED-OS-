@@ -151,7 +151,7 @@ export function build(args = {}, win, meta) {
   function repoPage() {
     fakePage("ThaddeusHackz / THADD-OS", "github.com · cached offline mirror",
       [card("THADD OS 4.0 “Flow Gate” — One OS. Every Capability.", [
-        "A complete Linux operating system: bootable ISO, live-build pipeline, macOS Sequoia × Windows 11 hybrid shell, Parrot Security arsenal, JARVIS Groq AI, and a cloud edition that runs in Docker.",
+        "A complete Linux operating system: bootable ISO, live-build pipeline, macOS Sequoia × Windows 11 hybrid shell, Parrot Security arsenal, QODER on OpenRouter's free tool-capable models, and a cloud edition that runs in Docker.",
         "",
         "★ 1.2k   ⑂ 214   Issues 7   Releases 3   MIT",
       ]),
@@ -169,7 +169,7 @@ export function build(args = {}, win, meta) {
       docs: ["THADD OS Documentation", "The OS manual", ["Getting started", "Install to disk (GRUB + LUKS2)", "VirtualBox tuning (EFI, VMSVGA, 3D)", "Parrot arsenal (600 tools)", "JARVIS AI agent", "THADD Shield hardening", "Building your own ISO variant"]],
       iso: ["Build the THADD OS ISO", "live-build pipeline", ["sudo ./os/tools/install-deps.sh — xorriso, live-build, qemu", "thadd iso build — 10 stages, ~2.9 GB hybrid ISO", "thadd iso test — QEMU headless boot + screenshot", "Write to USB: dd if=thadd-os-2.0.iso of=/dev/sdX bs=4M status=progress"]],
       shield: ["THADD Shield", "world-class security, default on", ["Kernel: KSPP + lockdown=confidentiality, SMEP/SMAP, module signing", "AppArmor: 18 enforcing profiles", "Firewall: nftables default-deny, geoip block, fail2ban", "LUKS2 + TPM2 sealing, AES-256-GCM vault", "Runtime: YARA + ClamAV, AIDE integrity, auditd", "Hardening score: 98/100 (A+)"]],
-      ai: ["JARVIS", "OS-level AI agent on Groq", ["Streaming chat: llama-3.3-70b, Mixtral, Gemma2, DeepSeek-R1", "16 OS tools: files, terminal, apps, settings, security, screenshots", "Voice in/out with barge-in", "Works offline in reasoning mode"]],
+      ai: ["QODER", "OS-level AI agent on OpenRouter", ["Live catalogue filtered to free :free models with tool support", "16 OS tools: files, terminal, apps, settings, security, screenshots", "Voice in/out with barge-in", "Works offline in reasoning mode"]],
     }[k] || ["THADD", "internal page", ["Nothing here."]];
     fakePage(pages[0], "thadd://" + k + " · " + pages[1], [card("Contents", pages[2])]);
   }
@@ -201,7 +201,7 @@ export function build(args = {}, win, meta) {
     if (/sqlmap|sqli|injection/.test(t)) base.push({ u: "sqlmap.org", t: "sqlmap — automatic SQL injection tool", d: "Detection and exploitation of SQL injection flaws, database takeover, --os-shell." });
     if (/metasploit|msf/.test(t)) base.push({ u: "docs.metasploit.com", t: "Metasploit Framework 6.4 documentation", d: "Modules, payloads, meterpreter, sessions, resource scripts." });
     if (/virtualbox|vm|iso/.test(t)) base.push({ u: "virtualbox.org/manual", t: "VirtualBox manual — running THADD OS", d: "Create a VM, set EFI + VMSVGA + 3D acceleration, attach the ISO, boot live or install." });
-    if (/ai|jarvis|groq|llm/.test(t)) base.push({ u: "console.groq.com/docs", t: "Groq API — ultra-fast LLM inference", d: "OpenAI-compatible chat completions at 275+ tok/s: llama-3.3-70b, Mixtral, Gemma2, DeepSeek-R1." });
+    if (/ai|jarvis|qoder|openrouter|llm/.test(t)) base.push({ u: "openrouter.ai/docs", t: "OpenRouter API — live model catalogue", d: "OpenAI-compatible chat completions. THADD filters for currently listed zero-priced :free models with tool-calling support." });
     base.push({ u: "wiki.archlinux.org/title/installation_guide", t: "Installation guide — Arch Wiki", d: "UEFI, partitioning, LUKS, GRUB. THADD wraps all of this in an automated installer." });
     base.push({ u: "en.wikipedia.org/wiki/Operating_system", t: "Operating system — Wikipedia", d: "System software that manages hardware, resources and provides services for programs." });
     return base;
@@ -229,19 +229,19 @@ export function build(args = {}, win, meta) {
     fakePage("Stack Overflow", "stackoverflow.com · cached",
       [card("Highest voted for your current task", ["How do I harden a Debian server with AppArmor and nftables?  412 votes",
         "Building a bootable hybrid ISO with live-build on bookworm  128 votes",
-        "Streaming Groq chat completions with tool calls in a browser  96 votes",
+        "Streaming OpenRouter chat completions with tool calls in a browser  96 votes",
         "Xvnc + XFCE + Plank: compositing on a headless box  64 votes"])]);
   }
   function wikiPage(slug) {
     fakePage(slug.replace(/_/g, " "), "en.wikipedia.org · offline article",
       [card("Summary", ["An operating system (OS) is system software that manages computer hardware and software resources and provides common services for programs. THADD OS is a Linux-based hybrid desktop distribution with a hardened kernel, offensive-security toolchain and an integrated AI agent."]),
-       card("See also", ["Linux kernel · Debian · macOS Sequoia · Windows 11 · Parrot OS · Groq · LLM agent"])]);
+       card("See also", ["Linux kernel · Debian · macOS Sequoia · Windows 11 · Parrot OS · OpenRouter · LLM agent"])]);
   }
   function ytPage() {
     fakePage("YouTube", "youtube.com · cached page",
       [card("Recommended for you", ["▶ THADD OS 2.0 — first boot, full tour (14:02)   184k views",
         "▶ Building a bootable ISO with live-build, end to end (22:41)  97k views",
-        "▶ JARVIS AI drives my whole OS with Groq (11:18)  412k views",
+        "▶ QODER uses free OpenRouter models to operate THADD OS (11:18)  412k views",
         "▶ Parrot arsenal on THADD OS: 600 tools (31:07)  63k views"])]);
   }
   function genericPage(u) {

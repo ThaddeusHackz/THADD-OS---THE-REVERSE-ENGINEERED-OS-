@@ -1,6 +1,6 @@
 """THADD OS — offline assistant ("THADD Local").
 
-When no Groq API key is configured (or there is no network) the assistant still
+When no OpenRouter API key is configured (or there is no network) the assistant still
 works: this module understands the most useful OS requests and executes them
 through the same tool layer the cloud agent uses.  It is deliberately tiny and
 deterministic — it never pretends to be a language model.
@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 
 HELP = """THADD Local (offline assistant)
-I have no Groq API key yet, so I am running in offline mode. I can still do real work:
+I have no OpenRouter API key yet, so I am running in offline mode. I can still do real work:
 
   • list files in <folder>            • read <file>            • what is using my disk
   • running processes / cpu / memory  • open <app>             • create a snapshot
@@ -21,7 +21,7 @@ I have no Groq API key yet, so I am running in offline mode. I can still do real
   • analyse <file>  (reverse engineering / forensics)
   • run <command>                     • which tools are installed
 
-Add your Groq API key in **Settings → AI** (or export GROQ_API_KEY) and I unlock the
+Add your OpenRouter API key in **Settings → AI** (or export OPENROUTER_API_KEY) and I unlock the
 full agent: multi-step reasoning, code writing, autonomous PC automation and more.
 """
 
@@ -162,7 +162,7 @@ def _local_reply(prompt: str, session) -> tuple[str, list[dict]]:
         "I *can* run real actions for you — try:\n"
         "  `list files in ~/Projects` · `what is using my disk` · `security check` · "
         "`analyse /bin/ls` · `run uname -a` · `hash ~/Downloads/file.iso`\n\n"
-        "Or add a Groq API key in **Settings → AI → Groq API key** to unlock the full agent "
+        "Or add an OpenRouter API key in **Settings → AI** to unlock the full agent "
         f"(cloud reasoning, multi-step tool use, PC automation).\n\n{HELP}"
     ), actions
 

@@ -88,10 +88,9 @@ DEFAULTS: dict[str, Any] = {
     },
     "ai": {
         "controller": "qoder",        # qoder = main PC controller (v2); jarvis legacy alias
-        "provider": "groq",
+        "provider": "openrouter",
         "api_key": "",
-        "model": "openai/gpt-oss-120b",
-        "fallback_model": "llama-3.1-8b-instant",
+        "model": "",                 # resolved from OpenRouter's live free/tool-capable catalogue
         "autonomy": "confirm",      # readonly | confirm | autopilot
         "stream": True,
         "temperature": 0.4,
@@ -160,12 +159,29 @@ class Config:
                     self.data = _deep_merge(self.data, disk)
                 except Exception:
                     pass
+            # Never forward a saved Groq credential to OpenRouter. Require a
+            # newly supplied OpenRouter key instead.
+            ai = self.data.setdefault("ai", {})
+            legacy_provider = str(ai.get("provider") or "").strip().lower() == "groq"
+            legacy_key = str(ai.get("api_key") or "").strip()
+            migrated = legacy_provider or legacy_key.lower().startswith("gsk_")
+            if migrated:
+                ai["api_key"] = ""
+                ai["provider"] = "openrouter"
+                ai["model"] = ""
+            removed_fallback = "fallback_model" in ai
+            ai.pop("fallback_model", None)
+            if migrated or removed_fallback:
+                # Persist removals so incompatible secrets and obsolete model
+                # fallbacks do not linger in the plaintext config file.
+                self.save()
             self._apply_env()
 
     def _apply_env(self) -> None:
         env = os.environ
-        if env.get("GROQ_API_KEY"):
-            self.data["ai"]["api_key"] = env["GROQ_API_KEY"]
+        if env.get("OPENROUTER_API_KEY"):
+            self.data["ai"]["api_key"] = env["OPENROUTER_API_KEY"]
+            self.data["ai"]["provider"] = "openrouter"
         if env.get("THADD_AI_MODEL"):
             self.data["ai"]["model"] = env["THADD_AI_MODEL"]
         if env.get("THADD_AI_AUTONOMY"):

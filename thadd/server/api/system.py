@@ -406,7 +406,7 @@ def _firewall_state() -> dict:
 
 
 def _online(timeout: float = 2.0) -> bool:
-    for host, port in (("1.1.1.1", 53), ("8.8.8.8", 53), ("api.groq.com", 443)):
+    for host, port in (("1.1.1.1", 53), ("8.8.8.8", 53), ("openrouter.ai", 443)):
         try:
             with socket.create_connection((host, port), timeout=timeout):
                 return True

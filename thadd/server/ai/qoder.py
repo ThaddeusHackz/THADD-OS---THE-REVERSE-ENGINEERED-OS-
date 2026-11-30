@@ -8,10 +8,9 @@ desktop, the CLI (``qoder`` / ``thadd-ai``) and the Dynamic Island all speak
 to one controller.
 
 Provider routing (first usable wins):
-    1. QODER cloud key  (``QODER_API_KEY``)     — OpenAI-compatible endpoint
-    2. Groq key         (``GROQ_API_KEY``)      — fast open models
-    3. Any OpenAI-compatible key/base URL        (user-configured)
-    4. Offline local agent                       — no network, still useful
+    1. OpenRouter key (``OPENROUTER_API_KEY``) — live free model catalogue,
+       restricted to zero-priced ``:free`` routes with tool-call support
+    2. Offline local agent — no network, still useful
 
 No key is ever hard-coded here; keys come from the environment or
 ``~/.config/thadd/config.json`` (mode 0600, written by the shell/CLI).
@@ -79,18 +78,11 @@ class QoderController:
     # ------------------------------------------------------------------ providers
     def providers(self) -> list[Provider]:
         ai = self.cfg.get("ai") or {}
-        model = str(ai.get("model") or "openai/gpt-oss-120b")
-        qoder_key = os.environ.get("QODER_API_KEY", "")
-        groq_key = os.environ.get("GROQ_API_KEY", "") or str(ai.get("api_key") or "")
-        base = os.environ.get("THADD_AI_BASE_URL", "") or str(ai.get("base_url") or "")
+        model = str(ai.get("model") or "auto (free tool-capable model)")
+        key = os.environ.get("OPENROUTER_API_KEY", "") or str(ai.get("api_key") or "")
         return [
-            Provider("qoder", os.environ.get("QODER_MODEL", model), bool(qoder_key),
-                     os.environ.get("QODER_BASE_URL", "https://api.qoder.dev/v1"),
-                     "QODER cloud - main controller"),
-            Provider("groq", model, bool(groq_key), base,
-                     "Groq fast inference (JARVIS fallback)"),
-            Provider("openai-compatible", model, bool(base and groq_key), base,
-                     "Any OpenAI-compatible endpoint"),
+            Provider("openrouter", model, bool(key), "https://openrouter.ai/api/v1",
+                     "OpenRouter live catalogue · free routes with tool calling"),
             Provider("local", "thadd-local", True, "",
                      "Offline agent - no network required"),
         ]

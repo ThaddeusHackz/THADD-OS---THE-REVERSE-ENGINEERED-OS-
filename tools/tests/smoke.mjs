@@ -10,7 +10,7 @@ const html = sh('/desktop/index.html');
 const bundle = sh('/tools/tests/bundle.js');
 const errors = [];
 const vc = new VirtualConsole();
-vc.on('jsdomError', (e) => { const m = e.detail?.message || e.message; if (!/navigation to another Document/.test(m)) errors.push('jsdomError: ' + m); });
+vc.on('jsdomError', (e) => { const m = e.detail?.message || e.message; if (!/navigation to another Document|Not implemented: navigation \(except hash changes\)/i.test(m)) errors.push('jsdomError: ' + m); });
 vc.on('error', (...a) => errors.push('console.error: ' + a.map(String).join(' ')));
 vc.on('warn', () => {});
 

@@ -11,7 +11,7 @@
 #      thadd-ai "free up 5 GB in /var"   one-shot task
 #      thadd-ai doctor | models | selftest
 #
-#  Give it a Groq key to unlock cloud reasoning:  export GROQ_API_KEY=…  or
+#  Give it an OpenRouter key to unlock free cloud models:  export OPENROUTER_API_KEY=…  or
 #  Settings → AI in the desktop shell.  Without one it still does real work
 #  locally (the offline assistant), which is what a live ISO has to do.
 # =============================================================================

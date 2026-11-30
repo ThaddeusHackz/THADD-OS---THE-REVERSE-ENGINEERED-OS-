@@ -181,7 +181,7 @@ def cmd_hello(session=None, **_):
         "notifications": cmd_notifications()["notifications"],
         "data_dir": str(data_dir()),
         "server_time": time.time(),
-        "ai_ready": bool(cfg.get("ai", "api_key") or os.environ.get("GROQ_API_KEY")),
+        "ai_ready": bool(cfg.get("ai", "api_key") or os.environ.get("OPENROUTER_API_KEY")),
     }
 
 
@@ -606,8 +606,8 @@ def cmd_first_run(session=None, complete: bool = False, **_):
         state["welcome_shown"] = True
         path.write_text(json.dumps(state, indent=1))
     checklist = [
-        {"id": "ai_key", "label": "Add your Groq API key to unlock the AI agent",
-         "done": bool(Config().get("ai", "api_key") or os.environ.get("GROQ_API_KEY"))},
+        {"id": "ai_key", "label": "Add an OpenRouter API key to unlock free tool-capable models",
+         "done": bool(Config().get("ai", "api_key") or os.environ.get("OPENROUTER_API_KEY"))},
         {"id": "snapshot", "label": "Create your first restore point",
          "done": any((data_dir() / "snapshots").glob("*/manifest.json")) if (data_dir() / "snapshots").exists() else False},
         {"id": "security", "label": "Run a security posture check", "done": (data_dir() / "agent-audit.jsonl").exists()},

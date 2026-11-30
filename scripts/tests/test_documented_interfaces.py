@@ -17,7 +17,7 @@ class Interfaces(unittest.TestCase):
     def test_checkout_wrappers_outside_repo(self):
         with tempfile.TemporaryDirectory() as d:
             env = dict(os.environ, HOME=d, THADD_CONFIG=d + '/config.json', THADD_DATA=d + '/data')
-            env.pop('GROQ_API_KEY', None)
+            env.pop('OPENROUTER_API_KEY', None)
             env.pop('PYTHONPATH', None)
             for name in ('thadd', 'thadd-ai', 'thadd-scan', 'thadd-toolbox'):
                 p = subprocess.run([str(ROOT / 'os/usr/local/bin' / name), '--help'], cwd=d,

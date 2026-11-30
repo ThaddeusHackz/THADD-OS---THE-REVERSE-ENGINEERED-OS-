@@ -2,7 +2,7 @@
 
 Every tool is a *real* capability of the running system: files, processes, the
 package manager, the security suite, snapshots, the desktop shell, and GUI
-automation (mouse/keyboard).  Tools are described once, in OpenAI/Groq
+automation (mouse/keyboard). Tools are described once for OpenRouter's OpenAI-compatible API
 function-calling format, and executed by :func:`execute`.
 """
 

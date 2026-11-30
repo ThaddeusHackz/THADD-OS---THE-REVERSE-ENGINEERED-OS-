@@ -190,7 +190,7 @@ have_exec /opt/thadd/security/thadd-scan   hard "thadd-scan engine"
 have_exec /usr/local/bin/thadd-scan        hard "thadd-scan launcher"
 have /opt/thadd/app/thadd/server/ai/agent.py hard "agent loop"
 have /opt/thadd/app/thadd/server/ai/tools.py hard "agent tool registry"
-have /opt/thadd/app/thadd/server/ai/groq.py  hard "Groq client"
+have /opt/thadd/app/thadd/server/ai/openrouter.py hard "OpenRouter free-model client"
 have /opt/thadd/app/thadd/server/ai/local.py hard "offline assistant"
 have /opt/thadd/app/thadd/forensics/triage.py hard "DFIR triage engine"
 have_py thadd.server.ai.tools    hard "assistant tool registry loads"
@@ -243,9 +243,9 @@ if [ "$IMAGE_BUILD" -eq 0 ] && [ -z "$ROOT" ]; then
     else
         soft "bridge server not listening on 8787 (start the session: thadd-shell-session)"
     fi
-    AI_KEY=$([ -n "${GROQ_API_KEY:-}" ] && echo set || echo unset)
-    if [ "$AI_KEY" = set ]; then ok "Groq API key present in the environment"
-    else soft "no Groq API key (assistant runs offline; set it in Settings → AI)"; fi
+    AI_KEY=$([ -n "${OPENROUTER_API_KEY:-}" ] && echo set || echo unset)
+    if [ "$AI_KEY" = set ]; then ok "OpenRouter API key present in the environment"
+    else soft "no OpenRouter API key (assistant runs offline; set it in Settings → AI)"; fi
 fi
 
 # ------------------------------------------------------------------------- verdict

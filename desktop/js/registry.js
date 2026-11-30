@@ -44,7 +44,7 @@ export const APPS = [
   { id: "jarvis", name: "JARVIS (legacy)", icon: "✦", cls: "i-ai", cat: "AI",
     desc: "Legacy alias of QODER — same agent, classic name" },
   { id: "ai-lab", name: "AI Lab", icon: "🧠", cls: "i-ai", cat: "AI",
-    desc: "Model playground: Llama 3.3, Mixtral, Gemma2, Whisper, LLaVA" },
+    desc: "Model playground for the live OpenRouter free catalogue; tool-capable models only" },
   { id: "copilot", name: "AI Copilot", icon: "✧", cls: "i-ai", cat: "AI",
     desc: "Fluent side-panel assistant attached to every window" },
 

@@ -8,7 +8,7 @@ Everything here runs head-less in Node — no browser, no X server, no VM.
 | `bash tools/build-shell.sh` | `js/kernel.js` bundles into one classic script (also the import/export gate) |
 | `node bundle.mjs` | same gate, faster, writes `bundle.js` for the smoke runs |
 | `node smoke.mjs` | boots the shell in jsdom: boot → lock → desktop, all 63 apps launch, 20 assertions |
-| `node deep.mjs` | sweeps all 190 terminal commands and drives JARVIS with a mocked Groq stream (tool-calling included) |
+| `node deep.mjs` | sweeps terminal commands and drives JARVIS/QODER against a mocked OpenRouter free-model catalogue + tool-call stream |
 
 ```bash
 cd tools/tests && npm install && node bundle.mjs && node smoke.mjs && node deep.mjs

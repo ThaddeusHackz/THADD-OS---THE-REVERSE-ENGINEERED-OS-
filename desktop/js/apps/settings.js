@@ -9,6 +9,7 @@ import { $, el, store, toast, vfs, sleep, bus } from "../core.js";
 import { setAppearance, setWallpaper, nextWallpaper } from "../shell.js";
 import { FUSION_THEMES, setFusionTheme, toggleStageManager, toggleGameMode, WORLDS, setWorld, toggleTinyMode } from "../fusion.js";
 import { WALLPAPERS } from "../registry.js";
+import { OPENROUTER_CHAT_URL, fetchFreeModels, resolveFreeModel, freeModelLabel, openRouterHeaders } from "../ai-provider.js";
 
 export function build(args = {}, win, meta) {
   const panes = {
@@ -19,7 +20,7 @@ export function build(args = {}, win, meta) {
   const PANES = [
     ["appearance", "Appearance", "🎨"], ["wallpaper", "Wallpaper", "🖼"], ["shell", "Shell & Surfaces", "🪟"],
     ["display", "Displays", "🖥"], ["sound", "Sound", "🔊"], ["shield", "THADD Shield", "🛡"],
-    ["network", "Network", "📶"], ["ai", "JARVIS AI", "✦"], ["users", "Users & Groups", "👥"],
+    ["network", "Network", "📶"], ["ai", "QODER AI", "✦"], ["users", "Users & Groups", "👥"],
     ["storage", "Storage", "💽"], ["compat", "Compatibility", "🧩"], ["access", "Accessibility", "♿"],
     ["updates", "Software Update", "⬇"], ["about", "About", "ℹ"],
   ];
@@ -254,25 +255,86 @@ function network() {
 
 /* ----------------------------------- AI ----------------------------------- */
 function ai() {
-  const w = el("div", {}, ...H("JARVIS AI", "Groq-backed assistant with full OS control. Bring your own key."));
-  const key = el("input", { class: "ob-input", type: "password", value: store.get("ai.groqKey", ""), placeholder: "gsk_…" });
-  const model = el("select", { style: { padding: "9px", borderRadius: "9px", background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)" } },
-    ...["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-safeguard-20b"].map((m) => el("option", { selected: store.get("ai.model", "openai/gpt-oss-120b") === m, text: m })));
+  const w = el("div", {}, ...H("QODER AI", "OpenRouter assistant with OS tool calling. Only currently free models that advertise tool support are selectable."));
+  const key = el("input", { class: "ob-input", type: "password", value: store.get("ai.openrouterKey", ""), placeholder: "sk-or-v1-…" });
+  const model = el("select", { disabled: true, style: { padding: "9px", borderRadius: "9px", background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)" } },
+    el("option", { value: "", text: "Loading current free models…" }));
+  const modelNote = el("div", { class: "mute", style: { fontSize: "12px", marginTop: "6px" }, text: "Checking OpenRouter's live catalogue…" });
+  const status = el("div", { class: "mute", style: { fontSize: "12px", marginTop: "8px" }, text: "" });
+  let availableModels = [];
+
+  async function loadModels(refresh = false) {
+    model.disabled = true;
+    modelNote.textContent = "Checking OpenRouter's live free-model catalogue…";
+    try {
+      availableModels = await fetchFreeModels({ refresh });
+      const selected = resolveFreeModel(store.get("ai.model", ""), availableModels);
+      if (!selected) throw new Error("No free tool-capable models are currently listed.");
+      if (store.get("ai.model", "") !== selected.id) store.set("ai.model", selected.id);
+      model.replaceChildren(...availableModels.map((item) => el("option", {
+        value: item.id, selected: item.id === selected.id, text: freeModelLabel(item),
+      })));
+      model.value = selected.id;
+      model.disabled = false;
+      modelNote.textContent = `${availableModels.length} current free model(s) with tool-calling support. Model availability and quotas can change.`;
+    } catch (error) {
+      availableModels = [];
+      model.replaceChildren(el("option", { value: "", text: "Free model catalogue unavailable" }));
+      modelNote.textContent = error?.message || String(error);
+    }
+  }
+
+  model.addEventListener("change", () => {
+    if (!availableModels.some((item) => item.id === model.value)) return;
+    store.set("ai.model", model.value);
+  });
+  const save = el("button", { class: "btn primary", text: "Save", onclick: () => {
+    const value = key.value.trim();
+    if (value.toLowerCase().startsWith("gsk_")) return toast("Wrong provider key", "This key is for another provider. Create an OpenRouter key instead.", { icon: "⚠" });
+    store.set("ai.openrouterKey", value);
+    if (availableModels.some((item) => item.id === model.value)) store.set("ai.model", model.value);
+    status.textContent = value ? "OpenRouter key saved in this browser." : "OpenRouter key cleared; offline mode remains available.";
+    toast("QODER", "Settings saved", { icon: "✦" });
+  } });
+  const test = el("button", { class: "btn", text: "Test key", onclick: async () => {
+    const value = key.value.trim();
+    if (!value) return toast("Missing key", "Enter an OpenRouter API key first.", { icon: "⚠" });
+    try {
+      if (!availableModels.length) await loadModels(true);
+      const selected = resolveFreeModel(model.value || store.get("ai.model", ""), availableModels);
+      if (!selected) throw new Error("No current free model with tool support could be verified.");
+      const response = await fetch(OPENROUTER_CHAT_URL, {
+        method: "POST", headers: openRouterHeaders(value),
+        body: JSON.stringify({ model: selected.id, messages: [{ role: "user", content: "Reply with exactly: ONLINE" }], max_tokens: 8 }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.error) throw new Error(result.error?.message || `HTTP ${response.status}`);
+      status.textContent = `Connected · ${selected.id} · FREE`;
+      toast("OpenRouter connected", String(result.choices?.[0]?.message?.content || "OK").trim(), { icon: "✅" });
+    } catch (error) {
+      status.textContent = "Connection test failed: " + error.message;
+      toast("OpenRouter test failed", error.message, { icon: "⚠" });
+    }
+  } });
+  const refresh = el("button", { class: "btn", text: "Refresh models", onclick: () => loadModels(true) });
+
   w.append(el("div", { class: "st-card" },
-    row("Groq API key", "Stored locally. The ISO ships a proxy so the key never hits the page.", key),
-    row("Model", "6 models wired; switch anytime", model),
+    row("OpenRouter API key", "Stored in browser storage. Prompts and tool results are sent to OpenRouter when QODER runs.", key),
+    row("Model", "Live free catalogue · tool-calling capable only", model), modelNote,
     row("Voice output", "Spoken replies (Web Speech)", sw(store.get("ai.voice", true), (on) => store.set("ai.voice", on))),
     row("Voice input", "Push-to-talk microphone", sw(true)),
-    row("Proactive agent", "JARVIS may suggest actions when it notices something useful", sw(true)),
+    row("Proactive agent", "QODER may suggest actions when it notices something useful", sw(true)),
     row("Tool permissions", "files · terminal · apps · settings · security · screenshot", el("span", { class: "mono dim", text: "all granted" })),
-    el("div", { style: { display: "flex", gap: "8px", marginTop: "10px" } },
-      el("button", { class: "btn primary", text: "Save", onclick: () => { store.set("ai.groqKey", key.value.trim()); store.set("ai.model", model.value); toast("JARVIS", "Settings saved", { icon: "✦" }); } }),
-      el("button", { class: "btn", text: "Open JARVIS", onclick: () => window.THADD.launch("jarvis") }),
-      el("button", { class: "btn", text: "Get a key ↗", onclick: () => window.THADD.launch("browser", { url: "https://console.groq.com/keys" }) }))));
+    status,
+    el("div", { style: { display: "flex", gap: "8px", marginTop: "10px", flexWrap: "wrap" } },
+      save, test, refresh,
+      el("button", { class: "btn", text: "Open QODER", onclick: () => window.THADD.launch("qoder") }),
+      el("button", { class: "btn", text: "Get a free key ↗", onclick: () => window.THADD.launch("browser", { url: "https://openrouter.ai/settings/keys" }) }))));
   w.append(el("div", { class: "st-card" },
-    el("div", { style: { fontWeight: "700", marginBottom: "6px" }, text: "What JARVIS can do on this machine" }),
+    el("div", { style: { fontWeight: "700", marginBottom: "6px" }, text: "What QODER can do on this machine" }),
     el("pre", { class: "mono", style: { fontSize: "11.6px", color: "var(--text-dim)", whiteSpace: "pre-wrap" },
       text: "list_directory  read_file  write_file  append_file  make_directory  delete_path\nsearch_files  run_command(180+ cmds)  open_app  open_url  system_info\nset_setting  security_scan  screenshot  web_search  notify" })));
+  void loadModels();
   return w;
 }
 
@@ -374,7 +436,7 @@ Kernel      6.9.7-thadd-hardened (KSPP, lockdown=confidentiality)
 Base        Debian 12 bookworm (+ Ubuntu, Parrot, Windows & macOS compat layers)
 Desktop     THADD Shell 2.0 — macOS Sequoia × Windows 11 Fluent hybrid
 Security    THADD Shield STRICT — hardening 98/100 (A+)
-AI          JARVIS 2.0 on Groq — 16 OS tools, voice in/out
+AI          QODER on OpenRouter — current free tool-capable models, voice in/out
 Arsenal     Parrot 6.3 meta + THADD offensive pack — 600+ tools
 ISO         thadd-os-2.0-nebula-prime-amd64.iso (2.94 GB, hybrid live/installer)
 Repo        github.com/ThaddeusHackz/RDP-universal-

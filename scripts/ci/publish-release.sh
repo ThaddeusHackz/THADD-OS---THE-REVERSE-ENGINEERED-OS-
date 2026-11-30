@@ -40,7 +40,7 @@ Runs in VirtualBox, VMware, QEMU/KVM and on bare metal. Optional encrypted persi
 | **SHA-256** | \`${SHA}\` |
 | **Base** | Debian 12 \`bookworm\` (live, reproducible from this repo) |
 | **Desktop** | THADD Hybrid Shell — Windows 11 geometry × macOS Sequoia material |
-| **Assistant** | THADD AI · Groq (bring your own key) + local tool-calling |
+| **Assistant** | QODER · OpenRouter free tool-capable models (bring your own key) + local tools |
 | **Security** | THADD Security Suite + Parrot/Kali toolbox (on demand) |
 | **Reverse eng.** | REA (\`rea-agents\`) — binaries, Electron, .NET, websites |
 

@@ -158,7 +158,7 @@ export function vfsTree() {
     ]),
     dir("os", [
       file("config", "THADD OS — image configuration\nEDITION=desktop\nDEBIAN_CODENAME=bookworm\nKERNEL=linux-image-amd64\n"),
-      file("packages.chroot", "xfce4 lightdm thadd-desktop firefox-esr thadd-ai\nparrot-tools groq-cli code-oss\n"),
+      file("packages.chroot", "xfce4 lightdm thadd-desktop firefox-esr thadd-ai\nparrot-tools thadd-ai-cli code-oss\n"),
     ]),
   ]);
   return dir("/", [

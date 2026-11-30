@@ -233,7 +233,7 @@ case "$MODE" in
       etc/motd)
         echo "    THADD OS 1.0 \"aurora\""
         echo "     · thadd              system control centre (status/doctor/ai)"
-        echo "     · thadd-ai chat      Groq-powered assistant for this machine"
+        echo "     · thadd-ai chat      OpenRouter free-model assistant for this machine"
         echo "     · thadd-scan         forensic snapshot of this system"
         echo "     · thadd-toolbox      install offensive/RE tools on demand"
         echo "     · rea --help         reverse engineering (binaries/Electron/.NET)"

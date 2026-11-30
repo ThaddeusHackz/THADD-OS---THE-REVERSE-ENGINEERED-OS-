@@ -3,7 +3,7 @@
 #  THADD OS · thadd-desktop-server
 # -----------------------------------------------------------------------------
 #  Serves the THADD Shell over http://127.0.0.1:8787 so the live ISO gets a real
-#  browser origin (proper localStorage, CSP, WebSocket-free SSE to Groq) instead
+#  browser origin (proper localStorage, CSP, WebSocket-free SSE to OpenRouter) instead
 #  of the file:// shadow-realm. Two jobs:
 #
 #    1. GET  /*          → static files from /opt/thadd/desktop (the shell)

@@ -2,9 +2,9 @@
 # =============================================================================
 #  QODER — the main AI controller of THADD OS 2.0, on the command line.
 #
-#  QODER routes to the best configured provider (QODER cloud → Groq → any
-#  OpenAI-compatible endpoint → offline local agent) and governs every PC
-#  action through the autonomy dial (readonly | confirm | autopilot).
+#  QODER uses OpenRouter's live free tool-capable model catalogue when a key
+#  is configured; otherwise it uses the offline local agent. It governs every
+#  PC action through the autonomy dial (readonly | confirm | autopilot).
 #  JARVIS remains as a legacy alias: `thadd-ai` runs the exact same stack.
 #
 #      qoder                             interactive session
@@ -12,7 +12,7 @@
 #      qoder qoder                       controller / provider report
 #      qoder doctor | models | selftest
 #
-#  Keys (never commit these):  export QODER_API_KEY=…  /  GROQ_API_KEY=…
+#  Key (never commit):  export OPENROUTER_API_KEY=…
 # =============================================================================
 set -u
 THADD_LIB="${THADD_LIB:-/opt/thadd/app}"

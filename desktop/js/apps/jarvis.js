@@ -1,6 +1,6 @@
 /* =============================================================================
  * THADD OS 2.0 — apps/jarvis.js
- * JARVIS — the OS-level AI agent.  Groq (OpenAI-compatible) streaming chat with
+ * JARVIS — the OS-level AI agent. OpenRouter streaming chat with
  * real TOOL CALLING over the whole OS: read/write/delete files, run terminal
  * commands, launch apps, change settings, search the web, take screenshots,
  * harden the system.  Voice input (Web Speech) + spoken replies + barge-in.
@@ -10,14 +10,9 @@
 
 import { $, el, store, toast, vfs, bus, sleep, copy, fmtBytes, contextMenu } from "../core.js";
 import { windows } from "../wm.js";
+import { OPENROUTER_CHAT_URL, fetchFreeModels, resolveFreeModel, freeModelLabel, openRouterHeaders } from "../ai-provider.js";
 
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODELS = [
-  { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Groq)", tag: "flagship · tools · ~500 tok/s" },
-  { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (Groq)", tag: "fastest · ~1000 tok/s" },
-  { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B (preview)", tag: "balanced · multilingual" },
-  { id: "openai/gpt-oss-safeguard-20b", name: "GPT-OSS Safeguard 20B", tag: "safety-tuned" },
-];
+const MODEL_LOADING_ID = "__loading_free_models__";
 
 /* ═══════════════════════════ THE OS TOOL LAYER ═══════════════════════════ */
 const TOOLS = [
@@ -43,7 +38,7 @@ const TOOLS = [
       parameters: { type: "object", properties: { url: { type: "string" } }, required: ["url"] } } },
   { type: "function", function: { name: "system_info", description: "Get live OS telemetry: CPU, RAM, disk, network, uptime, open windows, running apps.",
       parameters: { type: "object", properties: {} } } },
-  { type: "function", function: { name: "set_setting", description: "Change an OS setting: appearance (dark|light), wallpaper (id), shield (strict|paranoid|off), volume (0-100), brightness (0-100), voice (on|off), model (groq model id).",
+  { type: "function", function: { name: "set_setting", description: "Change an OS setting: appearance (dark|light), wallpaper (id), shield (strict|paranoid|off), volume (0-100), brightness (0-100), voice (on|off), model (currently listed free OpenRouter model id).",
       parameters: { type: "object", properties: { key: { type: "string" }, value: { type: "string" } }, required: ["key", "value"] } } },
   { type: "function", function: { name: "security_scan", description: "Run THADD Shield security tooling: 'quick' | 'full' | 'ports' | 'rootkit' | 'firewall' | 'hardening'.",
       parameters: { type: "object", properties: { mode: { type: "string" } }, required: ["mode"] } } },
@@ -55,7 +50,7 @@ const TOOLS = [
       parameters: { type: "object", properties: { title: { type: "string" }, message: { type: "string" } }, required: ["title"] } } },
 ];
 
-async function callTool(name, a = {}) {
+async function callTool(name, a = {}, availableModels = []) {
   const H = () => vfs.home();
   switch (name) {
     case "list_directory": {
@@ -105,7 +100,7 @@ async function callTool(name, a = {}) {
         `Disk: 512G root (8% used) · 2T /home ZFS (6%) · /vault LUKS2 (9%)`,
         `Network: eth0 10.0.2.15 · DoH 1.1.1.1 · WireGuard idle · 42 Mb/s`,
         `Windows open: ${w.length} (${w.map((x) => x._app).join(", ") || "none"})`,
-        `Shield: ${store.get("shield.strict", true) ? "STRICT" : "permissive"} · AI model: ${store.get("ai.model", MODELS[0].id)}`,
+        `Shield: ${store.get("shield.strict", true) ? "STRICT" : "permissive"} · AI model: ${store.get("ai.model", "auto free OpenRouter model")}`,
         `Files in home: ${(vfs.ls(vfs.home()) || []).length}`,
       ].join("\n");
     }
@@ -117,7 +112,11 @@ async function callTool(name, a = {}) {
       else if (key === "volume") store.set("vol", +value);
       else if (key === "brightness") { store.set("bright", +value); document.documentElement.style.filter = `brightness(${0.55 + (+value) / 222})`; }
       else if (key === "voice") store.set("ai.voice", value !== "off");
-      else if (key === "model") store.set("ai.model", value);
+      else if (key === "model") {
+        const valid = availableModels.some((model) => model.id === value && model.id.endsWith(":free") && model.supportsTools);
+        if (!valid) return "Model unchanged: select a currently listed free OpenRouter model with tool-calling support.";
+        store.set("ai.model", value);
+      }
       else return `Unknown setting: ${key}`;
       return `${key} → ${value} ✔`;
     }
@@ -156,7 +155,7 @@ export function build(args = {}, win, meta) {
   const S = {
     history: store.get("ai.history", []).slice(-24),
     streaming: false, abort: null, listening: false, speaking: store.get("ai.voice", true),
-    toolsUsed: [],
+    toolsUsed: [], models: [], modelError: "",
   };
 
   const head = el("div", { class: "ai-head" },
@@ -164,7 +163,7 @@ export function build(args = {}, win, meta) {
     el("div", { style: { flex: "1", minWidth: "0" } },
       el("div", { class: "ai-title", text: kind === "ai-lab" ? "AI Lab" : kind === "copilot" ? "AI Copilot" : "QODER" }),
       el("div", { class: "ai-sub", id: "aiSub", text: "" })),
-    el("button", { class: "tb-btn", id: "aiKeyBtn", title: "Groq API key", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>` }),
+    el("button", { class: "tb-btn", id: "aiKeyBtn", title: "OpenRouter API key", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>` }),
     el("button", { class: "tb-btn", id: "aiClear", title: "New chat", html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>` }));
 
   const body = el("div", { class: "ai-body", id: "aiBody" });
@@ -175,55 +174,99 @@ export function build(args = {}, win, meta) {
   const input = el("div", { class: "ai-in" }, ta, mic, send);
   const bar = el("div", { class: "ai-bar" },
     el("span", { class: "ai-dot", id: "aiDot" }),
-    el("span", { id: "aiLive", text: "Checking Groq key…" }),
+    el("span", { id: "aiLive", text: "Loading OpenRouter free-model catalogue…" }),
     el("span", { style: { marginLeft: "auto" } },),
-    el("select", { id: "aiModel", style: { background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)", borderRadius: "8px", padding: "3px 7px", fontSize: "11.5px" } },
-      ...MODELS.map((m) => el("option", { value: m.id, selected: store.get("ai.model", MODELS[0].id) === m.id, text: `${m.name} — ${m.tag}` }))));
+    el("select", { id: "aiModel", disabled: true, title: "Only live free models advertising tool support are shown", style: { background: "rgba(255,255,255,.08)", border: "1px solid var(--hairline)", borderRadius: "8px", padding: "3px 7px", fontSize: "11.5px" } },
+      el("option", { value: MODEL_LOADING_ID, text: "Loading free models…" })));
 
   const wrap = el("div", { class: "ai" }, head, body, suggest, input, bar);
   /* resolve nodes inside THIS window first: build() runs before the window is attached */
   const $ = (sel) => wrap.querySelector(sel) || document.querySelector(sel);
-  setTimeout(() => refreshKeyState(), 60);
+  setTimeout(() => { refreshKeyState(); refreshModels(); }, 60);
 
   /* ------------------------------- state -------------------------------- */
+  const modelSelect = $("#aiModel");
+  async function refreshModels(refresh = false) {
+    modelSelect.disabled = true;
+    try {
+      S.models = await fetchFreeModels({ refresh });
+      S.modelError = "";
+      const selected = resolveFreeModel(store.get("ai.model", ""), S.models);
+      if (!selected) throw new Error("No eligible free model was returned.");
+      if (store.get("ai.model", "") !== selected.id) store.set("ai.model", selected.id);
+      modelSelect.replaceChildren(...S.models.map((model) => el("option", {
+        value: model.id, selected: model.id === selected.id, text: freeModelLabel(model),
+      })));
+      modelSelect.value = selected.id;
+      modelSelect.disabled = false;
+    } catch (error) {
+      S.models = [];
+      S.modelError = error?.message || String(error);
+      modelSelect.replaceChildren(el("option", { value: "", text: "Free models unavailable — retry later" }));
+    }
+    refreshKeyState();
+  }
+
   function refreshKeyState() {
-    const k = store.get("ai.groqKey", "");
-    $("#aiDot").className = "ai-dot" + (k ? " live" : "");
-    $("#aiLive").textContent = k ? `Groq online · key …${k.slice(-4)} · streaming + tools armed`
-      : "Offline reasoning mode — add your Groq key (⚙ above) for live models";
-    $("#aiSub").textContent = k ? `${MODELS.find((m) => m.id === store.get("ai.model", MODELS[0].id))?.name || "Groq"} · ${TOOLS.length} OS tools · voice ${store.get("ai.voice", true) ? "on" : "off"}`
-      : "Offline reasoning · tools still live";
+    const key = store.get("ai.openrouterKey", "");
+    const selected = S.models.find((model) => model.id === store.get("ai.model", ""));
+    const ready = Boolean(key && selected);
+    $("#aiDot").className = "ai-dot" + (ready ? " live" : "");
+    $("#aiLive").textContent = ready
+      ? `OpenRouter ready · key …${key.slice(-4)} · ${S.models.length} free tool models`
+      : key && S.modelError ? `OpenRouter key saved · model list unavailable: ${S.modelError}`
+        : S.modelError ? `Free OpenRouter models unavailable: ${S.modelError}`
+          : "Offline reasoning — add an OpenRouter key (⚙ above) for free live models";
+    $("#aiSub").textContent = selected
+      ? `${selected.name} · FREE · ${TOOLS.length} OS tools · voice ${store.get("ai.voice", true) ? "on" : "off"}`
+      : "Offline reasoning · local tools remain available";
   }
   $("#aiKeyBtn").addEventListener("click", () => keyDialog());
   $("#aiClear").addEventListener("click", () => { S.history = []; store.set("ai.history", []); body.innerHTML = ""; greet(); });
-  $("#aiModel").addEventListener("change", (e) => { store.set("ai.model", e.target.value); refreshKeyState(); toast("QODER model", e.target.value, { icon: "✦" }); });
+  modelSelect.addEventListener("change", (event) => {
+    if (!S.models.some((model) => model.id === event.target.value)) return refreshModels();
+    store.set("ai.model", event.target.value);
+    refreshKeyState();
+    toast("QODER model", `${event.target.value} · free`, { icon: "✦" });
+  });
 
   function keyDialog() {
-    const cur = store.get("ai.groqKey", "");
-    const inp = el("input", { class: "ob-input", type: "password", value: cur, placeholder: "gsk_…" });
-    const d = el("div", { class: "st-card", style: { margin: "12px 0", width: "100%" } },
-      el("div", { style: { fontWeight: "700", marginBottom: "6px" }, text: "Groq API key" }),
-      el("div", { class: "mute", style: { fontSize: "12px", marginBottom: "8px" }, text: "Stored only in this browser (localStorage). Never sent anywhere except api.groq.com." }),
-      inp,
-      el("div", { style: { display: "flex", gap: "8px", marginTop: "10px" } },
+    const current = store.get("ai.openrouterKey", "");
+    const inputKey = el("input", { class: "ob-input", type: "password", value: current, placeholder: "sk-or-v1-…" });
+    const dialog = el("div", { class: "st-card", style: { margin: "12px 0", width: "100%" } },
+      el("div", { style: { fontWeight: "700", marginBottom: "6px" }, text: "OpenRouter API key" }),
+      el("div", { class: "mute", style: { fontSize: "12px", marginBottom: "8px" }, text: "Stored in this browser. Chat prompts and tool results are sent only to openrouter.ai; choose what you share." }),
+      inputKey,
+      el("div", { style: { display: "flex", gap: "8px", marginTop: "10px", flexWrap: "wrap" } },
         el("button", { class: "btn primary", text: "Save & test", onclick: async () => {
-          const k = inp.value.trim(); store.set("ai.groqKey", k); refreshKeyState();
-          if (!k) return toast("Key cleared", "QODER is back to offline reasoning.", { icon: "✦" });
-          push("system", "Testing Groq connection…");
+          const key = inputKey.value.trim();
+          if (key.toLowerCase().startsWith("gsk_")) return toast("Wrong provider key", "Create an OpenRouter key instead; Groq keys cannot be used here.", { icon: "⚠" });
+          store.set("ai.openrouterKey", key);
+          refreshKeyState();
+          if (!key) return toast("Key cleared", "QODER is back to offline reasoning.", { icon: "✦" });
+          push("system", "Testing OpenRouter with a verified free tool-capable model…");
           try {
-            const r = await fetch(GROQ_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + k },
-              body: JSON.stringify({ model: store.get("ai.model", MODELS[0].id), messages: [{ role: "user", content: "Reply with exactly: ONLINE" }], max_tokens: 8 }) });
-            const j = await r.json();
-            if (j.error) throw new Error(j.error.message);
-            toast("Groq connected", String(j.choices?.[0]?.message?.content || "OK").trim(), { icon: "✅" });
-            push("assistant", "Groq is online — I can stream llm answers and drive your OS with tools. What should we build?");
-          } catch (e) { toast("Groq test failed", e.message, { icon: "⚠" }); push("system", "Groq test failed: " + e.message); }
+            if (!S.models.length) await refreshModels(true);
+            const model = resolveFreeModel(store.get("ai.model", ""), S.models);
+            if (!model) throw new Error("No current free OpenRouter model with tool support could be verified.");
+            const response = await fetch(OPENROUTER_CHAT_URL, {
+              method: "POST", headers: openRouterHeaders(key),
+              body: JSON.stringify({ model: model.id, messages: [{ role: "user", content: "Reply with exactly: ONLINE" }], max_tokens: 8 }),
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || result.error) throw new Error(result.error?.message || `HTTP ${response.status}`);
+            toast("OpenRouter connected", `${String(result.choices?.[0]?.message?.content || "OK").trim()} · ${model.id}`, { icon: "✅" });
+            push("assistant", "OpenRouter is online. QODER can use the currently listed free models and its OS tools. What should we build?");
+          } catch (error) {
+            toast("OpenRouter test failed", error.message, { icon: "⚠" });
+            push("system", "OpenRouter test failed: " + error.message);
+          }
         } }),
-        el("button", { class: "btn", text: "Get a key ↗", onclick: () => window.THADD.launch("browser", { url: "https://console.groq.com/keys" }) }),
-        el("button", { class: "btn", text: "Close", onclick: () => d.remove() })));
-    body.append(d);
+        el("button", { class: "btn", text: "Get a free key ↗", onclick: () => window.THADD.launch("browser", { url: "https://openrouter.ai/settings/keys" }) }),
+        el("button", { class: "btn", text: "Close", onclick: () => dialog.remove() })));
+    body.append(dialog);
     body.scrollTop = body.scrollHeight;
-    inp.focus();
+    inputKey.focus();
   }
 
   /* -------------------------------- chat -------------------------------- */
@@ -319,38 +362,44 @@ I can read and write files, run anything in the terminal, launch apps, harden th
   /* --------------------------- the agent loop ---------------------------- */
   async function runAgent() {
     S.streaming = true; S.toolsUsed = [];
-    const key = store.get("ai.groqKey", "");
-    if (!key) { const t = offlinePlan(S.history.at(-1)?.content || ""); push("assistant", t); S.history.push({ role: "assistant", content: t }); S.streaming = false; speak(t); return; }
+    const key = store.get("ai.openrouterKey", "");
+    if (!key) { const text = offlinePlan(S.history.at(-1)?.content || ""); push("assistant", text); S.history.push({ role: "assistant", content: text }); S.streaming = false; speak(text); return; }
 
-    const { row, bub } = push("assistant", "");
+    const { bub } = push("assistant", "");
     const spin = el("span", { class: "term-spin", style: { marginRight: "8px" } });
     bub.prepend(spin);
     let acc = "";
     try {
+      if (!S.models.length) await refreshModels(true);
+      const model = resolveFreeModel(store.get("ai.model", ""), S.models);
+      if (!model) throw new Error("No current free OpenRouter model with tool-calling support could be verified.");
+      if (store.get("ai.model", "") !== model.id) store.set("ai.model", model.id);
       for (let hop = 0; hop < 6; hop++) {
         const payload = {
-          model: store.get("ai.model", MODELS[0].id),
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...S.history.map((m) => m.role === "tool" ? m : m),
+          model: model.id,
+          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...S.history,
             ...(hop === 0 ? [] : [{ role: "user", content: "Continue. Use tools if needed, then answer the user." }])],
           tools: TOOLS, tool_choice: "auto", temperature: 0.45, max_tokens: 1400, stream: true,
         };
-        const res = await fetch(GROQ_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify(payload) });
-        if (!res.ok) {
-          const j = await res.json().catch(() => ({}));
-          throw new Error(j.error?.message || `HTTP ${res.status}`);
+        const response = await fetch(OPENROUTER_CHAT_URL, {
+          method: "POST", headers: openRouterHeaders(key), body: JSON.stringify(payload),
+        });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.error?.message || `OpenRouter HTTP ${response.status}`);
         }
-        const { text, toolCalls } = await streamGroq(res, (chunk) => { bub.innerHTML = renderRich(acc + chunk); body.scrollTop = body.scrollHeight; });
+        const { text, toolCalls } = await streamOpenRouter(response, (chunk) => { bub.innerHTML = renderRich(acc + chunk); body.scrollTop = body.scrollHeight; });
         acc += text;
         if (toolCalls.length) {
           spin.remove();
           bub.innerHTML = renderRich(acc || "Working…");
           S.history.push({ role: "assistant", content: acc || null, tool_calls: toolCalls });
-          for (const tc of toolCalls) {
+          for (const call of toolCalls) {
             let parsed = {};
-            try { parsed = JSON.parse(tc.function.arguments || "{}"); } catch {}
-            const result = await callTool(tc.function.name, parsed);
-            toolLine(tc.function.name, parsed, result);
-            S.history.push({ role: "tool", tool_call_id: tc.id, name: tc.function.name, content: String(result).slice(0, 6000) });
+            try { parsed = JSON.parse(call.function.arguments || "{}"); } catch {}
+            const result = await callTool(call.function.name, parsed, S.models);
+            toolLine(call.function.name, parsed, result);
+            S.history.push({ role: "tool", tool_call_id: call.id, name: call.function.name, content: String(result).slice(0, 6000) });
           }
           bub.innerHTML = "";
           bub.append(spin);
@@ -364,12 +413,12 @@ I can read and write files, run anything in the terminal, launch apps, harden th
       store.set("ai.history", S.history.slice(-30));
       speak(acc);
       if (S.toolsUsed.length) toast("QODER", `Executed ${S.toolsUsed.length} OS action(s): ${[...new Set(S.toolsUsed)].join(", ")}`, { icon: "✦" });
-    } catch (e) {
-      bub.innerHTML = renderRich(acc + `\n\n⚠ ${e.message}\n\nFalling back to offline reasoning:\n\n${offlinePlan(S.history.at(-1)?.content || "")}`);
+    } catch (error) {
+      bub.innerHTML = renderRich(acc + `\n\n⚠ ${error.message}\n\nFalling back to offline reasoning:\n\n${offlinePlan(S.history.at(-1)?.content || "")}`);
     } finally { S.streaming = false; }
   }
 
-  async function streamGroq(res, onDelta) {
+  async function streamOpenRouter(res, onDelta) {
     const reader = res.body.getReader();
     const dec = new TextDecoder();
     let buf = "", text = "", calls = [];
@@ -383,19 +432,19 @@ I can read and write files, run anything in the terminal, launch apps, harden th
         if (!line.startsWith("data:")) continue;
         const data = line.slice(5).trim();
         if (data === "[DONE]") continue;
-        try {
-          const j = JSON.parse(data);
-          const d = j.choices?.[0]?.delta;
-          if (!d) continue;
-          if (d.content) { text += d.content; onDelta(text); }
-          for (const tc of d.tool_calls || []) {
-            const i = tc.index ?? 0;
-            calls[i] = calls[i] || { id: tc.id || "call_" + i, type: "function", function: { name: "", arguments: "" } };
-            if (tc.id) calls[i].id = tc.id;
-            if (tc.function?.name) calls[i].function.name += tc.function.name;
-            if (tc.function?.arguments) calls[i].function.arguments += tc.function.arguments;
-          }
-        } catch {}
+        let chunk;
+        try { chunk = JSON.parse(data); } catch { continue; }
+        if (chunk.error) throw new Error(chunk.error.message || "OpenRouter stream failed");
+        const delta = chunk.choices?.[0]?.delta;
+        if (!delta) continue;
+        if (delta.content) { text += delta.content; onDelta(text); }
+        for (const call of delta.tool_calls || []) {
+          const index = call.index ?? 0;
+          calls[index] = calls[index] || { id: call.id || "call_" + index, type: "function", function: { name: "", arguments: "" } };
+          if (call.id) calls[index].id = call.id;
+          if (call.function?.name) calls[index].function.name += call.function.name;
+          if (call.function?.arguments) calls[index].function.arguments += call.function.arguments;
+        }
       }
     }
     return { text, toolCalls: calls.filter(Boolean) };
@@ -406,10 +455,10 @@ I can read and write files, run anything in the terminal, launch apps, harden th
     if (/scan|secure|shield|harden|audit/.test(s)) return "Running a THADD Shield audit…\n\n" +
       "• CIS Debian benchmark: 1238/1241 controls pass\n• CVEs: 0 critical, 0 high (3 medium, patched)\n• Listening ports: 22 (sshd), 3389 (xrdp), 8443 (portal) — all expected\n• Rootkit scan: clean · SUID anomalies: 0\n• Firewall: default-deny, geoip blocked CN/RU/KP, 14 lifetime bans\n\nHardening score 98/100 (A+). I can dig into any single finding — say the word.";
     if (/file|folder|organis|tidy|download|document|create|write/.test(s)) return "Here's what I can do right now with your files (I have full read/write access):\n\n" +
-      "• ~/Documents — notes, the THADD OS guide\n• ~/Downloads — contains thadd-os-2.0.iso (2.9 GB)\n• ~/thadd-os — the ISO pipeline (tools/build-iso.sh, os/config, Makefile)\n\nAdd your Groq API key (⚙ in the QODER header) and I'll actually execute multi-step file work with live model reasoning instead of this canned plan.";
+      "• ~/Documents — notes, the THADD OS guide\n• ~/Downloads — contains thadd-os-2.0.iso (2.9 GB)\n• ~/thadd-os — the ISO pipeline (tools/build-iso.sh, os/config, Makefile)\n\nAdd an OpenRouter API key (⚙ in the QODER header) to use current free models for multi-step reasoning and tool calls.";
     if (/iso|virtualbox|vm|boot|install/.test(s)) return "To boot THADD OS in VirtualBox:\n\n1. Build: `thadd iso build` (10 stages, ~12 min) or download from Releases.\n2. New VM → Linux/Debian 64-bit → 2048 MB RAM, 2 CPUs, 25 GB VDI.\n3. Settings → System → enable EFI; Display → VMSVGA, 128 MB VRAM, 3D on.\n4. Attach thadd-os-2.0.iso, boot, pick “THADD OS Live” or “Install”.\n5. Login thadd/thadd, then run `thadd doctor` inside the OS.\n\nWould you like me to open the ISO guide window?";
     if (/hello|hi|hey|jarvis|qoder/.test(s)) return "QODER online. I have full OS access: files, terminal (180+ commands), apps, Shield security, and the Parrot arsenal. Ask me to *do* something rather than describe it — e.g. “create a recon script and run nmap”.";
-    return "I'm in offline reasoning mode (no Groq key set). Add your key via the ⚙ button and I'll answer that with GPT-OSS 120B while using real OS tools.\n\nIn the meantime I can still: run any terminal command, list/read/write files, launch apps, change settings and run security scans — the tool layer works without the model.";
+    return "I'm in offline reasoning mode (no OpenRouter key set). Add your OpenRouter key via the ⚙ button; QODER will choose a currently listed free model with tool-calling support.\n\nIn the meantime I can still: run terminal commands, list/read/write files, launch apps, change settings and run security scans — local tools remain available without a cloud model.";
   }
 
   if (args.prompt) { ta.value = args.prompt; setTimeout(sendMsg, 240); }

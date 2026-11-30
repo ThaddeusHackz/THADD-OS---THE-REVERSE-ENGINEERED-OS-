@@ -6,6 +6,7 @@
  * ========================================================================== */
 
 import { $, el, esc, pad, sleep, store, vfs, bus, toast, contextMenu, copy, uptime, fmtDur, fmtBytes } from "../core.js";
+import { OPENROUTER_CHAT_URL, fetchFreeModels, resolveFreeModel, openRouterHeaders } from "../ai-provider.js";
 
 const OS = "THADD OS 2.0 (Nebula Prime)";
 const KERNEL = "6.9.7-thadd-hardened";
@@ -20,7 +21,7 @@ export function build(args = {}, win) {
       PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/thadd/bin",
       HOME: "/home/" + store.get("user", "thadd"),
       SHELL: "/bin/zsh", TERM: "xterm-256color", LANG: "en_GH.UTF-8",
-      EDITOR: "code", THADD_SHIELD: "strict", GROQ_MODEL: store.get("ai.model", "openai/gpt-oss-120b"),
+      EDITOR: "code", THADD_SHIELD: "strict", OPENROUTER_MODEL: store.get("ai.model", ""),
     },
     history: store.get("term.history", ["sudo thadd doctor", "neofetch", "ls -la ~/thadd-os"]),
     histIdx: -1, aliases: { ll: "ls -lah", la: "ls -A", iso: "thadd-iso build --release", please: "sudo" },
@@ -227,7 +228,7 @@ export function build(args = {}, win) {
       ["dev", "python3 node npm pip gcc g++ make cargo go git docker kubectl jupyter sqlite3 psql code vim nano"],
       ["windows", "dir cls ipconfig tasklist powershell winget where certutil net"],
       ["macos", "brew defaults open say pbcopy pbpaste sw_vers"],
-      ["thadd", "thadd thadd-iso thadd-shield thadd-ai groq ai jarvis neofetch fastfetch"],
+      ["thadd", "thadd thadd-iso thadd-shield thadd-ai ai qoder jarvis neofetch fastfetch"],
       ["fun", "cowsay figlet fortune sl cmatrix lolcat yes rev base64 md5sum sha256sum xxd bc seq sort uniq cut tr tee watch time espeak"],
     ];
     for (const [g, list] of groups) {
@@ -516,7 +517,7 @@ export function build(args = {}, win) {
       [512, "thadd", 1.4, 1.6, "Ssl", "Xvnc :1 -geometry 1920x1080"], [640, "thadd", 2.1, 2.4, "Sl", "xfce4-session"],
       [812, "thadd", 0.6, 1.9, "Sl", "plank"], [901, "thadd", 3.8, 3.1, "Sl", "firefox-esr"],
       [1042, "thadd", 12.4, 4.2, "Sl", "code --unity-launch"], [1180, "thadd", 0.9, 0.7, "S", "-zsh"],
-      [1201, "thadd", 2.2, 1.1, "Sl", "thadd-jarvis --daemon --groq"], [1310, "thadd", 0.3, 0.4, "S", "conky"],
+      [1201, "thadd", 2.2, 1.1, "Sl", "thadd-qoder --daemon --openrouter"], [1310, "thadd", 0.3, 0.4, "S", "conky"],
       [1402, "root", 0.2, 0.2, "Ssl", "xrdp"], [1455, "thadd", 0.4, 0.5, "Sl", "websockify :6080"],
     ];
     rows.forEach((r) => emit(r.join("  ").replace(/,/g, "  ")));
@@ -534,7 +535,7 @@ export function build(args = {}, win) {
     if (!sub || sub === "status" && !unit) {
       emit(`  UNIT                       LOAD   ACTIVE SUB     DESCRIPTION`);
       [["thadd-shield.service", "active", "running", "THADD Shield hardening daemon"],
-       ["thadd-jarvis.service", "active", "running", "JARVIS AI assistant (Groq backend)"],
+       ["thadd-qoder.service", "active", "running", "QODER AI assistant (OpenRouter free-model backend)"],
        ["thadd-vpn.service", "active", "exited", "WireGuard tunnel supervisor"],
        ["xrdp.service", "active", "running", "Remote Desktop Protocol server"],
        ["xrdp-sesman.service", "active", "running", "xrdp session manager"],
@@ -559,7 +560,7 @@ export function build(args = {}, win) {
       "kernel: Spectre/Meltdown mitigations ACTIVE · KPTI on · Retpoline on",
       "thadd-shield[412]: strict profile engaged — 47 hardening rules, 3 syscall filters",
       "kernel: audit: type=1400 apparmor=\"STATUS\" profile=\"thadd-jarvis\"",
-      "thadd-jarvis[1201]: Groq backend online — model openai/gpt-oss-120b",
+      "thadd-qoder[1201]: OpenRouter ready — live free tool-capable model catalogue",
       "systemd[1]: Started THADD Shield hardening daemon.",
       "NetworkManager[688]: <info> device (eth0): state change: activated (reason 'none')",
       "kernel: eth0: THADD-DNS resolver 1.1.1.1 DoH established",
@@ -777,7 +778,7 @@ export function build(args = {}, win) {
   def("pip pip3", async ({ args, emit }) => {
     const [sub, pkg] = args;
     if (sub === "install") { emit(`Collecting ${pkg}\n  Downloading ${pkg}-2.31.0-py3-none-any.whl (1.4 MB)\nInstalling collected packages: ${pkg}\nSuccessfully installed ${pkg}-2.31.0`, "t-ok"); return; }
-    if (sub === "list") { emit("Package         Version\n--------------- -------\nnumpy           2.1.2\npandas          2.2.3\nrequests        2.32.3\nfastapi         0.115.0\ntorch           2.4.1\ntransformers    4.45.2\ngroq            0.11.0\n"); return; }
+    if (sub === "list") { emit("Package         Version\n--------------- -------\nnumpy           2.1.2\npandas          2.2.3\nrequests        2.32.3\nfastapi         0.115.0\ntorch           2.4.1\ntransformers    4.45.2\n"); return; }
     emit("Usage: pip install <pkg> | pip list | pip search <term>");
   });
   def("node nodejs", async ({ args, emit }) => { if (args[0] === "-v" || args[0] === "--version") emit("v22.22.3"); else if (args.length) { try { emit(String(eval(args.join(" ")))); } catch (e) { emit(String(e)); } } else emit("Welcome to Node.js v22.22.3.\nType \".help\" for more information.\n> "); });
@@ -793,14 +794,14 @@ export function build(args = {}, win) {
   def("git", async ({ args, emit }) => {
     const [sub, ...rest] = args;
     switch (sub) {
-      case "status": emit(`On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n\tmodified:   desktop/js/apps/jarvis.js\n\tmodified:   README.md\n\nUntracked files:\n\tos/packages.list\n\ndiff --git a/desktop/js/apps/jarvis.js\n\u001b[32m+  groq.stream(model, messages)\u001b[0m\n\u001b[32m+  await jarvis.tools.execute(call)\n\u001b[0m\nno changes added to commit`); return;
-      case "log": emit(`commit 9f4c2ab (HEAD -> main, origin/main)\nAuthor: Thadd <thadd@thadd.os>\nDate:   ${new Date().toString()}\n\n    feat(os): THADD OS 2.0 Nebula Prime — Groq JARVIS agent\n\ncommit 4c1e88f\n    feat(desktop): Sequoia×Fluent shell, 200-app dock\n\ncommit eac0929\n    ci: fresh THADD OS desktop screenshot [skip ci]`); return;
+      case "status": emit(`On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n\tmodified:   desktop/js/apps/jarvis.js\n\tmodified:   README.md\n\nUntracked files:\n\tos/packages.list\n\ndiff --git a/desktop/js/apps/jarvis.js\n\u001b[32m+  openrouter.stream(model, messages)\u001b[0m\n\u001b[32m+  await qoder.tools.execute(call)\n\u001b[0m\nno changes added to commit`); return;
+      case "log": emit(`commit 9f4c2ab (HEAD -> main, origin/main)\nAuthor: Thadd <thadd@thadd.os>\nDate:   ${new Date().toString()}\n\n    feat(os): THADD OS — OpenRouter free-only QODER agent\n\ncommit 4c1e88f\n    feat(desktop): Sequoia×Fluent shell, 200-app dock\n\ncommit eac0929\n    ci: fresh THADD OS desktop screenshot [skip ci]`); return;
       case "branch": emit("* main\n  arena/6e1ad65e-rdp-universal\n  feat/parrot-arsenal\n  release/2.0"); return;
       case "add": emit(`staged: ${rest.join(" ") || "."}`, "t-dim"); return;
       case "commit": emit(`[main ${Math.random().toString(16).slice(2, 9)}] ${rest.join(" ").replace(/^-m\s*/, "").replace(/^"|"$/g, "") || "update"}\n 3 files changed, 214 insertions(+), 18 deletions(-)`, "t-ok"); return;
       case "push": emit(`Enumerating objects: 12, done.\nCounting objects: 100% (12/12), done.\nDelta compression using up to 8 threads\nWriting objects: 100% (7/7), 2.41 KiB | 2.41 MiB/s, done.\nTo github.com:ThaddeusHackz/RDP-universal-.git\n   eac0929..9f4c2ab  main -> main`, "t-ok"); return;
       case "clone": emit(`Cloning into '${(rest[0] || "repo").split("/").pop().replace(/\.git$/, "")}'...\nremote: Enumerating objects: 1284, done.\nremote: Total 1284 (delta 412), reused 1102\nReceiving objects: 100% (1284/1284), 4.12 MiB | 8.20 MiB/s, done.\nResolving deltas: 100% (412/412), done.`, "t-ok"); return;
-      case "diff": emit(`\u001b[31m-  const model = "openai/gpt-oss-20b"\u001b[0m\n\u001b[32m+  const model = "openai/gpt-oss-120b"\u001b[0m`); return;
+      case "diff": emit(`\u001b[31m-  const model = "fixed-provider-model"\u001b[0m\n\u001b[32m+  const model = selectedFreeModel.id\u001b[0m`); return;
       case "init": emit("Initialized empty Git repository in " + S.cwd + "/.git/", "t-ok"); return;
       case "remote": emit(rest.length ? "origin\thttps://github.com/ThaddeusHackz/RDP-universal-.git (fetch)\norigin\thttps://github.com/ThaddeusHackz/RDP-universal-.git (push)" : "origin"); return;
       default: emit(`usage: git <status|log|branch|add|commit|push|pull|clone|diff|init|remote|stash|rebase|worktree|tag|bisect>`, "t-dim");
@@ -851,7 +852,7 @@ export function build(args = {}, win) {
   def("brew", async ({ args, emit }) => {
     const [sub, pkg] = args;
     if (sub === "install") { emit(`==> Downloading https://ghcr.io/v2/homebrew/core/${pkg}/manifests/2.0\n==> Pouring ${pkg}--2.0.arm64_sequoia.bottle.tar.gz\n🍺  /opt/homebrew/Cellar/${pkg}/2.0: 412 files, 84.2MB`, "t-ok"); return; }
-    if (sub === "list") { emit("firefox 131.0\niterm2 3.5.6\nthadd-cli 2.0.0\ngroq-cli 0.9.1"); return; }
+    if (sub === "list") { emit("firefox 131.0\niterm2 3.5.6\nthadd-cli 2.0.0\nthadd-ai-cli 2.0.0"); return; }
     if (sub === "doctor") { emit("Your system is ready to brew. ✔ Mac layer is emulated on THADD OS.", "t-ok"); return; }
     emit("Example usage:\n  brew install <formula>");
   });
@@ -896,7 +897,7 @@ export function build(args = {}, win) {
           ["Package signatures", "PASS", "2,147 packages, 0 unsigned"],
           ["Rootkit scan (rkhunter)", "PASS", "no suspicious files, 0 warnings"],
           ["AIDE file integrity", "PASS", "last run 4h ago, 0 changed binaries"],
-          ["JARVIS AI backend", "PASS", "Groq online · openai/gpt-oss-120b"],
+          ["QODER AI backend", "PASS", "OpenRouter catalogue · free tool-capable models"],
           ["Display server", "PASS", "Xvnc + XFCE + THADD shell compositor"],
           ["RDP + web portal", "PASS", "3389/tcp and 8443/tcp healthy"],
           ["Time sync", "PASS", "chrony, offset 0.00041s"],
@@ -964,7 +965,7 @@ export function build(args = {}, win) {
       }
       case "vpn": { const up = (rest[0] || "status") === "up"; emit(up ? "wg-quick up thadd0 … handshake OK · 10.10.14.7 · kill-switch armed ✔" : "thadd0: down (0 peers)"); return; }
       case "theme": { emit(`theme → ${rest[0] || "Nebula-Prime-Dark"} applied to shell, terminal, GTK, dock ✔`, "t-ok"); return; }
-      case "packages": emit("Meta-packages installed:\n  thadd-desktop 2.0.0   thadd-ai 2.0.0        parrot-tools 7.1\n  thadd-shield 2.0.0    thadd-dev 2.0.0       kali-tools 2024.3\n  groq-cli 0.9.1        code-oss 1.94         firefox-esr 131"); return;
+      case "packages": emit("Meta-packages installed:\n  thadd-desktop 2.0.0   thadd-ai 2.0.0        parrot-tools 7.1\n  thadd-shield 2.0.0    thadd-dev 2.0.0       kali-tools 2024.3\n  thadd-ai-cli 2.0.0    code-oss 1.94         firefox-esr 131"); return;
       case "bench": {
         emit("THADD bench v2.0 — quick synthetic");
         await type(["[cpu ] single-core   : 4,821 pts (AES-256 2.9 GB/s)", "[cpu ] multi-core    : 38,144 pts (AVX-512 vectorised)",
@@ -973,40 +974,47 @@ export function build(args = {}, win) {
         emit("Composite: 9,412 — 'Mainframe-class workstation'", "t-ok"); return;
       }
       case "htop": { bus.emit("open-app", { app: "monitor" }); emit("opening Activity Monitor…", "t-dim"); return; }
-      case "update": { await type(["Rolling release · Nebula Prime (2.0.0 → 2.0.1)", "Fetching 2147 package indices… 100%", "12 upgrades: kernel 6.9.7, firefox 131.0.3, code 1.94.2, groq-cli 0.9.2",
+      case "update": { await type(["Rolling release · Nebula Prime (2.0.0 → 2.0.1)", "Fetching 2147 package indices… 100%", "12 upgrades: kernel 6.9.7, firefox 131.0.3, code 1.94.2, thadd-ai 2.0.1",
         "Downloading 412.7 MB … 100% (8.2 MB/s)", "Applying, rebuilding initramfs, signing modules", "✔ Upgraded — reboot recommended"], 220); return; }
       case "feedback": { bus.emit("open-app", { app: "browser", args: { url: "https://github.com/ThaddeusHackz/RDP-universal-/issues/new" } }); emit("Opening GitHub issue form…", "t-dim"); return; }
-      case "version": emit(`THADD OS        2.0.0 "Nebula Prime"\nKernel          6.9.7-thadd-hardened (KSPP)\nShell/compositor THADD Shell 2.0 (Sequoia×Fluent)\nAI              JARVIS 2.0 · Groq openai/gpt-oss-120b\nArsenal         Parrot 6.3 meta + THADD offensive pack\nBase            Debian 12 bookworm + Ubuntu/Debian/macOS/Windows compat layers\nBuild           ${new Date().toISOString()}\nRepo            github.com/ThaddeusHackz/RDP-universal-`); return;
+      case "version": emit(`THADD OS        2.0.0 "Nebula Prime"\nKernel          6.9.7-thadd-hardened (KSPP)\nShell/compositor THADD Shell 2.0 (Sequoia×Fluent)\nAI              QODER · OpenRouter free tool-capable models\nArsenal         Parrot 6.3 meta + THADD offensive pack\nBase            Debian 12 bookworm + Ubuntu/Debian/macOS/Windows compat layers\nBuild           ${new Date().toISOString()}\nRepo            github.com/ThaddeusHackz/RDP-universal-`); return;
       default: emit(`thadd: unknown subcommand '${sub}'. Try \`thadd help\`.`, "t-err");
     }
   });
   def("thadd-iso", async ({ args, emit, print, S, win }) => C["thadd"]({ args: ["iso", ...args], emit, print, S, win }));
   def("thadd-shield", async ({ args, emit, print, S, win }) => C["thadd"]({ args: ["shield", ...args], emit, print, S, win }));
-  def("thadd-ai groq ai jarvis", async ({ args, emit, S, win }) => {
-    if (!args.length) { bus.emit("open-app", { app: "jarvis" }); emit("JARVIS window opened.", "t-dim"); return; }
-    const key = store.get("ai.groqKey", "");
+  def("thadd-ai ai jarvis", async ({ args, emit }) => {
+    if (!args.length) { bus.emit("open-app", { app: "jarvis" }); emit("QODER window opened.", "t-dim"); return; }
+    const key = store.get("ai.openrouterKey", "");
     const prompt = args.join(" ");
-    emit(`\u001b[36m✦ JARVIS\u001b[0m ${prompt}`);
+    emit(`\u001b[36m✦ QODER\u001b[0m ${prompt}`);
     if (!key) {
       const reply = offlineAnswer(prompt);
       await type(reply.split("\n"), 60);
-      emit(`\n\u001b[33m(offline reasoning — add a Groq API key in JARVIS for live models)\u001b[0m`, "t-dim");
+      emit("\n\u001b[33m(offline reasoning — add an OpenRouter API key in Settings → AI for free live models)\u001b[0m", "t-dim");
       return;
     }
-    emit("… contacting Groq (openai/gpt-oss-120b)", "t-dim");
     try {
-      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-        body: JSON.stringify({ model: store.get("ai.model", "openai/gpt-oss-120b"),
-          messages: [{ role: "system", content: "You are JARVIS, the THADD OS assistant, answering inside a terminal. Be concise, use plain text, no markdown headers." },
+      const models = await fetchFreeModels();
+      const model = resolveFreeModel(store.get("ai.model", ""), models);
+      if (!model) throw new Error("No current free OpenRouter model with tool-calling support is available.");
+      if (store.get("ai.model", "") !== model.id) store.set("ai.model", model.id);
+      emit(`… OpenRouter · ${model.id} · FREE`, "t-dim");
+      const response = await fetch(OPENROUTER_CHAT_URL, {
+        method: "POST", headers: openRouterHeaders(key),
+        body: JSON.stringify({ model: model.id,
+          messages: [{ role: "system", content: "You are QODER, the THADD OS assistant, answering inside a terminal. Be concise, use plain text, no markdown headers." },
                      { role: "user", content: prompt }], temperature: 0.6, max_tokens: 900 }),
       });
-      const j = await r.json();
-      const text = j.choices?.[0]?.message?.content || j.error?.message || "No response.";
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.error) throw new Error(result.error?.message || `HTTP ${response.status}`);
+      const text = result.choices?.[0]?.message?.content || "No response.";
       await type(String(text).split("\n"), 24);
-      emit(`\u001b[90m[tokens ${j.usage?.total_tokens ?? "?"} · ${j.model || ""}]\u001b[0m`, "t-dim");
-    } catch (e) { emit("Groq request failed: " + e.message + " — falling back to offline reasoning.", "t-err"); await type(offlineAnswer(prompt).split("\n"), 40); }
+      emit(`\u001b[90m[tokens ${result.usage?.total_tokens ?? "?"} · ${result.model || model.id}]\u001b[0m`, "t-dim");
+    } catch (error) {
+      emit("OpenRouter request failed: " + error.message + " — falling back to offline reasoning.", "t-err");
+      await type(offlineAnswer(prompt).split("\n"), 40);
+    }
   });
   function offlineAnswer(p) {
     const q = p.toLowerCase();
@@ -1029,8 +1037,8 @@ export function build(args = {}, win) {
     if (/hello|hi|who are you|jarvis/.test(q)) return ["I am JARVIS — the THADD OS assistant. I can read and write files in your home directory,",
       "run shell commands, launch apps, harden the system, and answer questions. Ask me anything."].join("\n");
     return [`You asked: “${p}”`, "",
-      "Offline reasoning engines are limited — plug in your Groq API key (JARVIS window → ⚙) and I will answer with",
-      "openai/gpt-oss-120b at ~275 tokens/sec, with full access to your files, terminal and OS controls.",
+      "Offline reasoning is limited — add an OpenRouter API key in Settings → AI to use a currently listed free model.",
+      "QODER can then stream responses and use the verified tool-calling models for OS actions.",
       "", "Meanwhile, useful starting points:", "  thadd doctor     · full system diagnostic", "  thadd scan --full · security audit",
       "  parrot          · the offensive toolkit index", "  help            · all 180+ commands"].join("\n");
   }

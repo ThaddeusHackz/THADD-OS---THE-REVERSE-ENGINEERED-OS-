@@ -71,7 +71,7 @@ cat > /etc/motd <<EOF
     THADD OS ${VERSION} "${CODENAME}"
     ────────────────────────────────────────────────────────────
      · thadd              system control centre (status/doctor/ai)
-     · thadd-ai chat      Groq-powered assistant for this machine
+     · thadd-ai chat      OpenRouter free-model assistant for this machine
      · thadd-ai gui       desktop assistant window
      · thadd-scan         forensic snapshot of this system
      · thadd-toolbox      install offensive/RE tools on demand
@@ -158,7 +158,7 @@ Codename : ${CODENAME}
 Base     : Debian 12 "bookworm" · live/hybrid BIOS+UEFI
 Kernel   : $(uname -r 2>/dev/null || echo linux)
 Desktop  : THADD Hybrid Shell — Windows 11 geometry × macOS Sequoia material
-Assist   : THADD AI (Groq and any OpenAI-compatible provider)
+Assist   : THADD AI (OpenRouter free tool-capable models; offline local mode)
 Offensive: THADD Security Suite + Parrot/Kali Toolbox
 Reverse  : REA (`rea --help`) — binaries, Electron apps, .NET, containers
 EOF
