@@ -688,3 +688,23 @@ body.tiny-mode .win, body.tiny-mode #dock, body.tiny-mode #menubar {
 .tb-desk { width: 34px; padding: 0; justify-content: center; }
 @media (max-width: 900px) { .tb-start-label, .tb-search, .tb-date { display: none; } .tb-clock { min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .tb-btn:hover, #dock .dock-item:hover { transform: none; } }
+
+/* ═══════════ Fusion 4.2 · ONE BAR — at the bottom (no top menu bar) ═══════════
+   The desktop carries a single bar: the taskbar pinned to the bottom edge.
+   The old top menu bar is gone; its tray (QODER, Shield, status icons,
+   notification clock) lives in the taskbar tray. Windows own the full
+   height above the 56px taskbar. */
+.tb-icons { display: inline-flex; align-items: center; gap: 2px; }
+.tb-icons .ticon { width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 8px; opacity: .92; color: var(--text); background: transparent; border: none; cursor: pointer; }
+.tb-icons .ticon:hover { background: rgba(255,255,255,.14); }
+.tb-icons .ticon.on { color: var(--accent-3); }
+.tb-icons .ticon svg { width: 16px; height: 16px; }
+.tb-icons .mb-battery { display: inline-flex; align-items: center; gap: 4px; height: 30px;
+  padding: 0 7px; border-radius: 8px; background: transparent; border: none; color: var(--text);
+  font: 600 11px var(--font); cursor: pointer; }
+.tb-icons .mb-battery:hover { background: rgba(255,255,255,.14); }
+.tb-icons .mb-battery svg { width: 16px; height: 16px; }
+.tb-clock { cursor: pointer; }
+.tb-clock:hover { background: rgba(255,255,255,.12); }
+@media (max-width: 1100px) { .tb-icons, .tb-qoder { display: none; } }

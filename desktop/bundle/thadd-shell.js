@@ -130,7 +130,7 @@
     const a = anchorEl.getBoundingClientRect();
     const fr = f.getBoundingClientRect();
     f.style.left = clamp(a.right - fr.width, 8, innerWidth - fr.width - 8) + "px";
-    f.style.top = Math.min(a.bottom + 8, innerHeight - fr.height - 14) + "px";
+    f.style.top = a.bottom + 8 + fr.height <= innerHeight - 8 ? a.bottom + 8 + "px" : Math.max(8, a.top - fr.height - 8) + "px";
     return true;
   }
   function vfsTree() {
@@ -304,7 +304,7 @@ alias iso='thadd iso'
         if (e.key === "Escape") $("#ctxMenu")?._hide?.();
       });
       document.addEventListener("mousedown", (e) => {
-        if (e.target.closest(".flyout") || e.target.closest("#mbTray") || e.target.closest("#mbClock")) return;
+        if (e.target.closest(".flyout") || e.target.closest(".tb-tray") || e.target.closest("#mbTray") || e.target.closest("#mbClock")) return;
         $$(".flyout").forEach((x) => x.classList.add("hidden"));
       });
       HOME = () => store.get("user", "thadd");
@@ -1211,7 +1211,7 @@ alias iso='thadd iso'
       win2.classList.remove("max");
     } else {
       s.prev = { left: win2.style.left, top: win2.style.top, width: win2.style.width, height: win2.style.height };
-      Object.assign(win2.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 - 56 + "px" });
+      Object.assign(win2.style, { left: "0px", top: "0px", width: innerWidth + "px", height: innerHeight - 56 + "px" });
       s.max = true;
       win2.classList.add("max");
     }
@@ -1226,12 +1226,12 @@ alias iso='thadd iso'
       return;
     }
     s.prevFull = { left: win2.style.left, top: win2.style.top, width: win2.style.width, height: win2.style.height };
-    Object.assign(win2.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 - 56 + "px" });
+    Object.assign(win2.style, { left: "0px", top: "0px", width: innerWidth + "px", height: innerHeight - 56 + "px" });
     win2.classList.add("max");
     s.full = true;
   }
   function snapTo(win2, side) {
-    const top = 30, availH = innerHeight - top - 56;
+    const top = 0, availH = innerHeight - top - 56;
     const full = "0px", hw = innerWidth / 2 + "px";
     const s = win2._state;
     if (!s.max) s.prev = { left: win2.style.left, top: win2.style.top, width: win2.style.width, height: win2.style.height };
@@ -1291,7 +1291,7 @@ alias iso='thadd iso'
     const move = (ev) => {
       const nx = ox + ev.clientX - sx, ny = oy + ev.clientY - sy;
       win2.style.left = nx + "px";
-      win2.style.top = clamp(ny, 28, innerHeight - 44) + "px";
+      win2.style.top = clamp(ny, 0, innerHeight - 44) + "px";
       armed = null;
       if (ev.clientX <= SNAP_EDGE) armed = "left";
       else if (ev.clientX >= innerWidth - SNAP_EDGE) armed = "right";
@@ -1299,10 +1299,10 @@ alias iso='thadd iso'
       else if (ev.clientY >= innerHeight - SNAP_EDGE) armed = "bottom";
       if (armed) {
         const g = {
-          left: [0, 30, innerWidth / 2, innerHeight - 30 - 56],
-          right: [innerWidth / 2, 30, innerWidth / 2, innerHeight - 30 - 56],
-          top: [0, 30, innerWidth, innerHeight - 30 - 56],
-          bottom: [0, 30, innerWidth, innerHeight - 30 - 56]
+          left: [0, 0, innerWidth / 2, innerHeight - 56],
+          right: [innerWidth / 2, 0, innerWidth / 2, innerHeight - 56],
+          top: [0, 0, innerWidth, innerHeight - 56],
+          bottom: [0, 0, innerWidth, innerHeight - 56]
         }[armed];
         Object.assign(ghost.style, { display: "block", left: g[0] + "px", top: g[1] + "px", width: g[2] + "px", height: g[3] + "px" });
       } else ghost.style.display = "none";
@@ -1399,7 +1399,7 @@ alias iso='thadd iso'
       window.addEventListener("resize", () => {
         for (const w of windows.values()) {
           if (w._state.max || w._state.full) {
-            Object.assign(w.style, { left: "0px", top: "30px", width: innerWidth + "px", height: innerHeight - 30 - 56 + "px" });
+            Object.assign(w.style, { left: "0px", top: "0px", width: innerWidth + "px", height: innerHeight - 56 + "px" });
           } else {
             w.style.left = Math.min(parseInt(w.style.left), Math.max(0, innerWidth - 160)) + "px";
             w.style.top = Math.min(parseInt(w.style.top), Math.max(30, innerHeight - 80)) + "px";
@@ -5330,7 +5330,7 @@ Rules:
   }
   function buildWorldSwitcher() {
     if ($("#worldBtn")) return;
-    const tray = $("#mbTray") || $("#menubar");
+    const tray = $("#tbTrayIcons") || $(".tb-tray") || $("#dock");
     if (!tray) return;
     const btn2 = el("button", { id: "worldBtn", class: "mb-item", title: "Worlds — switch desktop personality (⌘⇧W)" });
     btn2.addEventListener("click", cycleWorld);
@@ -9269,7 +9269,7 @@ ${ta.value}` }) })),
         store.set("dock", [...dock.slice(0, at), ...missing, ...dock.slice(at)]);
       }
     }
-    const tray = document.querySelector("#mbTray");
+    const tray = document.querySelector("#tbTrayIcons") || document.querySelector(".tb-tray");
     if (tray && !tray.querySelector(".native-chip")) {
       const chip = el(
         "div",
@@ -9530,6 +9530,7 @@ ${ta.value}` }) })),
     tileAll: () => tileAll
   });
   function buildMenuBar() {
+    if (!$("#mbApple")) return;
     $("#mbApple").innerHTML = APPLE_SVG;
     $$("#menubar [data-menu]").forEach((mi) => {
       mi.addEventListener("click", (e) => {
@@ -9597,6 +9598,7 @@ ${ta.value}` }) })),
   }
   function buildTray() {
     const tray = $("#mbTray");
+    if (!tray) return;
     tray.innerHTML = "";
     const icons = {
       wifi: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0114 0M8 15.5a6 6 0 018 0M12 19h.01"/></svg>`,
@@ -9847,25 +9849,63 @@ ${ta.value}` }) })),
       dock.append(d);
     }
     dock.append(el("div", { class: "tb-spacer" }));
+    const qoderBtn = el("button", { class: "tb-btn tb-qoder", title: "QODER — main AI controller (⌘J)", text: "◆ QODER" });
+    qoderBtn.addEventListener("click", () => launch("qoder"));
+    const shieldBtn = el(
+      "button",
+      { class: "tb-btn tb-shield", title: "THADD Shield — Security Center" },
+      el("span", { text: "🛡 " }),
+      el("span", { id: "shieldState", text: store.get("shield.strict", true) ? "Strict" : "Standard" })
+    );
+    shieldBtn.addEventListener("click", () => launch("shield"));
     const aiBtn = el("button", { class: "tb-btn tb-ai", title: "JARVIS — Groq AI (gpt-oss-120b)", text: "✦ JARVIS" });
     aiBtn.addEventListener("click", () => launch("jarvis"));
     const deskBtn = el("button", { class: "tb-btn tb-desk", title: "Show desktop — minimise all windows", text: "▁" });
     deskBtn.addEventListener("click", () => [...windows.values()].forEach((w) => {
       if (!w._state.min) minimise(w);
     }));
+    const trayIcons = el("span", { class: "tb-icons", id: "tbTrayIcons" });
+    trayIcons.append(...taskbarTrayIcons());
     const tray = el(
       "div",
       { class: "tb-tray" },
+      qoderBtn,
+      shieldBtn,
+      trayIcons,
       aiBtn,
       el(
         "div",
-        { class: "tb-clock", title: longDate(/* @__PURE__ */ new Date()) },
+        { class: "tb-clock", title: longDate(/* @__PURE__ */ new Date()) + " — Notification Centre" },
         el("span", { class: "tb-time", text: clock12(/* @__PURE__ */ new Date()) }),
         el("span", { class: "tb-date", text: shortDate(/* @__PURE__ */ new Date()) })
       ),
       deskBtn
     );
+    tray.querySelector(".tb-clock").addEventListener("click", () => openNotificationCenter());
     dock.append(tray);
+  }
+  function taskbarTrayIcons() {
+    const icons = {
+      wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0114 0M8 15.5a6 6 0 018 0M12 19h.01"/></svg>',
+      shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+      ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z"/></svg>',
+      vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 010 6"/></svg>',
+      bat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="17" height="8" rx="2"/><path d="M22 11v2"/></svg>'
+    };
+    const mk = (k, title, on) => {
+      const b = el("button", { class: "ticon" + (on ? " on" : ""), title, html: icons[k] });
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openControlCenter(b);
+      });
+      return b;
+    };
+    const bat = el("button", { class: "mb-battery", title: "Battery: 98% · AC power" }, el("span", { html: icons.bat }), el("span", { text: "98%" }));
+    bat.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openControlCenter(bat);
+    });
+    return [mk("shield", "THADD Shield: STRICT", true), mk("ai", "JARVIS: listening", true), mk("wifi", "Network: THADD-DNS", false), mk("vol", "Sound output", false), bat];
   }
   function minimiseOrCycle(wins, front, nxt) {
     nxt ? focus(nxt) : Promise.resolve().then(() => (init_wm(), wm_exports)).then((m) => m.minimise(front));
@@ -10409,7 +10449,8 @@ ${ta.value}` }) })),
     }
     const bright = store.get("bright", 100);
     if (bright !== 100) document.documentElement.style.filter = `brightness(${0.55 + bright / 222})`;
-    if (store.get("shield.strict", true)) $("#shieldState").textContent = "Strict";
+    const ss = $("#shieldState");
+    if (ss && store.get("shield.strict", true)) ss.textContent = "Strict";
   }
   function lockIfNeeded() {
     const l = $("#lock");
@@ -10605,11 +10646,13 @@ ${ta.value}` }) })),
     });
   }
   function paintTrayStubs() {
+    const target = $(".tb-shield") || $("#mbShield");
+    if (!target) return;
     const obs = new MutationObserver(() => {
       const on = store.get("shield.strict", true);
-      $$("#mbTray .ticon")[0]?.classList.toggle("on", on);
+      $$(".tb-icons .ticon")[0]?.classList.toggle("on", on);
     });
-    obs.observe($("#mbShield"), { childList: true, subtree: true });
+    obs.observe(target, { childList: true, subtree: true });
   }
   boot().catch((e) => {
     console.error(e);
