@@ -68,7 +68,7 @@
 
   <div class="stats">
     <div class="stat"><b>~120 GB</b><small>of combined OS surface in the web edition (38 + 40 + 42 GB layers, streamed)</small></div>
-    <div class="stat"><b>&lt; 5 GB</b><small>single downloadable ISO — one file, never split (zstd-19)</small></div>
+    <div class="stat"><b>1.5 GB</b><small>single downloadable ISO — one file, never split (zstd-19)</small></div>
     <div class="stat"><b>65+</b><small>apps in the live desktop, QODER 4 AI built in</small></div>
     <div class="stat"><b>0</b><small>install needed to try it — it runs on this page</small></div>
   </div>
@@ -120,17 +120,61 @@
   <p class="honest">Comparison based on FLOW OS's public page (flowos.veloticstudios.com, Nov 2026): their strengths — real Windows/Android app compatibility and a 128 MB tiny mode — are on our roadmap; our Tiny Mode and Worlds are live in the demo above today.</p>
 
   <h2 id="download">Download the ISO</h2>
-  <p class="lead">Prefer real hardware or a VM? THADD OS 4.0 ships as <b>one ISO file under 5&nbsp;GB</b> (budget enforced at 4,480&nbsp;MiB in the build — it fails loudly rather than ever splitting into parts). Boot it live, try it, install it.</p>
+  <p class="lead">Prefer real hardware or a VM? THADD OS 4.2 ships as <b>one 1.5&nbsp;GB ISO file</b> (budget enforced at 2,000&nbsp;MiB in the build so it always fits a single GitHub release asset — it fails loudly rather than ever splitting into parts). Boot it live, try it, install it. Heavy toolsets install on demand after boot with <code>thadd-toolbox</code>.</p>
   <div class="grid">
-    <div class="card"><h3>⬇ THADD OS 4.0 ISO</h3><p>Single hybrid BIOS+UEFI image from GitHub Releases.</p><p style="margin-top:10px"><a class="btn primary" href="https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/releases">Get 4.2 from GitHub Releases</a></p></div>
+    <div class="card"><h3>⬇ THADD OS 4.2 ISO</h3><p>Single hybrid BIOS+UEFI image (1,507&nbsp;MiB) with SHA-256 checksum, from GitHub Releases.</p><p style="margin-top:10px"><a class="btn primary" data-download href="https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/releases/tag/v4.2">Get 4.2 from GitHub Releases</a></p><p id="dlNote" style="margin-top:8px;font-size:.85em;opacity:.75"></p></div>
+    <div class="card"><h3>💬 Feedback</h3><p>Tried 4.2? Tell us what broke or what you loved — submissions go straight to the project tracker.</p>
+      <form id="feedbackForm" style="margin-top:10px;display:grid;gap:8px">
+        <textarea id="fbMessage" required maxlength="4000" rows="3" placeholder="Your feedback…" style="width:100%;box-sizing:border-box"></textarea>
+        <input id="fbContact" maxlength="200" placeholder="Email or @handle (optional)" style="width:100%;box-sizing:border-box">
+        <button class="btn primary" type="submit">Send feedback</button>
+        <p id="fbNote" style="font-size:.85em;opacity:.75"></p>
+      </form></div>
     <div class="card"><h3>🧪 Try before you install</h3><p>The live session above <i>is</i> the trial — the ISO boots to the same shell with the same apps and QODER 4.</p><ul class="tight"><li>Live-boot: no changes to your disk</li><li>VM guide: <code>docs/VM-TESTING.md</code> in the repo</li><li>Change the default password after install</li></ul></div>
     <div class="card"><h3>🔐 Verify &amp; source</h3><p>Every release is built in public CI from this repository. Check the forensic scans in <code>docs/reports/</code> and verify the ISO checksum from the release page before flashing.</p></div>
   </div>
 
   <footer>
-    THADD OS 4.0 “Flow Gate” · Built in the open — <a href="https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-">source, releases &amp; forensic reports on GitHub</a>.<br>
+    THADD OS 4.2 “Nebula Prime” · Built in the open — <a href="https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-">source, releases &amp; forensic reports on GitHub</a>.<br>
     Original work inspired by the ideas of macOS, Windows, Parrot OS and FlowOS; no third-party OS code or assets are included.
   </footer>
 </div>
+<script>
+(function () {
+  var SB_URL = "https://xmbkmdqaczlxkdarayyy.supabase.co/rest/v1/";
+  var SB_KEY = "sb_publishable_Hcx3JVwV-1_l1o4UIy8v6A_S2rB6Ytp";
+  function insert(table, row) {
+    return fetch(SB_URL + table, {
+      method: "POST", keepalive: true,
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+                 "Content-Type": "application/json", "Prefer": "return=minimal" },
+      body: JSON.stringify(row)
+    });
+  }
+  document.querySelectorAll("[data-download]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      insert("thadd_downloads", { edition: "4.2-nebula-prime", source: "website" }).catch(function () {});
+      var n = document.getElementById("dlNote");
+      if (n) n.textContent = "Opening the release page — checksum (SHA-256) is published beside the ISO. Thanks for trying THADD OS!";
+    });
+  });
+  var form = document.getElementById("feedbackForm");
+  if (form) form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var note = document.getElementById("fbNote");
+    var msg = document.getElementById("fbMessage").value.trim();
+    var contact = document.getElementById("fbContact").value.trim();
+    if (!msg) { note.textContent = "Please write a message first."; return; }
+    note.textContent = "Sending…";
+    insert("thadd_feedback", { message: msg, contact: contact || null })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        note.textContent = "✓ Feedback sent — thank you!";
+        form.reset();
+      })
+      .catch(function () { note.textContent = "Could not send right now — please try again later, or open a GitHub issue."; });
+  });
+})();
+</script>
 </body>
 </html>
