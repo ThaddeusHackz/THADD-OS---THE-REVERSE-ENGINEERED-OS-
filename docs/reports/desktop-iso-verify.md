@@ -1,7 +1,7 @@
 # THADD OS desktop ISO - verification report
 
-- run: [46543319386](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46543319386)
-- commit: `8d63833781245eb960c42edbb59784d64244b835`
+- run: [46563108429](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46563108429)
+- commit: `ad7dcb4b5936c910f82418e22481bc6e80e16eb8`
 - verify step: **success**
 - full log: artifact `THADD-OS-desktop-verify-log` (30 days) and `dist/verify.log`
 
@@ -11,10 +11,10 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
 ```
 
 ── artefact ──
-  workspace: /tmp/thadd-verify.J0brhf
+  workspace: /tmp/thadd-verify.XPEbSt
   disk: /dev/mapper/cow-root 145G 56G 89G 39% /
   /home/runner/work/THADD-OS---THE-REVERSE-ENGINEERED-OS-/THADD-OS---THE-REVERSE-ENGINEERED-OS-/dist/THADD-OS-2026.12.01-nebula-prime-amd64.iso
-  1506 MiB  ·  0003422ef55aa214b8a4f0b1881df7a4…
+  1506 MiB  ·  8f85a4912ac0098ff3e1bcc716cf17db…
   ✓ PASS size is a plausible full desktop image (1506 MiB)
   ✓ PASS single-ISO budget met (1506 MiB ≤ 2000 MiB — one file, fits GitHub's 2 GiB release-asset cap)
   ✓ PASS sha256 sidecar verifies
@@ -29,7 +29,7 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
 ── image layout ──
   554 file(s) listed on the ISO
   ✓ PASS live/vmlinuz present (8247232 bytes)
-  ✓ PASS live/initrd.img present (60674434 bytes)
+  ✓ PASS live/initrd.img present (60674419 bytes)
   ✓ PASS isolinux/isolinux.bin present (legacy BIOS boot)
   ✓ PASS isolinux/isolinux.cfg present (BIOS boot menu)
   ✓ PASS UEFI boot image present: /boot/grub/efi.img (917504 bytes)
