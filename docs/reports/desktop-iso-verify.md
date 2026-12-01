@@ -1,7 +1,7 @@
 # THADD OS desktop ISO - verification report
 
-- run: [46539377054](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46539377054)
-- commit: `91302ae08e578c5b660fc65e8b564ba08834d865`
+- run: [46543319386](https://github.com/ThaddeusHackz/THADD-OS---THE-REVERSE-ENGINEERED-OS-/actions/runs/46543319386)
+- commit: `8d63833781245eb960c42edbb59784d64244b835`
 - verify step: **success**
 - full log: artifact `THADD-OS-desktop-verify-log` (30 days) and `dist/verify.log`
 
@@ -11,12 +11,12 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
 ```
 
 ── artefact ──
-  workspace: /tmp/thadd-verify.HqNbQN
-  disk: /dev/root 145G 60G 86G 42% /
-  /home/runner/work/THADD-OS---THE-REVERSE-ENGINEERED-OS-/THADD-OS---THE-REVERSE-ENGINEERED-OS-/dist/THADD-OS-2026.11.30-nebula-prime-amd64.iso
-  1511 MiB  ·  8dc7a9f2a3e50f888e7dac2be89f74ee…
-  ✓ PASS size is a plausible full desktop image (1511 MiB)
-  ✓ PASS single-ISO budget met (1511 MiB ≤ 2000 MiB — one file, fits GitHub's 2 GiB release-asset cap)
+  workspace: /tmp/thadd-verify.J0brhf
+  disk: /dev/mapper/cow-root 145G 56G 89G 39% /
+  /home/runner/work/THADD-OS---THE-REVERSE-ENGINEERED-OS-/THADD-OS---THE-REVERSE-ENGINEERED-OS-/dist/THADD-OS-2026.12.01-nebula-prime-amd64.iso
+  1506 MiB  ·  0003422ef55aa214b8a4f0b1881df7a4…
+  ✓ PASS size is a plausible full desktop image (1506 MiB)
+  ✓ PASS single-ISO budget met (1506 MiB ≤ 2000 MiB — one file, fits GitHub's 2 GiB release-asset cap)
   ✓ PASS sha256 sidecar verifies
 
 ── boot records (hybrid BIOS + UEFI) ──
@@ -29,7 +29,7 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
 ── image layout ──
   554 file(s) listed on the ISO
   ✓ PASS live/vmlinuz present (8247232 bytes)
-  ✓ PASS live/initrd.img present (60822884 bytes)
+  ✓ PASS live/initrd.img present (60674434 bytes)
   ✓ PASS isolinux/isolinux.bin present (legacy BIOS boot)
   ✓ PASS isolinux/isolinux.cfg present (BIOS boot menu)
   ✓ PASS UEFI boot image present: /boot/grub/efi.img (917504 bytes)
@@ -46,7 +46,7 @@ of the shipped squashfs (identity, desktop profile, session, assistant, scanner,
 
 ── ship contents (deeper look inside the squashfs) ──
   ✓ PASS live/filesystem.squashfs present and extractable (1.4G)
-  ✓ PASS squashfs inventory: 212813 entries
+  ✓ PASS squashfs inventory: 212789 entries
   ✓ PASS THADD identity  (etc/os-release)
   ✓ PASS LSB identity  (etc/lsb-release)
   ✓ PASS build fingerprint  (etc/thadd/build-info)
