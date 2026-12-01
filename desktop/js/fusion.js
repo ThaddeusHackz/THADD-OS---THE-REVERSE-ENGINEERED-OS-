@@ -301,7 +301,7 @@ export function cycleWorld() {
 }
 export function buildWorldSwitcher() {
   if ($("#worldBtn")) return;
-  const tray = $("#mbTray") || $("#menubar"); if (!tray) return;
+  const tray = $("#tbTrayIcons") || $(".tb-tray") || $("#dock"); if (!tray) return;
   const btn = el("button", { id: "worldBtn", class: "mb-item", title: "Worlds — switch desktop personality (⌘⇧W)" });
   btn.addEventListener("click", cycleWorld);
   tray.prepend(btn);

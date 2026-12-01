@@ -131,11 +131,14 @@ export function toggleFlyout(id, anchorEl, build) {
   const a = anchorEl.getBoundingClientRect();
   const fr = f.getBoundingClientRect();
   f.style.left = clamp(a.right - fr.width, 8, innerWidth - fr.width - 8) + "px";
-  f.style.top = Math.min(a.bottom + 8, innerHeight - fr.height - 14) + "px";
+  // Anchors in the bottom half (the taskbar) open upward, never off-screen.
+  f.style.top = (a.bottom + 8 + fr.height <= innerHeight - 8)
+    ? a.bottom + 8 + "px"
+    : Math.max(8, a.top - fr.height - 8) + "px";
   return true;
 }
 document.addEventListener("mousedown", (e) => {
-  if (e.target.closest(".flyout") || e.target.closest("#mbTray") || e.target.closest("#mbClock")) return;
+  if (e.target.closest(".flyout") || e.target.closest(".tb-tray") || e.target.closest("#mbTray") || e.target.closest("#mbClock")) return;
   $$(".flyout").forEach((x) => x.classList.add("hidden"));
 });
 

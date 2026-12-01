@@ -119,7 +119,8 @@ function restorePreferences() {
   }
   const bright = store.get("bright", 100);
   if (bright !== 100) document.documentElement.style.filter = `brightness(${0.55 + bright / 222})`;
-  if (store.get("shield.strict", true)) $("#shieldState").textContent = "Strict";
+  const ss = $("#shieldState"); // lives in the taskbar Shield button (4.2)
+  if (ss && store.get("shield.strict", true)) ss.textContent = "Strict";
 }
 
 function lockIfNeeded() {
@@ -214,11 +215,14 @@ function installGlobalGlue() {
 
 function paintTrayStubs() {
   // keep the tray icons visually consistent with the current shield level
+  // (4.2: the shield lives in the bottom taskbar, not a top menu bar)
+  const target = $(".tb-shield") || $("#mbShield");
+  if (!target) return;
   const obs = new MutationObserver(() => {
     const on = store.get("shield.strict", true);
-    $$("#mbTray .ticon")[0]?.classList.toggle("on", on);
+    $$(".tb-icons .ticon")[0]?.classList.toggle("on", on);
   });
-  obs.observe($("#mbShield"), { childList: true, subtree: true });
+  obs.observe(target, { childList: true, subtree: true });
 }
 
 /* ═══════════════════════════ 5 · GO ═══════════════════════════════════════ */

@@ -43,7 +43,9 @@ const check = (name, cond, extra = '') => report.push(`${cond ? '✅' : '❌'} $
 check('kernel booted', !!T.boot, T.boot ? 'v' + T.boot.version : '');
 check('boot overlay dismissed', $('#boot')?.classList.contains('done'));
 check('lock screen present', !!$('#lock'));
-check('menu bar rendered', $$('#menubar .mb-item').length >= 8, $$('#menubar .mb-item').length + ' items');
+check('no top menu bar (taskbar-only desktop)', !$('#menubar'));
+check('bottom taskbar rendered', !!$('#dock .tb-start') && !!$('#dock .tb-clock'), 'start + clock in #dock');
+check('taskbar has apps', $$('#dock .dock-item').length >= 8, $$('#dock .dock-item').length + ' items');
 check('dock populated', $$('#dock .dock-item').length >= 10, $$('#dock .dock-item').length + ' dock items');
 check('desktop icons', $$('#deskIcons > div').length >= 4);
 check('onboarding modal shown', $('#onboard')?.classList.contains('open'));

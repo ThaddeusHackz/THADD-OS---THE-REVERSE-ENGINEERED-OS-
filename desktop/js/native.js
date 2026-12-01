@@ -135,7 +135,7 @@ function install() {
   }
 
   // 3. a badge in the menubar tray + a toast that explains what just happened
-  const tray = document.querySelector("#mbTray");
+  const tray = document.querySelector("#tbTrayIcons") || document.querySelector(".tb-tray");
   if (tray && !tray.querySelector(".native-chip")) {
     const chip = el("div", { class: "native-chip", title: `THADD Shell is running natively on ${state.host || "this machine"} — dock tiles with a ◆ ring start real applications` },
       el("span", { class: "dot" }), el("span", { text: "NATIVE" }));
