@@ -3,9 +3,10 @@ name: Deploy website to GitHub Pages
 # The public website's free home while the Vercel team sits under a quota
 # pause (402 "Deployment Paused" on thadd-os.vercel.app). Publishes exactly
 # what Vercel serves: site/ at the root, the live OS under /desktop/.
-# The first run also *enables* GitHub Pages for this repo
-# (actions/configure-pages with enablement: true uses this workflow's own
-# pages:write token — the REST endpoint refuses the automation token).
+# NOTE: enabling Pages itself is a one-time, one-dropdown action in repo
+# Settings (creating a Pages site via API requires repo-admin rights that
+# neither the automation token nor a workflow token can hold — both verified
+# 403). After that single flip this workflow deploys every site change.
 
 on:
   push:
@@ -43,10 +44,8 @@ jobs:
           cp -r desktop _site/desktop
           ls _site
 
-      - name: Enable & configure GitHub Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
