@@ -1,3 +1,9 @@
+<p align="center"><img src="docs/readme/banner.svg" alt="THADD OS. A full desktop that runs live in your browser." width="100%"></p>
+
+<p align="center"><a href="https://thadd-os.vercel.app"><b>Open the live site</b></a></p>
+
+<p align="center"><a href="https://thadd-os.vercel.app"><img src="docs/readme/preview.gif" alt="THADD OS interface in motion" width="85%"></a></p>
+
 # THADD OS 4.2 "Nebula Prime" — Flow Gate Edition
 
 **One OS. Every capability. Live on the web — one ISO under 5 GB.**
