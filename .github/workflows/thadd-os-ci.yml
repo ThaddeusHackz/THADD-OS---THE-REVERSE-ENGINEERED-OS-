@@ -59,7 +59,9 @@ jobs:
       - name: Install an RDP client (FreeRDP) + X server + capture tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq freerdp2-x11 xvfb imagemagick
+          # Newer runner images ship FreeRDP 3 only; older ones only FreeRDP 2.
+          sudo apt-get install -y -qq freerdp3-x11 xvfb imagemagick \
+            || sudo apt-get install -y -qq freerdp2-x11 xvfb imagemagick
 
       - name: Full RDP login + desktop screenshot
         env:

@@ -16,8 +16,10 @@ mkdir -p "$OUT"
 # Force TLS to match xrdp.ini security_layer=tls. /cert:ignore accepts the
 # self-signed boot-time certificate. Without /sec:tls FreeRDP may try NLA
 # first and confuse the failure mode.
-xfreerdp /v:127.0.0.1:3389 /u:"$USER_NAME" /p:"$PASS" \
-  /cert:ignore /sec:tls /size:1280x800 /bpp:32 /network:auto +glyph-cache \
+# FreeRDP 3 installs as xfreerdp3 and dropped the +glyph-cache spelling.
+if command -v xfreerdp3 >/dev/null; then CLIENT=xfreerdp3; CACHE=""; else CLIENT=xfreerdp; CACHE="+glyph-cache"; fi
+"$CLIENT" /v:127.0.0.1:3389 /u:"$USER_NAME" /p:"$PASS" \
+  /cert:ignore /sec:tls /size:1280x800 /bpp:32 /network:auto $CACHE \
   >"$OUT/freerdp.log" 2>&1 &
 FREERDP_PID=$!
 
